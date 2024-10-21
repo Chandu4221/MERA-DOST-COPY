@@ -1,6 +1,9 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.kapt)
+    alias(libs.plugins.hilt.android)
+    alias(libs.plugins.navigation.safe.args.plugin)
 }
 
 android {
@@ -24,6 +27,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            // TODO: REPLACE THIS URL
+            buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8080\"")
+        }
+        debug {
+            // TODO: REPLACE THIS URL
+            buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8080\"")
         }
     }
     compileOptions {
@@ -32,6 +41,12 @@ android {
     }
     kotlinOptions {
         jvmTarget = "1.8"
+    }
+    buildFeatures {
+        // ENABLE VIEW BINDING
+        viewBinding = true
+        // ENABLE BUILD CONFIG
+        buildConfig = true
     }
 }
 
@@ -45,4 +60,85 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+
+    // === A ===
+    // ANNOTATION PROCESSOR
+    kapt(libs.androidx.lifecycle.compiler)
+
+    // === D ===
+    // DAGGER HILT ANDROID
+    implementation(libs.hilt.android)
+    kapt(libs.hilt.android.compiler)
+    // DATA STORE PREFERENCES
+    implementation(libs.datastore.preferences)
+
+    // === E ===
+    // EASY VALIDATION
+    implementation(libs.easyvalidation.core)
+
+
+    // === G ===
+    // GSON
+    implementation(libs.gson)
+    // GSON CONVERTER
+    implementation(libs.gson.converter)
+    // GLIDE
+    implementation(libs.glide)
+    // Skip this if you don't want to use integration libraries or configure Glide.
+    // kapt("com.github.bumptech.glide:compiler:4.14.2")
+    kapt(libs.glide.compiler)
+
+
+    // === K ===
+    // KOTLIN COROUTINES
+    implementation(libs.kotlinx.coroutines.android)
+
+    // === L ===
+    // LIVE DATA
+    implementation(libs.androidx.lifecycle.livedata.ktx)
+
+    // === M ===
+    // MATERIAL DESIGN (MANDATORY)
+    implementation(libs.material)
+//    implementation("com.google.android.material:material:1.12.0")
+
+
+    // === N ===
+    // NAVIGATION
+    implementation(libs.androidx.navigation.fragment.ktx)
+    implementation(libs.androidx.navigation.ui.ktx)
+
+    // === O ===
+    // OKHTTP BOM
+    implementation(platform(libs.okhttp.bom))
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging.interceptor)
+
+    // === P ===
+
+    // === R ===
+    // RETROFIT
+    implementation(libs.retrofit)
+    // === RECYCLERVIEW ===
+    implementation(libs.androidx.recyclerview)
+
+    // === S ===
+    // SPLASH SCREEN
+    implementation(libs.androidx.core.splashscreen)
+
+
+    // === V ===
+    // VIEWMODEL
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    // VIEWPAGER2
+    implementation(libs.androidx.viewpager2)
+
+    // LEAK CANARY
+    // debugImplementation(libs.leakcanary.android)
+
+}
+
+// Allow references to generated code
+kapt {
+    correctErrorTypes = true
 }
