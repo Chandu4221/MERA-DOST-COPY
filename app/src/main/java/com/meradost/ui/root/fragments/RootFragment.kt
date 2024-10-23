@@ -1,13 +1,19 @@
 package com.meradost.ui.root.fragments
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.Fragment
+import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.setupWithNavController
 import com.meradost.databinding.FragmentRootBinding
 import dagger.hilt.android.AndroidEntryPoint
-import retrofit2.http.Tag
+
+/**
+ * THIS FRAGMENT IS THE ROOT ENTRY FOR THE BOTTOM NAVIGATION MENU
+ * IT HOSTS HOME, SEARCH, POST, LIKES  AND PROFILE FRAGMENTS
+ * */
 
 @AndroidEntryPoint
 class RootFragment : Fragment() {
@@ -21,8 +27,24 @@ class RootFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
+        // INITIALIZE VIEW BINDING
         _binding = FragmentRootBinding.inflate(inflater, container, false)
         return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        // NAV HOST FRAGMENT
+        val rootNavHost =
+            childFragmentManager.findFragmentById(binding.rootNavHost.id) as NavHostFragment
+        val rootNavController = rootNavHost.navController
+
+        // SETUP BOTTOM NAVIGATION WITH NAV CONTROLLER
+        binding.bottomNavMenu.setupWithNavController(rootNavController)
+
+        // ADJUST WINDOW_SOFT_INPUT_MODE TO ADJUST RESIZE
+        activity?.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
+
     }
 
     override fun onDestroyView() {
