@@ -9,6 +9,4 @@
     android:background="?attr/colorSurfaceContainer"
     app:defaultNavHost="true"
     app:navGraph="@navigation/main_nav_graph"
-    tools:context=".ui.MainActivity">
-
-</androidx.fragment.app.FragmentContainerView>
+    tools:context=".ui.MainActivity" />

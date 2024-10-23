@@ -1,6 +1,5 @@
 package com.meradost.data.remote.utils
 
-
 /**
  * THIS RESOURCE CLASS IS USED TO HANDLE THE STATE OF THE API CALL
  * */

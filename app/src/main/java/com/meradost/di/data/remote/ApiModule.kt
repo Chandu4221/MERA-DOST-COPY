@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.util.Log
+import com.meradost.BuildConfig
 import com.meradost.ui.MainActivity
 import com.meradost.config.AppConstants
 import com.meradost.data.remote.api.MeraDostApi
@@ -31,7 +32,7 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 @Module
 object ApiModule {
-    private const val BASE_URL = ""
+    private const val BASE_URL = BuildConfig.BASE_URL
 
     /**
      * HTTP LOGGING INTERCEPTOR FOR LOGGING API REQUESTS AND RESPONSES
@@ -71,8 +72,8 @@ object ApiModule {
                 .addHeader(
                     "x-device-info", "${Build.MANUFACTURER} ${Build.MODEL} ${Build.VERSION.RELEASE}"
                 )
-                // .addHeader("x-app-version", BuildConfig.VERSION_NAME)
-                // .addHeader("x-app-version-code", BuildConfig.VERSION_CODE.toString())
+                .addHeader("x-app-version", BuildConfig.VERSION_NAME)
+                .addHeader("x-app-version-code", BuildConfig.VERSION_CODE.toString())
                 .url(newHttpUrl)
                 .build()
             return@Interceptor chain.proceed(newRequestBuilder)

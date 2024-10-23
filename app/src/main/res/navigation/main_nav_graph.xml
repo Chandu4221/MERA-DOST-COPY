@@ -9,12 +9,23 @@
         android:id="@+id/loginFragment"
         android:name="com.meradost.ui.auth.fragments.LoginFragment"
         android:label="fragment_login"
-        tools:layout="@layout/fragment_login" />
+        tools:layout="@layout/fragment_login" >
+        <action
+            android:id="@+id/action_loginFragment_to_registerFragment"
+            app:destination="@id/registerFragment" />
+        <action
+            android:id="@+id/action_loginFragment_to_rootFragment"
+            app:destination="@id/rootFragment" />
+    </fragment>
     <fragment
         android:id="@+id/registerFragment"
         android:name="com.meradost.ui.auth.fragments.RegisterFragment"
         android:label="fragment_register"
-        tools:layout="@layout/fragment_register" />
+        tools:layout="@layout/fragment_register" >
+        <action
+            android:id="@+id/action_registerFragment_to_loginFragment"
+            app:destination="@id/loginFragment" />
+    </fragment>
     <fragment
         android:id="@+id/rootFragment"
         android:name="com.meradost.ui.root.fragments.RootFragment"

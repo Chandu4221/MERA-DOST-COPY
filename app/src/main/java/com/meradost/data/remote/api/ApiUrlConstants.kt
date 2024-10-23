@@ -1,4 +1,21 @@
 package com.meradost.data.remote.api
 
+
+/**
+ * ALL URLS ARE DEFINED HERE
+ * */
+
 object ApiUrlConstants {
+    private const val API_V1 = "/api/v1"
+
+    // === L ===
+    const val LOGIN = "$API_V1/login"
+
+    // === R ===
+    const val REGISTER = "$API_V1/user/register"
+
+    // === T ===
+    const val TOKEN = "$API_V1/user/token"
+
+
 }
