@@ -1,10 +1,14 @@
 package com.meradost.data.models.register
 
-import java.io.File
+import com.google.gson.annotations.SerializedName
 
 data class RegisterReqDto(
+    @SerializedName("username")
     val username: String,
+
+    @SerializedName("password")
     val password: String,
+
+    @SerializedName("email")
     val email: String,
-    val photo: File
 )

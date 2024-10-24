@@ -1,15 +1,20 @@
 package com.meradost.ui.auth.fragments
 
+import android.accounts.AccountManager
+import android.app.Activity
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
+import com.google.android.gms.common.AccountPicker
 import com.meradost.R
 import com.meradost.config.AppConstants
 import com.meradost.data.models.login.LoginReqDto
@@ -48,6 +53,17 @@ class LoginFragment : Fragment() {
 
     // LOADING SCREEN DIALOG
     private lateinit var loadingScreenManager: LoadingScreenManager
+
+    // ACTIVITY RESULT LAUNCHER FOR ACCOUNT PICKER
+    private val pickupAccountLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                val accountName = result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
+                accountName?.let {
+                    navigateToRegisterFragment(selectedEmailId = it)
+                }
+            }
+        }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -135,7 +151,7 @@ class LoginFragment : Fragment() {
         }
         // SIGN UP BUTTON CLICK
         binding.signup.setOnClickListener {
-            navigateToRegisterFragment()
+            launchAccountPicker()
         }
     }
 
@@ -144,8 +160,13 @@ class LoginFragment : Fragment() {
         _binding = null
     }
 
-    private fun navigateToRegisterFragment() {
-        findNavController().navigate(LoginFragmentDirections.actionLoginFragmentToRegisterFragment())
+    // CUSTOM FUNCTIONS
+    private fun navigateToRegisterFragment(selectedEmailId: String) {
+        findNavController().navigate(
+            LoginFragmentDirections.actionLoginFragmentToRegisterFragment(
+                email = selectedEmailId
+            )
+        )
     }
 
     private fun navigateToRootFragment() {
@@ -156,6 +177,18 @@ class LoginFragment : Fragment() {
         findNavController().navigate(
             LoginFragmentDirections.actionLoginFragmentToRootFragment(), navOptions
         )
+    }
+
+    private fun launchAccountPicker() {
+        val intent = AccountPicker.newChooseAccountIntent(
+            AccountPicker.AccountChooserOptions.Builder()
+                .setAllowableAccountsTypes(listOf("com.google"))
+                .setAlwaysShowAccountPicker(true)
+                .build()
+
+
+        )
+        pickupAccountLauncher.launch(intent)
     }
 
 }

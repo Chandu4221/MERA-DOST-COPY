@@ -1,13 +1,12 @@
 package com.meradost.data.remote
 
+import android.util.Log
 import com.meradost.data.models.login.LoginReqDto
 import com.meradost.data.models.login.LoginResDto
 import com.meradost.data.models.register.RegisterReqDto
 import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.api.MeraDostApi
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Inject
 
@@ -22,6 +21,9 @@ import javax.inject.Inject
 class RemoteDataSourceImpl @Inject constructor(
     private val meraDostApi: MeraDostApi
 ) : RemoteDataSource {
+    // TAG
+    private val TAG = this::class.java.simpleName
+
     // LOGIN
     override suspend fun login(loginReqDto: LoginReqDto): LoginResDto {
         val usernameBody = loginReqDto.username.toRequestBody(MultipartBody.FORM)
@@ -32,15 +34,15 @@ class RemoteDataSourceImpl @Inject constructor(
 
     //  REGISTER
     override suspend fun register(registerReqDto: RegisterReqDto): String {
+        Log.d(TAG, "register: $registerReqDto")
         val usernameBody = registerReqDto.username.toRequestBody(MultipartBody.FORM)
         val emailBody = registerReqDto.email.toRequestBody(MultipartBody.FORM)
         val passwordBody = registerReqDto.password.toRequestBody(MultipartBody.FORM)
-        val photoBody = MultipartBody.Part.createFormData(
-            "photo",
-            registerReqDto.photo.name,
-            registerReqDto.photo.asRequestBody("image/*".toMediaTypeOrNull())
+        val apiResponse = meraDostApi.register(
+            username = usernameBody,
+            email = emailBody,
+            password = passwordBody
         )
-        val apiResponse = meraDostApi.register(usernameBody, emailBody, passwordBody, photoBody)
         return apiResponse
     }
 

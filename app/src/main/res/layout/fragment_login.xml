@@ -18,7 +18,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="?attr/colorSurfaceContainer"
+            android:background="?attr/colorSurface"
             android:gravity="center"
             android:orientation="vertical"
             android:padding="@dimen/_16dp"
@@ -37,13 +37,14 @@
                 android:fontFamily="@font/bilbo_swash_caps"
                 android:gravity="center_horizontal"
                 android:text="Mera Dost"
-                android:textColor="@color/black"
+                android:textColor="?attr/colorOnSurface"
                 android:textSize="@dimen/_48sp"
                 android:textStyle="bold" />
 
             <!-- USERNAME -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/username"
+                style="?attr/textInputFilledStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="username"
@@ -53,12 +54,14 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@android:color/transparent"
                     android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
 
             <!-- PASSWORD -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/password"
+                style="?attr/textInputFilledStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginVertical="@dimen/_4dp"
@@ -70,6 +73,7 @@
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:background="@android:color/transparent"
                     android:inputType="textPassword"
                     android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -81,7 +85,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="@dimen/_8dp"
                 android:paddingVertical="@dimen/_12dp"
-                android:text="Login" />
+                android:text="Login"
+                app:cornerRadius="@dimen/_0dp" />
 
             <!-- FORGOT PASSWORD -->
             <com.google.android.material.button.MaterialButton
@@ -124,14 +129,14 @@
                 android:layout_height="@dimen/_0dp"
                 android:layout_weight="5" />
             <!-- SIGN UP -->
-            <TextView
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/signup"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="bottom"
-                android:gravity="center_horizontal"
-                android:padding="15dp"
-                android:text="Dont have an account? Sign up." />
+                android:text="Dont have an account? Sign up."
+                android:textColor="?attr/colorOnSurface"
+                app:cornerRadius="@dimen/_0dp" />
 
 
         </LinearLayout>
@@ -141,7 +146,7 @@
             android:id="@+id/temp_loading_screen"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:background="?attr/colorSurfaceContainer"
+            android:background="?attr/colorSurface"
             android:gravity="center"
             android:orientation="vertical"
             android:visibility="gone"

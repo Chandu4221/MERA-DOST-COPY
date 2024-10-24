@@ -59,6 +59,7 @@ splashscreen = "1.0.1"
 # === V ===
 # VIEWPAGER2
 viewpager2 = "1.1.0"
+playServicesBasement = "18.4.0"
 # === W ===
 # === X ===
 # === Y ===
@@ -138,6 +139,7 @@ androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-view
 androidx-viewpager2 = { module = "androidx.viewpager2:viewpager2", version.ref = "viewpager2" }
 # ANNOTATION PROCESSOR
 androidx-lifecycle-compiler = { module = "androidx.lifecycle:lifecycle-compiler", version.ref = "jetpackComponents" }
+play-services-basement = { group = "com.google.android.gms", name = "play-services-basement", version.ref = "playServicesBasement" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

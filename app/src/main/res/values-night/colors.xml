@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!--    PRIMARY COLORS -->
+    <color name="md_theme_primary">#0072e4</color>
+    <color name="md_theme_onPrimary">#ffffff</color>
+
+    <!-- SURFACE COLORS -->
+    <color name="md_theme_surface">#141313</color>
+    <color name="md_theme_onSurface">#E5E2E1</color>
+    <color name="md_theme_surfaceContainer">#201F1F</color>
+    <color name="md_theme_surfaceContainerHighest">#353434</color>
+    <color name="md_theme_surfaceDim">#141313</color>
+    <color name="md_theme_surfaceBright">#3A3939</color>
+    <color name="md_theme_surfaceContainerLowest">#0E0E0E</color>
+    <color name="md_theme_surfaceContainerLow">#1C1B1B</color>
+    <color name="md_theme_surfaceContainerHigh">#2A2A2A</color>
+    <color name="md_theme_inverseSurface">#E5E2E1</color>
+    <color name="md_theme_inverseOnSurface">#313030</color>
+
+
+</resources>

@@ -1,5 +1,6 @@
 package com.meradost.data.repositories.auth
 
+import android.util.Log
 import com.meradost.config.AppConstants
 import com.meradost.data.models.login.LoginReqDto
 import com.meradost.data.models.login.LoginResDto
@@ -23,6 +24,9 @@ class AuthRepositoryImpl @Inject constructor(
     private val remoteDataSource: RemoteDataSource,
     private val dataStoreManager: DataStoreManager
 ) : AuthRepository {
+    // TAG
+    private val TAG = this::class.java.simpleName
+
     // LOGIN
     override suspend fun login(loginReqDto: LoginReqDto): Flow<Resource<LoginResDto, String>> {
         return flow {
@@ -49,6 +53,7 @@ class AuthRepositoryImpl @Inject constructor(
                 val result = remoteDataSource.register(registerReqDto)
                 emit(Resource.Success(data = result))
             } catch (e: Exception) {
+                Log.d(TAG, "register: $e")
                 emit(Resource.Error(error = e))
             }
         }

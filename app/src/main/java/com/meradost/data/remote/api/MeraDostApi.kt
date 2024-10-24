@@ -2,8 +2,8 @@ package com.meradost.data.remote.api
 
 import com.meradost.data.models.login.LoginResDto
 import com.meradost.data.models.token.TokenReqDto
-import okhttp3.MultipartBody
 import okhttp3.RequestBody
+import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.Multipart
 import retrofit2.http.POST
@@ -27,7 +27,6 @@ interface MeraDostApi {
         @Part("username") username: RequestBody,
         @Part("email") email: RequestBody,
         @Part("password") password: RequestBody,
-        @Part photo: MultipartBody.Part
     ): String
 
     // === T ===

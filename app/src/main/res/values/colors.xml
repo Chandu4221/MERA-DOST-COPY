@@ -2,4 +2,22 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <!--    PRIMARY COLORS -->
+    <color name="md_theme_primary">#0072e4</color>
+    <color name="md_theme_onPrimary">#ffffff</color>
+
+    <!-- SURFACE COLORS -->
+    <color name="md_theme_surface">#FFFFFF</color>
+    <color name="md_theme_onSurface">#000000</color>
+    <color name="md_theme_surfaceContainer">#F1EDEC</color>
+    <color name="md_theme_surfaceContainerHighest">#E5E2E1</color>
+    <color name="md_theme_surfaceDim">#DDD9D9</color>
+    <color name="md_theme_surfaceBright">#FCF8F8</color>
+    <color name="md_theme_surfaceContainerLowest">#FFFFFF</color>
+    <color name="md_theme_surfaceContainerLow">#F6F3F2</color>
+    <color name="md_theme_surfaceContainerHigh">#EBE7E7</color>
+    <color name="md_theme_inverseSurface">#313030</color>
+    <color name="md_theme_inverseOnSurface">#F4F0EF</color>
+
+
 </resources>

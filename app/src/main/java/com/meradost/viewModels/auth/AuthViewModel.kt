@@ -26,17 +26,10 @@ class AuthViewModel @Inject constructor(
     // CLASS NAME TAG USED FOR LOGGING PURPOSE
     private val TAG = this::class.java.simpleName
 
+    // ======= REGISTER ==========
     // REGISTER RESPONSE LIVE DATA
     private val _registerResponse = MutableLiveData<Resource<String, String>>()
     val registerResponse: LiveData<Resource<String, String>> get() = _registerResponse
-
-    // TOKEN RESPONSE LIVE DATA
-    private val _tokenResponse = MutableLiveData<Resource<String, String>>()
-    val tokenResponse: LiveData<Resource<String, String>> get() = _tokenResponse
-
-    // LOGIN RESPONSE LIVE DATA
-    private val _loginResponse = MutableLiveData<Resource<LoginResDto, String>>()
-    val loginResponse: LiveData<Resource<LoginResDto, String>> get() = _loginResponse
 
     // HANDLE REGISTER
     fun handleRegister(registerReqDto: RegisterReqDto) {
@@ -59,6 +52,11 @@ class AuthViewModel @Inject constructor(
         }
     }
 
+    // ========== TOKEN =========
+    // TOKEN RESPONSE LIVE DATA
+    private val _tokenResponse = MutableLiveData<Resource<String, String>>()
+    val tokenResponse: LiveData<Resource<String, String>> get() = _tokenResponse
+
     // HANDLE TOKEN
     fun handleToken(tokenReqDto: TokenReqDto) {
         viewModelScope.launch(Dispatchers.IO) {
@@ -79,6 +77,11 @@ class AuthViewModel @Inject constructor(
             }
         }
     }
+
+    // ========== LOGIN =========
+    // LOGIN RESPONSE LIVE DATA
+    private val _loginResponse = MutableLiveData<Resource<LoginResDto, String>>()
+    val loginResponse: LiveData<Resource<LoginResDto, String>> get() = _loginResponse
 
     // HANDLE LOGIN
     fun handleLogin(loginReqDto: LoginReqDto) {
