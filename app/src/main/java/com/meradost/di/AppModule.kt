@@ -1,6 +1,7 @@
 package com.meradost.di
 
 import android.content.Context
+import androidx.media3.exoplayer.ExoPlayer
 import com.bumptech.glide.Glide
 import com.bumptech.glide.RequestManager
 import dagger.Module
@@ -24,5 +25,13 @@ object AppModule {
     @Singleton
     fun providesRequestManager(@ApplicationContext application: Context): RequestManager {
         return Glide.with(application)
+    }
+
+    // PROVIDES EXO PLAYER MODULE
+    // THIS WILL BE USED TO PLAY VIDEOS
+    @Provides
+    @Singleton
+    fun providesExoPlayer(@ApplicationContext application: Context): ExoPlayer {
+        return ExoPlayer.Builder(application).build()
     }
 }

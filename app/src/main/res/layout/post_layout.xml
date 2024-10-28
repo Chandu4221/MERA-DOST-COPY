@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:tools="http://schemas.android.com/tools"
+    app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.None"
+    app:strokeColor="@android:color/transparent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+        <!-- POST TOP SECTION -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="@dimen/_8dp">
+            <!--  POST AUTHOR IMAGE -->
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/post_author_image"
+                android:layout_width="@dimen/_36dp"
+                android:layout_height="@dimen/_36dp"
+                android:layout_marginEnd="@dimen/_8dp"
+                android:src="@drawable/meradostlogo"
+                app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Full" />
+            <!--  POST AUTHOR NAME -->
+            <TextView
+                android:id="@+id/post_author_name"
+                style="@style/TextAppearance.Material3.TitleSmall"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Author Name" />
+            <!--  POST MORE ACTION -->
+            <com.google.android.material.button.MaterialButton
+                style="?attr/materialIconButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:icon="@drawable/outline_more_vert_24"
+                app:iconSize="@dimen/_24dp"
+                app:iconTint="?attr/colorOnSurface" />
+        </LinearLayout>
+        <!-- POST CONTENT -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/post_content_recycler_view"
+            android:layout_width="match_parent"
+            tools:listitem="@layout/post_content_image_layout"
+            android:layout_height="300dp" />
+        <!-- POST ACTIONS -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/_8dp">
+
+            <!--  POST LIKE ACTION -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/post_like"
+                style="?attr/materialIconButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:icon="@drawable/outline_favorite_border_24"
+                app:iconSize="@dimen/_24dp"
+                app:iconTint="?attr/colorOnSurface" />
+            <!--  POST COMMENT ACTION -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/post_comments"
+                style="?attr/materialIconButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:icon="@drawable/outline_comment_24"
+                app:iconSize="@dimen/_24dp"
+                app:iconTint="?attr/colorOnSurface" />
+            <!--  POST SEND ACTION -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/post_send"
+                style="?attr/materialIconButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:icon="@drawable/outline_send_24"
+                app:iconSize="@dimen/_24dp"
+                app:iconTint="?attr/colorOnSurface" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <!--  POST BOOKMARK ACTION -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/post_bookmark"
+                style="?attr/materialIconButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:icon="@drawable/outline_bookmark_border_24"
+                app:iconSize="@dimen/_24dp"
+                app:iconTint="?attr/colorOnSurface" />
+        </LinearLayout>
+        <!--  POST TOP COMMENT -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/_16dp"
+            android:text="Liked by User1 and User2" />
+
+        <!--  POST VIEW ALL COMMENTS ACTION -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/_4dp"
+            android:paddingHorizontal="@dimen/_16dp"
+            android:text="View All Comments"
+            android:textStyle="bold" />
+
+        <!--  POST DATE -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/_16dp"
+            android:paddingVertical="@dimen/_8dp"
+            android:text="48 Days Ago"
+            android:textAllCaps="true" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

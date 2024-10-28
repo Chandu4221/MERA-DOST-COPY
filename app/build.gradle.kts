@@ -101,8 +101,11 @@ dependencies {
     // === M ===
     // MATERIAL DESIGN (MANDATORY)
     implementation(libs.material)
-//    implementation("com.google.android.material:material:1.12.0")
 
+    // MEDIA PLAYER
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.exoplayer.dash)
+    implementation(libs.androidx.media3.ui)
 
     // === N ===
     // NAVIGATION
