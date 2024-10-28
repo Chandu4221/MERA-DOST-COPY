@@ -93,12 +93,18 @@ class HomeFragment : Fragment() {
                     )
                 )
             )
-            val adapter = PostAdapter(posts, imageLoader, videoLoader)
+            val adapter = PostAdapter(posts, imageLoader, videoLoader, onCommentClick = {
+                navigateToComments()
+            })
             // SETUP THE LAYOUT MANAGER
             binding.postsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
             // SET THE ADAPTER
             binding.postsRecyclerView.adapter = adapter
         }
+    }
+
+    private fun navigateToComments() {
+        findNavController().navigate(HomeFragmentDirections.actionNavigationHomeToCommentsFragment())
     }
 
 

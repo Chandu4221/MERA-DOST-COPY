@@ -6,11 +6,17 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.meradost.databinding.FragmentLikesBinding
+import com.meradost.libs.imageLoader.ImageLoader
+import com.meradost.ui.root.adapters.LikesAdapter
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class LikesFragment : Fragment() {
@@ -19,6 +25,9 @@ class LikesFragment : Fragment() {
     // VIEW BINDING
     private var _binding: FragmentLikesBinding? = null
     private val binding get() = _binding!!
+
+    @Inject
+    lateinit var imageLoader: ImageLoader
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -32,7 +41,9 @@ class LikesFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupAppBar()
+        setupLikes()
     }
+
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -47,6 +58,31 @@ class LikesFragment : Fragment() {
         (activity as AppCompatActivity).setSupportActionBar(binding.toolbar)
         val appBarConfiguration = AppBarConfiguration(navController.graph)
         binding.toolbar.setupWithNavController(navController, appBarConfiguration)
+    }
+
+
+    private fun setupLikes() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            val likesList = listOf(
+                "User 1",
+                "User 2",
+                "User 3",
+                "User 4",
+                "User 5",
+                "User 6",
+                "User 7",
+                "User 8",
+                "User 9",
+                "User 10"
+            )
+            val likesAdapter = LikesAdapter(likesList, imageLoader)
+            binding.likesRecyclerView.adapter = likesAdapter
+            // SET THE LAYOUT MANAGER
+            binding.likesRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+            // SET THE ADAPTER
+            binding.likesRecyclerView.adapter = likesAdapter
+        }
+
     }
 
 }

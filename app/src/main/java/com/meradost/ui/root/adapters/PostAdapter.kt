@@ -14,7 +14,11 @@ import com.meradost.ui.root.adapters.postContentAdapter.PostItem
 class PostAdapter(
     private val postItems: List<PostItem>,
     private val imageLoader: ImageLoader,
-    private val videoLoader: VideoLoader
+    private val videoLoader: VideoLoader,
+    private val onLikeClick: (PostItem) -> Unit = {},
+    private val onCommentClick: (PostItem) -> Unit = {},
+    private val onShareClick: (PostItem) -> Unit = {},
+    private val onBookmarkClick: (PostItem) -> Unit = {}
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     inner class PostViewHolder(val binding: PostLayoutBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -48,6 +52,11 @@ class PostAdapter(
 
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
         holder.bind(postItems[position])
+        // Set click listeners for like, comment, and share buttons
+        holder.binding.postLike.setOnClickListener { onLikeClick(postItems[position]) }
+        holder.binding.postComments.setOnClickListener { onCommentClick(postItems[position]) }
+        holder.binding.postSend.setOnClickListener { onShareClick(postItems[position]) }
+        holder.binding.postBookmark.setOnClickListener { onBookmarkClick(postItems[position]) }
     }
 
     override fun getItemCount(): Int {

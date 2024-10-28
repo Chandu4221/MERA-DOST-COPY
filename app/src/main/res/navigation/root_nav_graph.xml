@@ -15,7 +15,11 @@
     <fragment
         android:id="@+id/navigation_home"
         android:name="com.meradost.ui.root.fragments.HomeFragment"
-        tools:layout="@layout/fragment_home" />
+        tools:layout="@layout/fragment_home">
+        <action
+            android:id="@+id/action_navigation_home_to_commentsFragment"
+            app:destination="@id/commentsFragment" />
+    </fragment>
     <fragment
         android:id="@+id/navigation_post"
         android:name="com.meradost.ui.root.fragments.PostFragment"
@@ -32,4 +36,8 @@
         android:id="@+id/navigation_search"
         android:name="com.meradost.ui.root.fragments.SearchFragment"
         tools:layout="@layout/fragment_search" />
+    <fragment
+        android:id="@+id/commentsFragment"
+        android:name="com.meradost.ui.root.fragments.CommentsFragment"
+        tools:layout="@layout/fragment_comments" />
 </navigation>
