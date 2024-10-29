@@ -79,6 +79,12 @@ class HomeFragment : Fragment() {
                 onCommentClick = {
                     navigateToComments()
                 },
+                onAuthorNameClick = {
+                    navigateToUserProfile()
+                },
+                onAuthorImageClick = {
+                    navigateToUserProfile()
+                }
             )
 
             val posts = listOf(
@@ -118,6 +124,10 @@ class HomeFragment : Fragment() {
 
     private fun navigateToComments() {
         findNavController().navigate(HomeFragmentDirections.actionNavigationHomeToCommentsFragment())
+    }
+
+    private fun navigateToUserProfile() {
+        findNavController().navigate(HomeFragmentDirections.actionNavigationHomeToUserProfileFragment())
     }
 
 

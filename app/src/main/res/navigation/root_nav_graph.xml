@@ -19,6 +19,9 @@
         <action
             android:id="@+id/action_navigation_home_to_commentsFragment"
             app:destination="@id/commentsFragment" />
+        <action
+            android:id="@+id/action_navigation_home_to_userProfileFragment"
+            app:destination="@id/userProfileFragment" />
     </fragment>
     <fragment
         android:id="@+id/navigation_post"
@@ -40,4 +43,8 @@
         android:id="@+id/commentsFragment"
         android:name="com.meradost.ui.root.fragments.CommentsFragment"
         tools:layout="@layout/fragment_comments" />
+    <fragment
+        android:id="@+id/userProfileFragment"
+        android:name="com.meradost.ui.root.fragments.UserProfileFragment"
+        tools:layout="@layout/fragment_user_profile" />
 </navigation>

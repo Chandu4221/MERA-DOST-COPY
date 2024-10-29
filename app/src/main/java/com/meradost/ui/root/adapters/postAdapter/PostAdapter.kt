@@ -19,7 +19,10 @@ class PostAdapter(
     private val onLikeClick: (PostItem) -> Unit = {},
     private val onCommentClick: (PostItem) -> Unit = {},
     private val onShareClick: (PostItem) -> Unit = {},
-    private val onBookmarkClick: (PostItem) -> Unit = {}
+    private val onBookmarkClick: (PostItem) -> Unit = {},
+    private val onMoreClick: (PostItem) -> Unit = {},
+    private val onAuthorNameClick: (PostItem) -> Unit = {},
+    private val onAuthorImageClick: (PostItem) -> Unit = {},
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     inner class PostViewHolder(val binding: PostLayoutBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -57,11 +60,19 @@ class PostAdapter(
 
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
         holder.bind(items[position])
-        // Set click listeners for like, comment, and share buttons
+        // SET CLICK LISTENERS
+        // LIKE CLICK
         holder.binding.postLike.setOnClickListener { onLikeClick(items[position]) }
+        // COMMENT CLICK
         holder.binding.postComments.setOnClickListener { onCommentClick(items[position]) }
+        // SEND CLICK
         holder.binding.postSend.setOnClickListener { onShareClick(items[position]) }
+        // BOOKMARK CLICK
         holder.binding.postBookmark.setOnClickListener { onBookmarkClick(items[position]) }
+        // AUTHOR NAME CLICK
+        holder.binding.postAuthorName.setOnClickListener { onAuthorNameClick(items[position]) }
+        // AUTHOR IMAGE CLICK
+        holder.binding.postAuthorImage.setOnClickListener { onAuthorImageClick(items[position]) }
     }
 
     override fun getItemCount(): Int {
