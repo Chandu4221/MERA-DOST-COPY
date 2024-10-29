@@ -12,7 +12,8 @@ import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.meradost.databinding.FragmentCommentsBinding
 import com.meradost.libs.imageLoader.ImageLoader
-import com.meradost.ui.root.adapters.CommentsAdapter
+import com.meradost.ui.root.adapters.commentsAdapter.CommentItem
+import com.meradost.ui.root.adapters.commentsAdapter.CommentsAdapter
 import com.meradost.ui.utils.SpaceItemDecoration
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -28,6 +29,8 @@ class CommentsFragment : Fragment() {
     // VIEW BINDING
     private var _binding: FragmentCommentsBinding? = null
     private val binding get() = _binding!!
+
+    private lateinit var commentsAdapter: CommentsAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -46,6 +49,8 @@ class CommentsFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        // CLEAR THE ADAPTER
+        binding.commentsRecyclerView.adapter = null
         _binding = null
     }
 
@@ -61,24 +66,28 @@ class CommentsFragment : Fragment() {
 
 
     private fun setupComments() {
-        val comments = listOf(
-            "Comment 1",
-            "Comment 2",
-            "Comment 3",
-            "Comment 4",
-            "Comment 5",
-            "Comment 6",
-            "Comment 7",
-            "Comment 8",
-            "Comment 9"
-        )
-        val adapter = CommentsAdapter(comments, imageLoader)
+        commentsAdapter = CommentsAdapter(emptyList(), imageLoader)
         // SETUP THE LAYOUT MANAGER
         binding.commentsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
         // ADD ITEM DECORATION
         binding.commentsRecyclerView.addItemDecoration(
             SpaceItemDecoration(spacing = 16)
         )
-        binding.commentsRecyclerView.adapter = adapter
+        binding.commentsRecyclerView.adapter = commentsAdapter
+
+        // UPDATE COMMENTS
+        val comments = listOf(
+            CommentItem("Comment 1"),
+            CommentItem("Comment 2"),
+            CommentItem("Comment 3"),
+            CommentItem("Comment 4"),
+            CommentItem("Comment 5"),
+            CommentItem("Comment 6"),
+            CommentItem("Comment 7"),
+            CommentItem("Comment 8"),
+            CommentItem("Comment 9"),
+            CommentItem("Comment 10"),
+        )
+        commentsAdapter.update(comments)
     }
 }

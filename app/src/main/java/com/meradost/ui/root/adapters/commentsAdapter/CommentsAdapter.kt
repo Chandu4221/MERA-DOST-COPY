@@ -1,17 +1,19 @@
-package com.meradost.ui.root.adapters
+package com.meradost.ui.root.adapters.commentsAdapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.meradost.databinding.CommentListItemBinding
 import com.meradost.libs.imageLoader.ImageLoader
+import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 
 class CommentsAdapter(
-    private val comments: List<String>,
+    private var items: List<CommentItem>,
     private val imageLoader: ImageLoader,
     private val onLikeClick: (String) -> Unit = {},
     private val onReplyClick: (String) -> Unit = {},
-    private val onCommentClick: (String) -> Unit = {}
+    private val onCommentClick: (CommentItem) -> Unit = {}
 ) : RecyclerView.Adapter<CommentsAdapter.CommentViewHolder>() {
     inner class CommentViewHolder(val binding: CommentListItemBinding) :
         RecyclerView.ViewHolder(binding.root)
@@ -23,12 +25,19 @@ class CommentsAdapter(
     }
 
     override fun onBindViewHolder(holder: CommentViewHolder, position: Int) {
-        val comment = comments[position]
-        holder.binding.userName.text = comment
+        val comment = items[position]
+        holder.binding.userName.text = comment.comment
         holder.binding.root.setOnClickListener { onCommentClick(comment) }
     }
 
     override fun getItemCount(): Int {
-        return comments.size
+        return items.size
+    }
+
+    fun update(newItems: List<CommentItem>) {
+        val diffCallback = AdapterDiffUtilCallback(items, newItems)
+        val diffResult = DiffUtil.calculateDiff(diffCallback)
+        items = newItems
+        diffResult.dispatchUpdatesTo(this)
     }
 }

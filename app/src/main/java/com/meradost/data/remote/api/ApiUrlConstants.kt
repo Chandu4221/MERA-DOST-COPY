@@ -17,5 +17,7 @@ object ApiUrlConstants {
     // === T ===
     const val TOKEN = "$API_V1/user/token"
 
+    // === S ===
+    const val SEARCH_USER = "$API_V1/user/search"
 
 }

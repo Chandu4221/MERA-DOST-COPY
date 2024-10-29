@@ -4,8 +4,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.meradost.config.AppConstants
-
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
@@ -45,12 +43,7 @@ class DataStoreManagerImpl @Inject constructor(private val dataStore: DataStore<
     }
 
     override suspend fun clearPreferences() {
-        val dataStorePreferenceKey = stringPreferencesKey(AppConstants.ACCESS_TOKEN_KEY)
-
         dataStore.edit {
-            if (it.contains(dataStorePreferenceKey)) {
-                it.remove(dataStorePreferenceKey)
-            }
             it.clear()
         }
     }

@@ -13,7 +13,8 @@ import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.meradost.databinding.FragmentLikesBinding
 import com.meradost.libs.imageLoader.ImageLoader
-import com.meradost.ui.root.adapters.LikesAdapter
+import com.meradost.ui.root.adapters.likesAdapter.LikeItem
+import com.meradost.ui.root.adapters.likesAdapter.LikesAdapter
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -28,6 +29,8 @@ class LikesFragment : Fragment() {
 
     @Inject
     lateinit var imageLoader: ImageLoader
+
+    private lateinit var likesAdapter: LikesAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -47,6 +50,7 @@ class LikesFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        binding.likesRecyclerView.adapter = null
         _binding = null
     }
 
@@ -63,24 +67,22 @@ class LikesFragment : Fragment() {
 
     private fun setupLikes() {
         viewLifecycleOwner.lifecycleScope.launch {
-            val likesList = listOf(
-                "User 1",
-                "User 2",
-                "User 3",
-                "User 4",
-                "User 5",
-                "User 6",
-                "User 7",
-                "User 8",
-                "User 9",
-                "User 10"
-            )
-            val likesAdapter = LikesAdapter(likesList, imageLoader)
+            likesAdapter = LikesAdapter(emptyList(), imageLoader)
             binding.likesRecyclerView.adapter = likesAdapter
             // SET THE LAYOUT MANAGER
             binding.likesRecyclerView.layoutManager = LinearLayoutManager(requireContext())
             // SET THE ADAPTER
             binding.likesRecyclerView.adapter = likesAdapter
+
+            // UPDATE LIKES ADAPTER
+            val newLikesList = listOf(
+                LikeItem("User 1"),
+                LikeItem("User 2"),
+                LikeItem("User 3"),
+                LikeItem("User 4"),
+                LikeItem("User 5"),
+            )
+            likesAdapter.update(newLikesList)
         }
 
     }

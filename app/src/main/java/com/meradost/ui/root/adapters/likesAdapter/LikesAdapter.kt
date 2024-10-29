@@ -1,13 +1,15 @@
-package com.meradost.ui.root.adapters
+package com.meradost.ui.root.adapters.likesAdapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.meradost.databinding.LikeListItemBinding
 import com.meradost.libs.imageLoader.ImageLoader
+import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 
 class LikesAdapter(
-    private val likesList: List<String>,
+    private var items: List<LikeItem>,
     private val imageLoader: ImageLoader,
     private val onItemClickListener: () -> Unit = {}
 ) : RecyclerView.Adapter<LikesAdapter.LikeViewHolder>() {
@@ -21,9 +23,9 @@ class LikesAdapter(
     }
 
     override fun onBindViewHolder(holder: LikeViewHolder, position: Int) {
-        val like = likesList[position]
+        val like = items[position]
         // imageLoader.loadImage(like,holder.binding.userImage)
-        holder.binding.userName.text = like
+        holder.binding.userName.text = like.authorName
         holder.binding.userMsg.text = "User Liked your post"
         holder.binding.postImage.setOnClickListener {
             onItemClickListener()
@@ -31,6 +33,14 @@ class LikesAdapter(
     }
 
     override fun getItemCount(): Int {
-        return likesList.size
+        return items.size
+    }
+
+    // UPDATE LIKES
+    fun update(newItems: List<LikeItem>) {
+        val diffCallback = AdapterDiffUtilCallback(items, newItems)
+        val diffResult = DiffUtil.calculateDiff(diffCallback)
+        items = newItems
+        diffResult.dispatchUpdatesTo(this)
     }
 }

@@ -7,7 +7,7 @@ import com.meradost.data.models.login.LoginResDto
 import com.meradost.data.models.register.RegisterReqDto
 import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.RemoteDataSource
-import com.meradost.data.remote.utils.Resource
+import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.libs.dataStore.DataStoreManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -28,9 +28,9 @@ class AuthRepositoryImpl @Inject constructor(
     private val TAG = this::class.java.simpleName
 
     // LOGIN
-    override suspend fun login(loginReqDto: LoginReqDto): Flow<Resource<LoginResDto, String>> {
+    override suspend fun login(loginReqDto: LoginReqDto): Flow<NetworkResponse<LoginResDto, String>> {
         return flow {
-            emit(Resource.Loading())
+            emit(NetworkResponse.Loading())
             try {
                 val result = remoteDataSource.login(loginReqDto)
                 // STORE ACCESS TOKEN IN THE PREFERENCES DATA STORE
@@ -38,36 +38,36 @@ class AuthRepositoryImpl @Inject constructor(
                     key = AppConstants.ACCESS_TOKEN_KEY,
                     value = result.token
                 )
-                emit(Resource.Success(data = result))
+                emit(NetworkResponse.Success(data = result))
             } catch (e: Exception) {
-                emit(Resource.Error(error = e))
+                emit(NetworkResponse.Error(error = e))
             }
         }
     }
 
     //  REGISTER
-    override suspend fun register(registerReqDto: RegisterReqDto): Flow<Resource<String, String>> {
+    override suspend fun register(registerReqDto: RegisterReqDto): Flow<NetworkResponse<String, String>> {
         return flow {
-            emit(Resource.Loading())
+            emit(NetworkResponse.Loading())
             try {
                 val result = remoteDataSource.register(registerReqDto)
-                emit(Resource.Success(data = result))
+                emit(NetworkResponse.Success(data = result))
             } catch (e: Exception) {
                 Log.d(TAG, "register: $e")
-                emit(Resource.Error(error = e))
+                emit(NetworkResponse.Error(error = e))
             }
         }
     }
 
     // TOKEN
-    override suspend fun token(tokenReqDto: TokenReqDto): Flow<Resource<String, String>> {
+    override suspend fun token(tokenReqDto: TokenReqDto): Flow<NetworkResponse<String, String>> {
         return flow {
-            emit(Resource.Loading())
+            emit(NetworkResponse.Loading())
             try {
                 val result = remoteDataSource.token(tokenReqDto)
-                emit(Resource.Success(data = result))
+                emit(NetworkResponse.Success(data = result))
             } catch (e: Exception) {
-                emit(Resource.Error(error = e))
+                emit(NetworkResponse.Error(error = e))
             }
         }
     }

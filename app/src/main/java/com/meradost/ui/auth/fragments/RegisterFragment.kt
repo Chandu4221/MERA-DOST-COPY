@@ -6,7 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.NavOptions
@@ -14,7 +13,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.meradost.R
 import com.meradost.data.models.register.RegisterReqDto
-import com.meradost.data.remote.utils.Resource
+import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentRegisterBinding
 import com.meradost.libs.dataValidation.DataValidationManager
 import com.meradost.libs.loadingScreen.LoadingScreenManager
@@ -63,19 +62,19 @@ class RegisterFragment : Fragment() {
         // OBSERVER THE REGISTER RESPONSE IN AUTH VIEW MODEL
         authViewModel.registerResponse.observe(viewLifecycleOwner) {
             when (it) {
-                is Resource.Loading -> {
+                is NetworkResponse.Loading -> {
                     // SHOW LOADING SCREEN
                     loadingScreenManager.showLoadingScreen()
                 }
 
-                is Resource.Success -> {
+                is NetworkResponse.Success -> {
                     // HIDE LOADING SCREEN
                     loadingScreenManager.hideLoadingScreen()
                     // NAVIGATE TO LOGIN FRAGMENT
                     navigateToLoginFragment()
                 }
 
-                is Resource.Error -> {
+                is NetworkResponse.Error -> {
                     Log.d(TAG, "=> ${it.error}")
                     loadingScreenManager.hideLoadingScreen()
                     Toast.makeText(requireContext(), "Something went wrong", Toast.LENGTH_SHORT)

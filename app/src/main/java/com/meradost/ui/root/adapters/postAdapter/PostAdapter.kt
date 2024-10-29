@@ -1,7 +1,8 @@
-package com.meradost.ui.root.adapters
+package com.meradost.ui.root.adapters.postAdapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
@@ -9,10 +10,10 @@ import com.meradost.databinding.PostLayoutBinding
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.root.adapters.postContentAdapter.PostContentAdapter
-import com.meradost.ui.root.adapters.postContentAdapter.PostItem
+import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 
 class PostAdapter(
-    private val postItems: List<PostItem>,
+    private var items: List<PostItem>,
     private val imageLoader: ImageLoader,
     private val videoLoader: VideoLoader,
     private val onLikeClick: (PostItem) -> Unit = {},
@@ -22,7 +23,7 @@ class PostAdapter(
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     inner class PostViewHolder(val binding: PostLayoutBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        val contentAdapter = PostContentAdapter(emptyList(), imageLoader, videoLoader)
+        private val contentAdapter = PostContentAdapter(emptyList(), imageLoader, videoLoader)
 
         init {
             // SET THE HORIZONTAL LAYOUT MANAGER
@@ -42,6 +43,10 @@ class PostAdapter(
             binding.postAuthorName.text = postItem.authorName
             contentAdapter.updateContent(postItem.content)
         }
+
+        fun clear() {
+            contentAdapter.updateContent(emptyList())
+        }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PostViewHolder {
@@ -51,15 +56,36 @@ class PostAdapter(
     }
 
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
-        holder.bind(postItems[position])
+        holder.bind(items[position])
         // Set click listeners for like, comment, and share buttons
-        holder.binding.postLike.setOnClickListener { onLikeClick(postItems[position]) }
-        holder.binding.postComments.setOnClickListener { onCommentClick(postItems[position]) }
-        holder.binding.postSend.setOnClickListener { onShareClick(postItems[position]) }
-        holder.binding.postBookmark.setOnClickListener { onBookmarkClick(postItems[position]) }
+        holder.binding.postLike.setOnClickListener { onLikeClick(items[position]) }
+        holder.binding.postComments.setOnClickListener { onCommentClick(items[position]) }
+        holder.binding.postSend.setOnClickListener { onShareClick(items[position]) }
+        holder.binding.postBookmark.setOnClickListener { onBookmarkClick(items[position]) }
     }
 
     override fun getItemCount(): Int {
-        return postItems.size
+        return items.size
     }
+
+    override fun onViewRecycled(holder: PostViewHolder) {
+        holder.clear()
+        super.onViewRecycled(holder)
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        for (i in 0 until itemCount) {
+            (recyclerView.findViewHolderForAdapterPosition(i) as? PostViewHolder)?.clear()
+        }
+        super.onDetachedFromRecyclerView(recyclerView)
+    }
+
+    // UPDATE THE POST ITEMS ADAPTER
+    fun updatePostItems(newItems: List<PostItem>) {
+        val diffCallback = AdapterDiffUtilCallback(items, newItems)
+        val diffResult = DiffUtil.calculateDiff(diffCallback)
+        items = newItems
+        diffResult.dispatchUpdatesTo(this)
+    }
+
 }

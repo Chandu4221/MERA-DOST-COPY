@@ -1,10 +1,13 @@
 package com.meradost.data.remote.api
 
 import com.meradost.data.models.login.LoginResDto
+import com.meradost.data.models.searchUser.SearchUserResDto
 import com.meradost.data.models.token.TokenReqDto
 import okhttp3.RequestBody
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
@@ -27,7 +30,7 @@ interface MeraDostApi {
         @Part("username") username: RequestBody,
         @Part("email") email: RequestBody,
         @Part("password") password: RequestBody,
-    ): String
+    ): Response<ResponseBody>
 
     // === T ===
     // TOKEN
@@ -36,4 +39,10 @@ interface MeraDostApi {
         @Body tokenReqDto: TokenReqDto
     ): String
 
+    // === U ===
+    @GET(ApiUrlConstants.SEARCH_USER)
+    @Multipart
+    suspend fun searchUser(
+        @Part("keyword") keyword: RequestBody
+    ): SearchUserResDto
 }

@@ -3,7 +3,6 @@ package com.meradost.ui.auth.fragments
 import android.accounts.AccountManager
 import android.app.Activity
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -18,7 +17,7 @@ import com.google.android.gms.common.AccountPicker
 import com.meradost.R
 import com.meradost.config.AppConstants
 import com.meradost.data.models.login.LoginReqDto
-import com.meradost.data.remote.utils.Resource
+import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentLoginBinding
 import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.dataValidation.DataValidationManager
@@ -95,19 +94,19 @@ class LoginFragment : Fragment() {
         // OBSERVE THE CHANGES IN LOGIN RESPONSE
         authViewModel.loginResponse.observe(viewLifecycleOwner) {
             when (it) {
-                is Resource.Loading -> {
+                is NetworkResponse.Loading -> {
                     // IF LOGIN RESPONSE IS LOADING, SHOW LOADING SCREEN
                     loadingScreenManager.showLoadingScreen()
                 }
 
-                is Resource.Success -> {
+                is NetworkResponse.Success -> {
                     //  IF LOGIN RESPONSE IS SUCCESS, HIDE LOADING SCREEN
                     loadingScreenManager.hideLoadingScreen()
                     // NAVIGATE TO ROOT FRAGMENT
                     navigateToRootFragment()
                 }
 
-                is Resource.Error -> {
+                is NetworkResponse.Error -> {
                     // IF LOGIN RESPONSE IS ERROR, HIDE LOADING SCREEN
                     loadingScreenManager.hideLoadingScreen()
                     Toast.makeText(requireContext(), "Something went wrong", Toast.LENGTH_SHORT)

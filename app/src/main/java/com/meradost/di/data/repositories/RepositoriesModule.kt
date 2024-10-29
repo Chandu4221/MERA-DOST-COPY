@@ -2,6 +2,8 @@ package com.meradost.di.data.repositories
 
 import com.meradost.data.repositories.auth.AuthRepository
 import com.meradost.data.repositories.auth.AuthRepositoryImpl
+import com.meradost.data.repositories.user.UserRepository
+import com.meradost.data.repositories.user.UserRepositoryImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -23,4 +25,10 @@ abstract class RepositoriesModule {
     @Binds
     @Singleton
     abstract fun bindsAuthRepository(authRepositoryImpl: AuthRepositoryImpl): AuthRepository
+
+    // BINDING THE USER REPOSITORY WITH THEIR IMPLEMENTATION CLASS
+    @Binds
+    @Singleton
+    abstract fun bindsUserRepository(userRepositoryImpl: UserRepositoryImpl): UserRepository
+
 }

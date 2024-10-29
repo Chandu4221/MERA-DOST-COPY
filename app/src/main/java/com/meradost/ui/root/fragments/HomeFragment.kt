@@ -14,9 +14,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.meradost.databinding.FragmentHomeBinding
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.videoLoader.VideoLoader
-import com.meradost.ui.root.adapters.PostAdapter
+import com.meradost.ui.root.adapters.postAdapter.PostAdapter
+import com.meradost.ui.root.adapters.postAdapter.PostItem
 import com.meradost.ui.root.adapters.postContentAdapter.PostContent
-import com.meradost.ui.root.adapters.postContentAdapter.PostItem
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -34,6 +34,8 @@ class HomeFragment : Fragment() {
 
     @Inject
     lateinit var videoLoader: VideoLoader
+
+    private lateinit var postAdapter: PostAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -53,6 +55,8 @@ class HomeFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        // CLEAR THE ADAPTER
+        binding.postsRecyclerView.adapter = null
         _binding = null
     }
 
@@ -68,6 +72,15 @@ class HomeFragment : Fragment() {
 
     private fun setupPosts() {
         viewLifecycleOwner.lifecycleScope.launch {
+            postAdapter = PostAdapter(
+                items = emptyList(),
+                imageLoader = imageLoader,
+                videoLoader = videoLoader,
+                onCommentClick = {
+                    navigateToComments()
+                },
+            )
+
             val posts = listOf(
                 PostItem(
                     authorName = "User 1", content = listOf(
@@ -93,13 +106,13 @@ class HomeFragment : Fragment() {
                     )
                 )
             )
-            val adapter = PostAdapter(posts, imageLoader, videoLoader, onCommentClick = {
-                navigateToComments()
-            })
+
             // SETUP THE LAYOUT MANAGER
             binding.postsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
             // SET THE ADAPTER
-            binding.postsRecyclerView.adapter = adapter
+            binding.postsRecyclerView.adapter = postAdapter
+            // UPDATE THE ADAPTER
+            postAdapter.updatePostItems(posts)
         }
     }
 

@@ -4,6 +4,8 @@ import android.util.Log
 import com.meradost.data.models.login.LoginReqDto
 import com.meradost.data.models.login.LoginResDto
 import com.meradost.data.models.register.RegisterReqDto
+import com.meradost.data.models.searchUser.SearchUserReqDto
+import com.meradost.data.models.searchUser.SearchUserResDto
 import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.api.MeraDostApi
 import okhttp3.MultipartBody
@@ -34,16 +36,21 @@ class RemoteDataSourceImpl @Inject constructor(
 
     //  REGISTER
     override suspend fun register(registerReqDto: RegisterReqDto): String {
-        Log.d(TAG, "register: $registerReqDto")
+
         val usernameBody = registerReqDto.username.toRequestBody(MultipartBody.FORM)
         val emailBody = registerReqDto.email.toRequestBody(MultipartBody.FORM)
         val passwordBody = registerReqDto.password.toRequestBody(MultipartBody.FORM)
+        Log.d(TAG, "REGISTER REQ: $registerReqDto")
         val apiResponse = meraDostApi.register(
             username = usernameBody,
             email = emailBody,
             password = passwordBody
         )
-        return apiResponse
+        return if (apiResponse.isSuccessful) {
+            apiResponse.body()?.string() ?: "Unknown error"
+        } else {
+            "Registration failed: ${apiResponse.errorBody()?.string()}"
+        }
     }
 
     // TOKEN
@@ -52,4 +59,10 @@ class RemoteDataSourceImpl @Inject constructor(
         return apiResponse
     }
 
+    // USER SEARCH
+    override suspend fun searchUser(searchUserReqDto: SearchUserReqDto): SearchUserResDto {
+        val keywordBody = searchUserReqDto.keyword.toRequestBody(MultipartBody.FORM)
+        val apiResponse = meraDostApi.searchUser(keyword = keywordBody)
+        return apiResponse
+    }
 }

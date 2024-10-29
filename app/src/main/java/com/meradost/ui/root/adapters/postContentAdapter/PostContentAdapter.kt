@@ -10,9 +10,10 @@ import com.meradost.databinding.PostContentImageLayoutBinding
 import com.meradost.databinding.PostContentVideoLayoutBinding
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.videoLoader.VideoLoader
+import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 
 class PostContentAdapter(
-    private var postContentList: List<PostContent>,
+    private var items: List<PostContent>,
     private val imageLoader: ImageLoader,
     private val videoLoader: VideoLoader
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -69,7 +70,7 @@ class PostContentAdapter(
     }
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
-        return when (val item = postContentList[position]) {
+        return when (val item = items[position]) {
             is PostContent.Image -> {
                 val viewHolder = holder as PostContentImageViewHolder
                 Log.d(TAG, "onBindViewHolder: ${item.imageUrl}")
@@ -84,7 +85,7 @@ class PostContentAdapter(
     }
 
     override fun getItemCount(): Int {
-        return postContentList.size
+        return items.size
     }
 
     override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
@@ -94,26 +95,10 @@ class PostContentAdapter(
         super.onViewRecycled(holder)
     }
 
-    fun updateContent(newContent: List<PostContent>) {
-        postContentList = newContent
-        val diffCallback = object : DiffUtil.Callback() {
-            override fun getOldListSize() = postContentList.size
-
-            override fun getNewListSize() = newContent.size
-
-            override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-                // Compare item IDs or some unique identifier
-                return postContentList[oldItemPosition] == newContent[newItemPosition]
-            }
-
-            override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-                // Compare item content for differences
-                return postContentList[oldItemPosition] == newContent[newItemPosition]
-            }
-        }
-
+    fun updateContent(newItems: List<PostContent>) {
+        val diffCallback = AdapterDiffUtilCallback(items, newItems)
         val diffResult = DiffUtil.calculateDiff(diffCallback)
-        postContentList = newContent
+        items = newItems
         diffResult.dispatchUpdatesTo(this)
     }
 }

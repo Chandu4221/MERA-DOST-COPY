@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
@@ -45,10 +46,22 @@ class RootFragment : Fragment() {
         // ADJUST WINDOW_SOFT_INPUT_MODE TO ADJUST RESIZE
         activity?.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
 
+        // ADJUST WINDOW_SOFT_INPUT_MODE TO ADJUST PAN
+        adjustPan()
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private fun adjustResize() {
+        activity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+    }
+
+    private fun adjustPan() {
+        // ADJUST WINDOW_SOFT_INPUT_MODE TO ADJUST RESIZE
+        activity?.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
+
     }
 }

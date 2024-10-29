@@ -1,16 +1,31 @@
 package com.meradost.ui.root.fragments
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
+import com.meradost.data.models.searchUser.SearchUserReqDto
+import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentSearchBinding
+import com.meradost.libs.imageLoader.ImageLoader
+import com.meradost.ui.root.adapters.searchUserAdapter.SearchUserAdapter
+import com.meradost.ui.root.adapters.searchUserAdapter.SearchUserItem
+import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class SearchFragment : Fragment() {
@@ -19,6 +34,21 @@ class SearchFragment : Fragment() {
     // VIEW BINDING
     private var _binding: FragmentSearchBinding? = null
     private val binding get() = _binding!!
+
+    // VIEW MODEL
+    private val userViewModel: UserViewModel by viewModels()
+
+    // IMAGE LOADER
+    @Inject
+    lateinit var imageLoader: ImageLoader
+
+
+    // TO DEBOUNCE SEARCH INPUT
+    // DELAY FOR 500 MILLISECONDS BEFORE PERFORMING SEARCH
+    private var searchJob: Job? = null
+
+    private lateinit var searchUserAdapter: SearchUserAdapter
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -32,13 +62,57 @@ class SearchFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupAppBar()
+        setupSearchResults()
+
+        // OBSERVE SEARCH RESULTS
+        userViewModel.searchUserResults.observe(viewLifecycleOwner) { response ->
+            when (response) {
+                is NetworkResponse.Loading -> {
+                    Log.d(TAG, "SEARCH_RESULTS, LOADING")
+                }
+
+                is NetworkResponse.Success -> {
+                    Log.d(TAG, "SEARCH_RESULTS, SUCCESS ${response.data}")
+                    response.data?.data?.let { newList ->
+                        searchUserAdapter.update(newItems = newList.map { SearchUserItem.from(it) })
+                    }
+                }
+
+                is NetworkResponse.Error -> {
+                    Log.d(TAG, "SEARCH_RESULTS, ERROR ${response.error}")
+                }
+            }
+        }
     }
+
 
     override fun onDestroyView() {
         super.onDestroyView()
+        // MAKE THE ADAPTER NULL TO AVOID LEAKS
+        binding.userSearchRecyclerView.adapter = null
         _binding = null
     }
 
+    private fun setupSearchResults() {
+        // SETUP SEARCH RESULTS ADAPTER
+        searchUserAdapter = SearchUserAdapter(
+            items = mutableListOf(),
+            imageLoader = imageLoader,
+            onUserSearchClick = {},
+        )
+        // PERFORM SEARCH BASED ON TEXT INPUT QUERY
+        binding.userSearchInput.addTextChangedListener {
+            // DEBOUNCE SEARCH INPUT
+            // DELAY FOR 500 MILLISECONDS BEFORE PERFORMING SEARCH
+            searchJob?.cancel()
+            searchJob = CoroutineScope(Dispatchers.Main).launch {
+                delay(500)
+                if (it.toString().isNotEmpty() || it.toString().isNotBlank()) {
+                    userViewModel.searchUser(SearchUserReqDto(it.toString()))
+                }
+            }
+        }
+    }
 
 
     // SET UP APP BAR
