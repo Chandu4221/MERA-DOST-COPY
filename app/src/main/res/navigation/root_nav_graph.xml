@@ -12,39 +12,51 @@
                BOTTOM NAVIGATION MENU ITEMS
        -->
 
+    <!-- NAVIGATION HOME FRAGMENT -->
     <fragment
         android:id="@+id/navigation_home"
         android:name="com.meradost.ui.root.fragments.HomeFragment"
         tools:layout="@layout/fragment_home">
         <action
             android:id="@+id/action_navigation_home_to_commentsFragment"
-            app:destination="@id/commentsFragment" />
+            app:destination="@id/navigation_comments" />
         <action
             android:id="@+id/action_navigation_home_to_userProfileFragment"
-            app:destination="@id/userProfileFragment" />
+            app:destination="@id/navigation_user_profile" />
     </fragment>
+    <!-- NAVIGATION POST FRAGMENT -->
     <fragment
         android:id="@+id/navigation_post"
         android:name="com.meradost.ui.root.fragments.PostFragment"
         tools:layout="@layout/fragment_post" />
+
+    <!-- NAVIGATION LIKES FRAGMENT -->
     <fragment
         android:id="@+id/navigation_likes"
         android:name="com.meradost.ui.root.fragments.LikesFragment"
         tools:layout="@layout/fragment_likes" />
+
+    <!-- NAVIGATION PROFILE FRAGMENT -->
     <fragment
         android:id="@+id/navigation_profile"
         android:name="com.meradost.ui.root.fragments.ProfileFragment"
         tools:layout="@layout/fragment_profile" />
+
+    <!-- NAVIGATION SEARCH FRAGMENT -->
     <fragment
         android:id="@+id/navigation_search"
         android:name="com.meradost.ui.root.fragments.SearchFragment"
         tools:layout="@layout/fragment_search" />
+
+    <!-- COMMENT FRAGMENT -->
     <fragment
-        android:id="@+id/commentsFragment"
+        android:id="@+id/navigation_comments"
         android:name="com.meradost.ui.root.fragments.CommentsFragment"
         tools:layout="@layout/fragment_comments" />
+
+    <!-- USER PROFILE FRAGMENT -->
     <fragment
-        android:id="@+id/userProfileFragment"
+        android:id="@+id/navigation_user_profile"
         android:name="com.meradost.ui.root.fragments.UserProfileFragment"
         tools:layout="@layout/fragment_user_profile" />
 </navigation>

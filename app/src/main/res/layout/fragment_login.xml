@@ -149,7 +149,7 @@
             android:background="?attr/colorSurface"
             android:gravity="center"
             android:orientation="vertical"
-            android:visibility="gone"
+            android:visibility="visible"
             tools:visibility="gone">
 
             <TextView

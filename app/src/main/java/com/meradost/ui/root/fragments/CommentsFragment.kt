@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
@@ -16,6 +17,7 @@ import com.meradost.ui.root.adapters.commentsAdapter.CommentItem
 import com.meradost.ui.root.adapters.commentsAdapter.CommentsAdapter
 import com.meradost.ui.utils.SpaceItemDecoration
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -66,28 +68,31 @@ class CommentsFragment : Fragment() {
 
 
     private fun setupComments() {
-        commentsAdapter = CommentsAdapter(emptyList(), imageLoader)
-        // SETUP THE LAYOUT MANAGER
-        binding.commentsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
-        // ADD ITEM DECORATION
-        binding.commentsRecyclerView.addItemDecoration(
-            SpaceItemDecoration(spacing = 16)
-        )
-        binding.commentsRecyclerView.adapter = commentsAdapter
+        viewLifecycleOwner.lifecycleScope.launch {
 
-        // UPDATE COMMENTS
-        val comments = listOf(
-            CommentItem("Comment 1"),
-            CommentItem("Comment 2"),
-            CommentItem("Comment 3"),
-            CommentItem("Comment 4"),
-            CommentItem("Comment 5"),
-            CommentItem("Comment 6"),
-            CommentItem("Comment 7"),
-            CommentItem("Comment 8"),
-            CommentItem("Comment 9"),
-            CommentItem("Comment 10"),
-        )
-        commentsAdapter.update(comments)
+            commentsAdapter = CommentsAdapter(emptyList(), imageLoader)
+            // SETUP THE LAYOUT MANAGER
+            binding.commentsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+            // ADD ITEM DECORATION
+            binding.commentsRecyclerView.addItemDecoration(
+                SpaceItemDecoration(spacing = 16)
+            )
+            binding.commentsRecyclerView.adapter = commentsAdapter
+
+            // UPDATE COMMENTS
+            val comments = listOf(
+                CommentItem("Comment 1"),
+                CommentItem("Comment 2"),
+                CommentItem("Comment 3"),
+                CommentItem("Comment 4"),
+                CommentItem("Comment 5"),
+                CommentItem("Comment 6"),
+                CommentItem("Comment 7"),
+                CommentItem("Comment 8"),
+                CommentItem("Comment 9"),
+                CommentItem("Comment 10"),
+            )
+            commentsAdapter.update(comments)
+        }
     }
 }

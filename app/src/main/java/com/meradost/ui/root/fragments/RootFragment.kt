@@ -5,9 +5,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.animation.AnimationUtils
 import androidx.fragment.app.Fragment
+import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
+import com.meradost.R
 import com.meradost.databinding.FragmentRootBinding
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -24,6 +27,9 @@ class RootFragment : Fragment() {
     private var _binding: FragmentRootBinding? = null
     private val binding get() = _binding!!
 
+    private lateinit var rootNavHost: NavHostFragment
+    private lateinit var rootNavController: NavController
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -36,9 +42,9 @@ class RootFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         // NAV HOST FRAGMENT
-        val rootNavHost =
+        rootNavHost =
             childFragmentManager.findFragmentById(binding.rootNavHost.id) as NavHostFragment
-        val rootNavController = rootNavHost.navController
+        rootNavController = rootNavHost.navController
 
         // SETUP BOTTOM NAVIGATION WITH NAV CONTROLLER
         binding.bottomNavMenu.setupWithNavController(rootNavController)
@@ -48,7 +54,11 @@ class RootFragment : Fragment() {
 
         // ADJUST WINDOW_SOFT_INPUT_MODE TO ADJUST PAN
         adjustPan()
+
+        // SETUP FRAGMENT LISTENERS TO SHOW OR HIDE BOTTOM NAVIGATION
+        setupFragmentListeners()
     }
+
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -62,6 +72,28 @@ class RootFragment : Fragment() {
     private fun adjustPan() {
         // ADJUST WINDOW_SOFT_INPUT_MODE TO ADJUST RESIZE
         activity?.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
-
     }
+
+    // FUNCTION TO SHOW OR HIDE SCREEN BASED ON THE NAVIGATION
+    private fun setupFragmentListeners() {
+        rootNavController.addOnDestinationChangedListener { _, destination, _ ->
+            when (destination.id) {
+                R.id.navigation_comments,
+                R.id.navigation_user_profile,
+                -> {
+                    val moveDown = AnimationUtils.loadAnimation(requireContext(), R.anim.move_down)
+                    binding.bottomNavMenu.startAnimation(moveDown)
+                    binding.bottomNavMenu.visibility = View.GONE
+                }
+
+                else -> {
+                    val moveUp = AnimationUtils.loadAnimation(requireContext(), R.anim.move_up)
+                    binding.bottomNavMenu.startAnimation(moveUp)
+                    binding.bottomNavMenu.visibility = View.VISIBLE
+                }
+
+            }
+        }
+    }
+
 }
