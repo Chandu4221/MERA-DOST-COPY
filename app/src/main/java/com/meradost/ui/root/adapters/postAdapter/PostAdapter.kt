@@ -37,20 +37,42 @@ class PostAdapter(
                     false
                 )
             binding.postContentRecyclerView.adapter = contentAdapter
-            // Attach PagerSnapHelper for snapping
+            // ATTACH PAGE SNAP HELPER FOR SNAPPING
             val snapHelper = PagerSnapHelper()
             snapHelper.attachToRecyclerView(binding.postContentRecyclerView)
+            // ADD SCROLL LISTENER
+            binding.postContentRecyclerView.addOnScrollListener(object :
+                RecyclerView.OnScrollListener() {
+                override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                    super.onScrollStateChanged(recyclerView, newState)
+                    if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                        val layoutManager = recyclerView.layoutManager as LinearLayoutManager
+                        val visiblePosition = layoutManager.findFirstCompletelyVisibleItemPosition()
+                        if (visiblePosition != RecyclerView.NO_POSITION) {
+                            updateActiveItem(visiblePosition)
+                        }
+                    }
+                }
+            })
         }
 
         fun bind(postItem: PostItem) {
             binding.postAuthorName.text = postItem.authorName
             contentAdapter.updateContent(postItem.content)
+            // UPDATE THE ACTIVE ITEM INITIALLY
+            updateActiveItem(0)
+
         }
 
         fun clear() {
             contentAdapter.updateContent(emptyList())
         }
+
+        private fun updateActiveItem(position: Int) {
+            binding.postCounter.text = "${position + 1}/${contentAdapter.itemCount}"
+        }
     }
+
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PostViewHolder {
         val binding =
@@ -73,6 +95,8 @@ class PostAdapter(
         holder.binding.postAuthorName.setOnClickListener { onAuthorNameClick(items[position]) }
         // AUTHOR IMAGE CLICK
         holder.binding.postAuthorImage.setOnClickListener { onAuthorImageClick(items[position]) }
+        // MORE OPTION CLICK
+        holder.binding.postMoreOption.setOnClickListener { onMoreClick(items[position]) }
     }
 
     override fun getItemCount(): Int {

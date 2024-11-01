@@ -1,4 +1,4 @@
-package com.meradost.ui.root.adapters.searchUserAdapter
+package com.meradost.ui.root.adapters.usersAdapter
 
 import android.view.LayoutInflater
 import android.view.ViewGroup
@@ -8,12 +8,12 @@ import com.meradost.databinding.UserSearchListItemBinding
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 
-class SearchUserAdapter(
-    private var items: List<SearchUserItem>,
+class UsersAdapter(
+    private var items: List<UserItem>,
     private val imageLoader: ImageLoader,
-    private val onUserSearchClick: (user: SearchUserItem) -> Unit
+    private val onUserItemClick: (user: UserItem) -> Unit = {}
 ) :
-    RecyclerView.Adapter<SearchUserAdapter.UserSearchViewHolder>() {
+    RecyclerView.Adapter<UsersAdapter.UserSearchViewHolder>() {
     inner class UserSearchViewHolder(val binding: UserSearchListItemBinding) :
         RecyclerView.ViewHolder(binding.root)
 
@@ -24,11 +24,11 @@ class SearchUserAdapter(
     }
 
     override fun onBindViewHolder(holder: UserSearchViewHolder, position: Int) {
-        val userSearchItem = items[position]
-        holder.binding.userName.text = userSearchItem.user.username
-        holder.binding.userEmail.text = userSearchItem.user.email
+        val userItem = items[position]
+        holder.binding.userName.text = userItem.user.username
+        holder.binding.userEmail.text = userItem.user.email
         // SET THE CLICK LISTENER FOR THE ITEM
-        holder.binding.root.setOnClickListener { onUserSearchClick(userSearchItem) }
+        holder.binding.root.setOnClickListener { onUserItemClick(userItem) }
     }
 
     override fun getItemCount(): Int {
@@ -36,7 +36,7 @@ class SearchUserAdapter(
     }
 
     // UPDATE LIKES
-    fun update(newItems: List<SearchUserItem>) {
+    fun update(newItems: List<UserItem>) {
         val diffCallback = AdapterDiffUtilCallback(items, newItems)
         val diffResult = DiffUtil.calculateDiff(diffCallback)
         items = newItems

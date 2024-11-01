@@ -16,8 +16,8 @@ import com.meradost.data.models.searchUser.SearchUserReqDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentSearchBinding
 import com.meradost.libs.imageLoader.ImageLoader
-import com.meradost.ui.root.adapters.searchUserAdapter.SearchUserAdapter
-import com.meradost.ui.root.adapters.searchUserAdapter.SearchUserItem
+import com.meradost.ui.root.adapters.usersAdapter.UserItem
+import com.meradost.ui.root.adapters.usersAdapter.UsersAdapter
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -47,7 +47,7 @@ class SearchFragment : Fragment() {
     // DELAY FOR 500 MILLISECONDS BEFORE PERFORMING SEARCH
     private var searchJob: Job? = null
 
-    private lateinit var searchUserAdapter: SearchUserAdapter
+    private lateinit var usersAdapter: UsersAdapter
 
 
     override fun onCreateView(
@@ -74,7 +74,7 @@ class SearchFragment : Fragment() {
                 is NetworkResponse.Success -> {
                     Log.d(TAG, "SEARCH_RESULTS, SUCCESS ${response.data}")
                     response.data?.data?.let { newList ->
-                        searchUserAdapter.update(newItems = newList.map { SearchUserItem.from(it) })
+                        usersAdapter.update(newItems = newList.map { UserItem.from(it) })
                     }
                 }
 
@@ -95,10 +95,9 @@ class SearchFragment : Fragment() {
 
     private fun setupSearchResults() {
         // SETUP SEARCH RESULTS ADAPTER
-        searchUserAdapter = SearchUserAdapter(
+        usersAdapter = UsersAdapter(
             items = mutableListOf(),
             imageLoader = imageLoader,
-            onUserSearchClick = {},
         )
         // PERFORM SEARCH BASED ON TEXT INPUT QUERY
         binding.userSearchInput.addTextChangedListener {

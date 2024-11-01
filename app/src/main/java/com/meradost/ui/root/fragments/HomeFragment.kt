@@ -2,15 +2,20 @@ package com.meradost.ui.root.fragments
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.meradost.R
 import com.meradost.databinding.FragmentHomeBinding
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.videoLoader.VideoLoader
@@ -48,8 +53,51 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // SETUP ACTION MENU
+        //  setupActionMenu()
+        setHasOptionsMenu(true)
         setupAppBar()
         setupPosts()
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
+        inflater.inflate(R.menu.home_screen_menu, menu)
+        super.onCreateOptionsMenu(menu, inflater)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.menu_chats -> {
+                findNavController().navigate(HomeFragmentDirections.actionNavigationHomeToChatFragment())
+                true
+            }
+
+            else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+    private fun setupActionMenu() {
+        val menuProvider = object : MenuProvider {
+            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                menuInflater.inflate(R.menu.home_screen_menu, menu)
+            }
+
+            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+                return when (menuItem.itemId) {
+                    R.id.menu_chats -> {
+                        findNavController().navigate(HomeFragmentDirections.actionNavigationHomeToChatFragment())
+                        true
+                    }
+
+                    else -> false
+                }
+            }
+        }
+        val menuHost = requireActivity()
+        menuHost.apply {
+            removeMenuProvider(menuProvider)
+            addMenuProvider(menuProvider)
+        }
     }
 
 

@@ -80,6 +80,7 @@ class RootFragment : Fragment() {
             when (destination.id) {
                 R.id.navigation_comments,
                 R.id.navigation_user_profile,
+                R.id.navigation_chat
                 -> {
                     val moveDown = AnimationUtils.loadAnimation(requireContext(), R.anim.move_down)
                     binding.bottomNavMenu.startAnimation(moveDown)

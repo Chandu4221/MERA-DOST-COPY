@@ -3,5 +3,5 @@
     android:id="@+id/post_image"
     android:layout_width="match_parent"
     android:layout_height="300dp"
-    android:background="?attr/colorSurfaceContainer"
+    android:background="?attr/colorSurfaceContainerHigh"
     android:contentDescription="Post Image" />

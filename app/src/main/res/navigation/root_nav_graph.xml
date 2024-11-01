@@ -23,6 +23,9 @@
         <action
             android:id="@+id/action_navigation_home_to_userProfileFragment"
             app:destination="@id/navigation_user_profile" />
+        <action
+            android:id="@+id/action_navigation_home_to_chatFragment"
+            app:destination="@id/navigation_chat" />
     </fragment>
     <!-- NAVIGATION POST FRAGMENT -->
     <fragment
@@ -59,4 +62,10 @@
         android:id="@+id/navigation_user_profile"
         android:name="com.meradost.ui.root.fragments.UserProfileFragment"
         tools:layout="@layout/fragment_user_profile" />
+
+    <!-- CHAT FRAGMENT -->
+    <fragment
+        android:id="@+id/navigation_chat"
+        android:name="com.meradost.ui.root.fragments.ChatFragment"
+        tools:layout="@layout/fragment_chat" />
 </navigation>
