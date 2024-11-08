@@ -5,17 +5,20 @@ import android.content.Intent
 import android.os.Build
 import android.util.Log
 import com.meradost.BuildConfig
-import com.meradost.ui.MainActivity
 import com.meradost.config.AppConstants
 import com.meradost.data.remote.api.MeraDostApi
 import com.meradost.libs.dataStore.DataStoreManager
+import com.meradost.ui.MainActivity
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -53,7 +56,7 @@ object ApiModule {
      * @see providesOkHttpClient - this is used to add this interceptor to the okhttp client
      * */
     private fun authInterceptor(
-        token: String?
+        dataStoreManager: DataStoreManager
     ): Interceptor =
         Interceptor { chain: Interceptor.Chain ->
             val originalRequest = chain.request()
@@ -61,11 +64,13 @@ object ApiModule {
             val newHttpUrl = originalHttpUrl.newBuilder()
                 .build()
 
+            val token = dataStoreManager.getStringPreferenceKey(AppConstants.ACCESS_TOKEN_KEY)
+
             val newRequestBuilder = originalRequest.newBuilder()
                 .addHeader("Accept", "application/json")
                 .addHeader("Content-Type", "application/json")
                 .apply {
-                    if (token != null) {
+                    if (!token.isNullOrEmpty()) {
                         addHeader("Authorization", "Bearer $token")
                     }
                 }
@@ -89,28 +94,23 @@ object ApiModule {
     ): Interceptor {
         return Interceptor { chain ->
             val request = chain.request()
-            val token = runBlocking {
-                dataStoreManager.getStringPreferenceKey(AppConstants.ACCESS_TOKEN_KEY).first()
-            }
-
-            val newRequest = request.newBuilder()
-                .apply {
-                    if (token != null) {
-                        addHeader("Authorization", "Bearer $token")
+            val response = chain.proceed(request)
+            if (response.code == 401) { // Unauthorized
+                // HANDLE LOGOUT AND NAVIGATE TO LOGIN SCREEN
+                CoroutineScope(Dispatchers.IO).launch {
+                    val hasPreferenceKey =
+                        dataStoreManager.hasPreferenceKey(key = AppConstants.ACCESS_TOKEN_KEY)
+                    if (hasPreferenceKey) {
+                        val res = async {
+                            dataStoreManager.removePreferenceKey(key = AppConstants.ACCESS_TOKEN_KEY)
+                        }
+                        res.await()
+                        withContext(Dispatchers.Main) {
+                            navigateToLoginScreen(context)
+                        }
                     }
                 }
-                .build()
-
-            val response = chain.proceed(newRequest)
-
-            if (response.code == 401) { // Unauthorized
-                // Handle logout and redirect
-                runBlocking {
-                    dataStoreManager.clearPreferences()
-                }
-                navigateToLoginScreen(context)
             }
-
             response
         }
     }
@@ -138,13 +138,15 @@ object ApiModule {
         dataStoreManager: DataStoreManager,
         @ApplicationContext context: Context
     ): OkHttpClient {
-        val token = runBlocking {
-            dataStoreManager.getStringPreferenceKey(AppConstants.ACCESS_TOKEN_KEY).first()
-        }
         return OkHttpClient().newBuilder()
+            .addInterceptor(authInterceptor(dataStoreManager = dataStoreManager))
+            .addInterceptor(
+                unauthorisedInterceptor(
+                    dataStoreManager = dataStoreManager,
+                    context = context
+                )
+            )
             .addInterceptor(httpLoggingInterceptor())
-            .addInterceptor(authInterceptor(token = token))
-            .addInterceptor(unauthorisedInterceptor(dataStoreManager, context))
             .build()
     }
 

@@ -26,7 +26,6 @@ import com.meradost.ui.utils.hideKeyboard
 import com.meradost.viewModels.auth.AuthViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -76,7 +75,7 @@ class LoginFragment : Fragment() {
         // IF PRESENT NAVIGATE DIRECTLY TO ROOT FRAGMENT
         viewLifecycleOwner.lifecycleScope.launch {
             val token = withContext(Dispatchers.IO) {
-                dataStoreManager.getStringPreferenceKey(AppConstants.ACCESS_TOKEN_KEY).first()
+                dataStoreManager.getStringPreferenceKey(AppConstants.ACCESS_TOKEN_KEY)
             }
             if (!token.isNullOrEmpty()) {
                 navigateToRootFragment()

@@ -4,8 +4,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.runBlocking
 import javax.inject.Inject
 
 /**
@@ -25,12 +26,19 @@ class DataStoreManagerImpl @Inject constructor(private val dataStore: DataStore<
         }
     }
 
-    override fun getStringPreferenceKey(key: String): Flow<String?> {
+    override fun getStringPreferenceKey(key: String): String? {
         val dataStorePreferenceKey = stringPreferencesKey(key)
         val preferences = dataStore.data.map {
             it[dataStorePreferenceKey]
         }
-        return preferences
+        return runBlocking {
+            preferences.first()
+        }
+    }
+
+    override suspend fun hasPreferenceKey(key: String): Boolean {
+        val dataStorePreferenceKey = stringPreferencesKey(key)
+        return dataStore.data.first().contains(dataStorePreferenceKey)
     }
 
     override suspend fun removePreferenceKey(key: String) {
