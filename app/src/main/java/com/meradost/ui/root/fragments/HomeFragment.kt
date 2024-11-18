@@ -1,6 +1,7 @@
 package com.meradost.ui.root.fragments
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -8,20 +9,21 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.meradost.R
+import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentHomeBinding
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.root.adapters.postAdapter.PostAdapter
 import com.meradost.ui.root.adapters.postAdapter.PostItem
-import com.meradost.ui.root.adapters.postContentAdapter.PostContent
+import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -29,6 +31,9 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class HomeFragment : Fragment() {
     private val TAG = this::class.java.simpleName
+
+    // VIEW MODEL
+    private val userViewModel: UserViewModel by viewModels()
 
     // VIEW BINDING
     private var _binding: FragmentHomeBinding? = null
@@ -54,10 +59,23 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         // SETUP ACTION MENU
-        //  setupActionMenu()
         setHasOptionsMenu(true)
         setupAppBar()
         setupPosts()
+        // VIEW MODEL OBSERVERS
+        userViewModel.getReelsResults.observe(viewLifecycleOwner) {
+            when (it) {
+                is NetworkResponse.Error -> {}
+                is NetworkResponse.Loading -> {}
+                is NetworkResponse.Success -> {
+                    Log.d(TAG, "REELS RESPONSE: ${it.data}")
+                    val list = it.data
+                    postAdapter.updatePostItems(list?.map { item ->
+                        PostItem.fromReelsResponseDtoToPostItem(item)
+                    } ?: emptyList())
+                }
+            }
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -75,31 +93,6 @@ class HomeFragment : Fragment() {
             else -> super.onOptionsItemSelected(item)
         }
     }
-
-    private fun setupActionMenu() {
-        val menuProvider = object : MenuProvider {
-            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-                menuInflater.inflate(R.menu.home_screen_menu, menu)
-            }
-
-            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-                return when (menuItem.itemId) {
-                    R.id.menu_chats -> {
-                        findNavController().navigate(HomeFragmentDirections.actionNavigationHomeToChatFragment())
-                        true
-                    }
-
-                    else -> false
-                }
-            }
-        }
-        val menuHost = requireActivity()
-        menuHost.apply {
-            removeMenuProvider(menuProvider)
-            addMenuProvider(menuProvider)
-        }
-    }
-
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -134,39 +127,13 @@ class HomeFragment : Fragment() {
                     navigateToUserProfile()
                 }
             )
-
-            val posts = listOf(
-                PostItem(
-                    authorName = "User 1", content = listOf(
-                        PostContent.Image("https://picsum.photos/200/300"),
-                        PostContent.Image("https://picsum.photos/200/300"),
-                        PostContent.Image("https://picsum.photos/200/300"),
-                        PostContent.Image("https://picsum.photos/200/300"),
-                    )
-                ),
-                PostItem(
-                    authorName = "User 2", content = listOf(
-                        PostContent.Image("https://picsum.photos/200/300"),
-                        PostContent.Image("https://picsum.photos/200/300"),
-                        PostContent.Image("https://picsum.photos/200/300"),
-                        PostContent.Image("https://picsum.photos/200/300"),
-                    )
-                ), PostItem(
-                    authorName = "User 3", content = listOf(
-                        PostContent.Image("https://picsum.photos/200/300"),
-                        PostContent.Image("https://picsum.photos/200/300"),
-                        PostContent.Image("https://picsum.photos/200/300"),
-                        PostContent.Image("https://picsum.photos/200/300"),
-                    )
-                )
-            )
-
             // SETUP THE LAYOUT MANAGER
             binding.postsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
             // SET THE ADAPTER
             binding.postsRecyclerView.adapter = postAdapter
-            // UPDATE THE ADAPTER
-            postAdapter.updatePostItems(posts)
+
+            // FETCH THE POSTS
+            userViewModel.getReels()
         }
     }
 

@@ -1,8 +1,10 @@
 package com.meradost.data.remote.api
 
+import com.meradost.data.models.core.User
 import com.meradost.data.models.login.LoginResDto
-import com.meradost.data.models.searchUser.SearchUserResDto
 import com.meradost.data.models.token.TokenReqDto
+import com.meradost.data.remote.dto.getReels.response.GetReelsResponseDto
+import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
 import retrofit2.Response
@@ -11,8 +13,19 @@ import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
+import retrofit2.http.Path
 
 interface MeraDostApi {
+    // === G ===
+    // GET REELS
+    @GET(ApiUrlConstants.GET_REELS)
+    suspend fun getReels(): GetReelsResponseDto
+
+    @POST("/api/posts/{id}/like")
+    suspend fun likePost(
+        @Path("id") postId: Int
+    )
+
     // === L ===
     // LOGIN
     @Multipart
@@ -21,6 +34,19 @@ interface MeraDostApi {
         @Part("username") username: RequestBody,
         @Part("password") password: RequestBody
     ): LoginResDto
+
+    // === P ===
+    // POST REEL
+    @Multipart
+    @POST(ApiUrlConstants.POST_REEL)
+    suspend fun postReel(
+        @Part image: MultipartBody.Part,
+        @Part("reelName") reelName: RequestBody,
+        @Part("date") date: RequestBody,
+        @Part("description") description: RequestBody,
+        @Part("sharedonsocial") sharedOnSocial: RequestBody
+    ): Response<ResponseBody>
+
 
     // === R ===
     // REGISTER
@@ -40,9 +66,11 @@ interface MeraDostApi {
     ): String
 
     // === U ===
-    @GET(ApiUrlConstants.SEARCH_USER)
+    @POST(ApiUrlConstants.SEARCH_USER)
     @Multipart
     suspend fun searchUser(
         @Part("keyword") keyword: RequestBody
-    ): SearchUserResDto
+    ): List<User>
+
+
 }

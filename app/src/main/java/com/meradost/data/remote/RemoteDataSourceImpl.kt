@@ -1,15 +1,19 @@
 package com.meradost.data.remote
 
 import android.util.Log
+import com.meradost.data.models.core.User
 import com.meradost.data.models.login.LoginReqDto
 import com.meradost.data.models.login.LoginResDto
 import com.meradost.data.models.register.RegisterReqDto
 import com.meradost.data.models.searchUser.SearchUserReqDto
-import com.meradost.data.models.searchUser.SearchUserResDto
 import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.api.MeraDostApi
+import com.meradost.data.remote.dto.getReels.response.GetReelsResponseDto
 import okhttp3.MultipartBody
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.ResponseBody
+import retrofit2.Response
 import javax.inject.Inject
 
 /**
@@ -25,6 +29,12 @@ class RemoteDataSourceImpl @Inject constructor(
 ) : RemoteDataSource {
     // TAG
     private val TAG = this::class.java.simpleName
+
+    // GET ALL REELS
+    override suspend fun getAllReels(): GetReelsResponseDto {
+        val allReelsResponse = meraDostApi.getReels()
+        return allReelsResponse;
+    }
 
     // LOGIN
     override suspend fun login(loginReqDto: LoginReqDto): LoginResDto {
@@ -60,9 +70,19 @@ class RemoteDataSourceImpl @Inject constructor(
     }
 
     // USER SEARCH
-    override suspend fun searchUser(searchUserReqDto: SearchUserReqDto): SearchUserResDto {
+    override suspend fun searchUser(searchUserReqDto: SearchUserReqDto): List<User> {
         val keywordBody = searchUserReqDto.keyword.toRequestBody(MultipartBody.FORM)
         val apiResponse = meraDostApi.searchUser(keyword = keywordBody)
         return apiResponse
+    }
+
+    override suspend fun postReel(
+        image: MultipartBody.Part,
+        reelName: RequestBody,
+        date: RequestBody,
+        description: RequestBody,
+        sharedOnSocial: RequestBody
+    ): Response<ResponseBody> {
+        return meraDostApi.postReel(image, reelName, date, description, sharedOnSocial)
     }
 }

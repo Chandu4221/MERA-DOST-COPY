@@ -122,19 +122,22 @@
                 app:iconSize="@dimen/_24dp"
                 app:iconTint="?attr/colorOnSurface" />
         </LinearLayout>
-        <!--  POST TOP COMMENT -->
+        <!--  POST LIKE COUNT -->
         <TextView
+            android:id="@+id/post_like_count"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingHorizontal="@dimen/_16dp"
-            android:text="Liked by User1 and User2" />
-        <!--  POST VIEW ALL COMMENTS ACTION -->
+            android:text="0 Likes" />
+
+        <!--  POST DESCRIPTION -->
         <TextView
+            android:id="@+id/post_description"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_4dp"
             android:paddingHorizontal="@dimen/_16dp"
-            android:text="View All Comments"
+            android:text="Post Description"
             android:textStyle="bold" />
         <!--  POST DATE -->
         <TextView

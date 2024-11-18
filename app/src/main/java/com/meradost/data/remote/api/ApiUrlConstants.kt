@@ -8,8 +8,14 @@ package com.meradost.data.remote.api
 object ApiUrlConstants {
     private const val API_V1 = "/api/v1"
 
+    // === G ===
+    const val GET_REELS = "$API_V1/getallreels"
+
     // === L ===
     const val LOGIN = "$API_V1/login"
+
+    // === P ===
+    const val POST_REEL = "$API_V1/user/reels/1"
 
     // === R ===
     const val REGISTER = "$API_V1/user/register"

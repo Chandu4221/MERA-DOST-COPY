@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
+import com.meradost.R
 import com.meradost.databinding.PostLayoutBinding
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.videoLoader.VideoLoader
@@ -81,7 +82,17 @@ class PostAdapter(
     }
 
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
+        // SETUP FOR MULTIPLE IMAGES / VIDEOS
         holder.bind(items[position])
+
+        // SETUP POST LIKE ICON
+        updateLikeIcon(holder, items[position])
+        // SETUP LIKE COUNT
+        holder.binding.postLikeCount.text = "${items[position].likeCount} Likes"
+
+        // SETUP POST DESCRIPTION
+        holder.binding.postDescription.text = items[position].description
+
         // SET CLICK LISTENERS
         // LIKE CLICK
         holder.binding.postLike.setOnClickListener { onLikeClick(items[position]) }
@@ -97,6 +108,13 @@ class PostAdapter(
         holder.binding.postAuthorImage.setOnClickListener { onAuthorImageClick(items[position]) }
         // MORE OPTION CLICK
         holder.binding.postMoreOption.setOnClickListener { onMoreClick(items[position]) }
+    }
+
+    private fun updateLikeIcon(holder: PostAdapter.PostViewHolder, postItem: PostItem) {
+        val likedIcon = R.drawable.outline_favorite_24
+        val unlikeIcon = R.drawable.outline_favorite_border_24
+        val likeIcon = if (postItem.isLiked) likedIcon else unlikeIcon
+        holder.binding.postLike.setIconResource(likeIcon)
     }
 
     override fun getItemCount(): Int {

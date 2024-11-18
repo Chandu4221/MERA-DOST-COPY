@@ -1,5 +1,6 @@
 package com.meradost.ui.root.adapters.usersAdapter
 
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -12,10 +13,11 @@ class UsersAdapter(
     private var items: List<UserItem>,
     private val imageLoader: ImageLoader,
     private val onUserItemClick: (user: UserItem) -> Unit = {}
-) :
-    RecyclerView.Adapter<UsersAdapter.UserSearchViewHolder>() {
+) : RecyclerView.Adapter<UsersAdapter.UserSearchViewHolder>() {
     inner class UserSearchViewHolder(val binding: UserSearchListItemBinding) :
         RecyclerView.ViewHolder(binding.root)
+
+    private val TAG = this::class.java.simpleName
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): UserSearchViewHolder {
         val binding =

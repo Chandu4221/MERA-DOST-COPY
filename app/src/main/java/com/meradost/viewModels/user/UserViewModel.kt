@@ -1,27 +1,98 @@
 package com.meradost.viewModels.user
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.meradost.data.models.core.User
 import com.meradost.data.models.searchUser.SearchUserReqDto
-import com.meradost.data.models.searchUser.SearchUserResDto
+import com.meradost.data.remote.dto.getReels.response.GetReelsResponseDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.data.repositories.user.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import okhttp3.MultipartBody
+import okhttp3.RequestBody
+import okhttp3.ResponseBody
 import javax.inject.Inject
 
 @HiltViewModel
 class UserViewModel @Inject constructor(
     private val userRepository: UserRepository
 ) : ViewModel() {
+    // GET REELS
+    private val _getReelsResults = MutableLiveData<NetworkResponse<GetReelsResponseDto, String>>()
+    val getReelsResults get():LiveData<NetworkResponse<GetReelsResponseDto, String>> = _getReelsResults
+    fun getReels() {
+        Log.d(TAG, "getReels:")
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.getReels().collect {
+                when (it) {
+                    is NetworkResponse.Error -> {
+                        _getReelsResults.postValue(it)
+                        Log.d(TAG, "getReels: ${it.error}")
+                    }
 
-    private val _searchUserResults = MutableLiveData<NetworkResponse<SearchUserResDto, String>>()
-    val searchUserResults: LiveData<NetworkResponse<SearchUserResDto, String>> get() = _searchUserResults
+                    is NetworkResponse.Loading -> {
+                        _getReelsResults.postValue(it)
+                    }
 
-    // USER SEARCH
+                    is NetworkResponse.Success -> {
+                        _getReelsResults.postValue(it)
+                        Log.d(TAG, "getReels: ${it.data}")
+                    }
+                }
+
+            }
+        }
+    }
+
+
+    // TAG
+    private val TAG = this::class.java.simpleName
+
+    // POST REEL
+    private val _postReelResults = MutableLiveData<NetworkResponse<ResponseBody, String>>()
+    val postReelResults: LiveData<NetworkResponse<ResponseBody, String>> get() = _postReelResults
+    fun postReel(
+        image: MultipartBody.Part,
+        reelName: RequestBody,
+        date: RequestBody,
+        description: RequestBody,
+        sharedOnSocial: RequestBody
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.postReel(
+                image = image,
+                reelName = reelName,
+                date = date,
+                description = description,
+                sharedOnSocial = sharedOnSocial
+            ).collect {
+                Log.d(TAG, "$it")
+                when (it) {
+                    is NetworkResponse.Loading -> {
+                        _postReelResults.postValue(it)
+                    }
+
+                    is NetworkResponse.Success -> {
+                        _postReelResults.postValue(it)
+                    }
+
+                    is NetworkResponse.Error -> {
+                        _postReelResults.postValue(it)
+                    }
+                }
+            }
+        }
+    }
+
+
+    // SEARCH USER
+    private val _searchUserResults = MutableLiveData<NetworkResponse<List<User>, String>>()
+    val searchUserResults: LiveData<NetworkResponse<List<User>, String>> get() = _searchUserResults
     fun searchUser(searchUserReqDto: SearchUserReqDto) {
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.searchUser(searchUserReqDto).collect {

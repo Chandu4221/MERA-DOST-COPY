@@ -38,6 +38,12 @@ class AuthRepositoryImpl @Inject constructor(
                     key = AppConstants.ACCESS_TOKEN_KEY,
                     value = result.token
                 )
+                // STORE USER ID IN THE PREFERENCES DATA STORE
+                dataStoreManager.saveStringPreferenceKey(
+                    key = AppConstants.USER_ID_KEY,
+                    value = result.userId
+                )
+
                 emit(NetworkResponse.Success(data = result))
             } catch (e: Exception) {
                 emit(NetworkResponse.Error(error = e))

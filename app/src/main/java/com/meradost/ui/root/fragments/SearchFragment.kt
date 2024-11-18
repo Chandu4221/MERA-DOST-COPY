@@ -1,7 +1,6 @@
 package com.meradost.ui.root.fragments
 
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,6 +11,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.meradost.data.models.searchUser.SearchUserReqDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentSearchBinding
@@ -64,22 +64,33 @@ class SearchFragment : Fragment() {
         setupAppBar()
         setupSearchResults()
 
+        // PERFORM SEARCH BASED ON TEXT INPUT QUERY
+        binding.userSearchInput.addTextChangedListener {
+            // DEBOUNCE SEARCH INPUT
+            // DELAY FOR 500 MILLISECONDS BEFORE PERFORMING SEARCH
+            searchJob?.cancel()
+            searchJob = CoroutineScope(Dispatchers.Main).launch {
+                delay(500)
+                if (it.toString().isNotEmpty() || it.toString().isNotBlank()) {
+                    userViewModel.searchUser(SearchUserReqDto(it.toString()))
+                }
+            }
+        }
+
         // OBSERVE SEARCH RESULTS
         userViewModel.searchUserResults.observe(viewLifecycleOwner) { response ->
             when (response) {
                 is NetworkResponse.Loading -> {
-                    Log.d(TAG, "SEARCH_RESULTS, LOADING")
                 }
 
                 is NetworkResponse.Success -> {
-                    Log.d(TAG, "SEARCH_RESULTS, SUCCESS ${response.data}")
-                    response.data?.data?.let { newList ->
+                    // UPDATE THE USERS ADAPTER WITH NEW CONTENT
+                    response.data?.let { newList ->
                         usersAdapter.update(newItems = newList.map { UserItem.from(it) })
                     }
                 }
 
                 is NetworkResponse.Error -> {
-                    Log.d(TAG, "SEARCH_RESULTS, ERROR ${response.error}")
                 }
             }
         }
@@ -99,18 +110,10 @@ class SearchFragment : Fragment() {
             items = mutableListOf(),
             imageLoader = imageLoader,
         )
-        // PERFORM SEARCH BASED ON TEXT INPUT QUERY
-        binding.userSearchInput.addTextChangedListener {
-            // DEBOUNCE SEARCH INPUT
-            // DELAY FOR 500 MILLISECONDS BEFORE PERFORMING SEARCH
-            searchJob?.cancel()
-            searchJob = CoroutineScope(Dispatchers.Main).launch {
-                delay(500)
-                if (it.toString().isNotEmpty() || it.toString().isNotBlank()) {
-                    userViewModel.searchUser(SearchUserReqDto(it.toString()))
-                }
-            }
-        }
+        // SETUP LAYOUT MANAGER
+        binding.userSearchRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+        // SETUP ADAPTER
+        binding.userSearchRecyclerView.adapter = usersAdapter
     }
 
 
