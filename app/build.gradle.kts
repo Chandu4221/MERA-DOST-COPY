@@ -28,11 +28,11 @@ android {
                 "proguard-rules.pro"
             )
             // TODO: REPLACE THIS URL
-            buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8080\"")
+            buildConfigField("String", "BASE_URL", "\"http://198.38.84.33:8080/\"")
         }
         debug {
             // TODO: REPLACE THIS URL
-            buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8080\"")
+            buildConfigField("String", "BASE_URL", "\"http://198.38.84.33:8080/\"")
         }
     }
     compileOptions {

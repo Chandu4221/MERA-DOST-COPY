@@ -1,6 +1,6 @@
 package com.meradost.ui.root.adapters.postAdapter
 
-import com.meradost.data.remote.dto.getReels.response.GetReelsResponseDtoItem
+import com.meradost.data.remote.dto.getReels.response.ReelItem
 import com.meradost.ui.root.adapters.postContentAdapter.PostContent
 import com.meradost.ui.utils.diffUtil.Identifiable
 
@@ -19,10 +19,22 @@ data class PostItem(
     override val id: String get() = authorName
 
     companion object {
-        fun fromReelsResponseDtoToPostItem(reelsResponseDtoItem: GetReelsResponseDtoItem): PostItem {
+        fun fromReelsResponseDtoToPostItem(reelsResponseDtoItem: ReelItem): PostItem {
+            // Convert ReelItem to PostContent
+            val postContents = mutableListOf<PostContent>()
+            // Add image if it exists
+//            reelsResponseDtoItem.image?.let {
+//                postContents.add(PostContent.Image(it))
+//            }
+            // TODO REMOVE THIS PART
+            if (reelsResponseDtoItem.image != null) {
+                postContents.add(PostContent.Image(reelsResponseDtoItem.image))
+            } else {
+                postContents.add(PostContent.Image(imageUrl = "https://picsum.photos/seed/picsum/600"))
+            }
             return PostItem(
-                authorName = reelsResponseDtoItem.reelName,
-                content = listOf(PostContent.Image(reelsResponseDtoItem.image)),
+                authorName = "Author Name",
+                content = postContents,
                 description = reelsResponseDtoItem.description,
                 isLiked = reelsResponseDtoItem.isLiked,
                 likeCount = reelsResponseDtoItem.likeCount,

@@ -8,7 +8,7 @@ import com.meradost.data.models.register.RegisterReqDto
 import com.meradost.data.models.searchUser.SearchUserReqDto
 import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.api.MeraDostApi
-import com.meradost.data.remote.dto.getReels.response.GetReelsResponseDto
+import com.meradost.data.remote.dto.getReels.response.ReelItem
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -31,7 +31,7 @@ class RemoteDataSourceImpl @Inject constructor(
     private val TAG = this::class.java.simpleName
 
     // GET ALL REELS
-    override suspend fun getAllReels(): GetReelsResponseDto {
+    override suspend fun getAllReels(): List<ReelItem> {
         val allReelsResponse = meraDostApi.getReels()
         return allReelsResponse;
     }
@@ -42,6 +42,12 @@ class RemoteDataSourceImpl @Inject constructor(
         val passwordBody = loginReqDto.password.toRequestBody(MultipartBody.FORM)
         val apiResponse = meraDostApi.login(usernameBody, passwordBody);
         return apiResponse;
+    }
+
+    // LIST USERS
+    override suspend fun listUsers(): List<User> {
+        val apiResponse = meraDostApi.listUsers()
+        return apiResponse
     }
 
     //  REGISTER
@@ -81,8 +87,20 @@ class RemoteDataSourceImpl @Inject constructor(
         reelName: RequestBody,
         date: RequestBody,
         description: RequestBody,
-        sharedOnSocial: RequestBody
+        sharedOnSocial: RequestBody,
+        location: RequestBody,
+        tagPeople: RequestBody,
+        userId: RequestBody
     ): Response<ResponseBody> {
-        return meraDostApi.postReel(image, reelName, date, description, sharedOnSocial)
+
+        return meraDostApi.postReel(
+            image = image,
+            reelName = reelName, date = date,
+            description = description,
+            sharedOnSocial = sharedOnSocial,
+            location = location,
+            tagPeople = tagPeople,
+            userId = userId
+        )
     }
 }

@@ -27,4 +27,15 @@ interface DataValidationManager {
         errorMessage: String? = null,
         callback: (String?) -> Unit
     ): Boolean
+
+    /** * function to validate mobile number
+     * @param valueToValidate - mobile number to validate
+     * @param callback - callback to return error message
+     * @return true if mobile number is valid or empty (optional)
+     * */
+    fun validateMobileNumber(
+        valueToValidate: String,
+        errorMessage: String? = null,
+        callback: (String?) -> Unit
+    ): Boolean
 }

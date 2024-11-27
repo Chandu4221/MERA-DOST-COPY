@@ -3,7 +3,7 @@ package com.meradost.data.remote.api
 import com.meradost.data.models.core.User
 import com.meradost.data.models.login.LoginResDto
 import com.meradost.data.models.token.TokenReqDto
-import com.meradost.data.remote.dto.getReels.response.GetReelsResponseDto
+import com.meradost.data.remote.dto.getReels.response.ReelItem
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
@@ -19,7 +19,7 @@ interface MeraDostApi {
     // === G ===
     // GET REELS
     @GET(ApiUrlConstants.GET_REELS)
-    suspend fun getReels(): GetReelsResponseDto
+    suspend fun getReels(): List<ReelItem>
 
     @POST("/api/posts/{id}/like")
     suspend fun likePost(
@@ -35,6 +35,10 @@ interface MeraDostApi {
         @Part("password") password: RequestBody
     ): LoginResDto
 
+    // LIST USERS
+    @GET(ApiUrlConstants.LIST_USERS)
+    suspend fun listUsers(): List<User>
+
     // === P ===
     // POST REEL
     @Multipart
@@ -44,7 +48,10 @@ interface MeraDostApi {
         @Part("reelName") reelName: RequestBody,
         @Part("date") date: RequestBody,
         @Part("description") description: RequestBody,
-        @Part("sharedonsocial") sharedOnSocial: RequestBody
+        @Part("sharedonsocial") sharedOnSocial: RequestBody,
+        @Part("location") location: RequestBody,
+        @Part("tagpeople") tagPeople: RequestBody,
+        @Part("user_Id") userId: RequestBody,
     ): Response<ResponseBody>
 
 

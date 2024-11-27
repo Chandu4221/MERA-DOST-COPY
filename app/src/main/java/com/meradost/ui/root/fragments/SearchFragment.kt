@@ -49,7 +49,6 @@ class SearchFragment : Fragment() {
 
     private lateinit var usersAdapter: UsersAdapter
 
-
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -61,9 +60,11 @@ class SearchFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setupAppBar()
-        setupSearchResults()
 
+        setupAppBar()
+        setupUserList()
+        // LOAD USER INITIALLY
+        userViewModel.listUser()
         // PERFORM SEARCH BASED ON TEXT INPUT QUERY
         binding.userSearchInput.addTextChangedListener {
             // DEBOUNCE SEARCH INPUT
@@ -78,7 +79,7 @@ class SearchFragment : Fragment() {
         }
 
         // OBSERVE SEARCH RESULTS
-        userViewModel.searchUserResults.observe(viewLifecycleOwner) { response ->
+        userViewModel.userListResult.observe(viewLifecycleOwner) { response ->
             when (response) {
                 is NetworkResponse.Loading -> {
                 }
@@ -100,20 +101,20 @@ class SearchFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         // MAKE THE ADAPTER NULL TO AVOID LEAKS
-        binding.userSearchRecyclerView.adapter = null
+        binding.userListRecyclerView.adapter = null
         _binding = null
     }
 
-    private fun setupSearchResults() {
+    private fun setupUserList() {
         // SETUP SEARCH RESULTS ADAPTER
         usersAdapter = UsersAdapter(
             items = mutableListOf(),
             imageLoader = imageLoader,
         )
         // SETUP LAYOUT MANAGER
-        binding.userSearchRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+        binding.userListRecyclerView.layoutManager = LinearLayoutManager(requireContext())
         // SETUP ADAPTER
-        binding.userSearchRecyclerView.adapter = usersAdapter
+        binding.userListRecyclerView.adapter = usersAdapter
     }
 
 

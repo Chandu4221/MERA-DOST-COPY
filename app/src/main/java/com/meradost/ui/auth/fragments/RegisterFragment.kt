@@ -1,6 +1,8 @@
 package com.meradost.ui.auth.fragments
 
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -84,6 +86,55 @@ class RegisterFragment : Fragment() {
             }
         }
 
+        // EMAIL TEXT WATCHER
+        binding.email.editText?.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
+            override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
+                if (binding.email.error != null) {
+                    binding.email.error = null
+                }
+            }
+
+            override fun afterTextChanged(p0: Editable?) {}
+        })
+
+        // USERNAME TEXT WATCHER
+        binding.username.editText?.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
+
+            override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
+                if (binding.username.error != null) {
+                    binding.username.error = null
+                }
+            }
+
+            override fun afterTextChanged(p0: Editable?) {}
+        })
+
+        // PASSWORD TEXT WATCHER
+        binding.password.editText?.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
+            override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
+                if (binding.password.error != null) {
+                    binding.password.error = null
+                }
+            }
+
+            override fun afterTextChanged(p0: Editable?) {}
+        })
+
+        // MOBILE NUMBER TEXT WATCHER
+        binding.mobile.editText?.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
+            override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
+                if (binding.mobile.error != null) {
+                    binding.mobile.error = null
+                }
+            }
+
+            override fun afterTextChanged(p0: Editable?) {}
+        })
+
         // ON LOGIN CLICK
         binding.loginBtn.setOnClickListener {
             navigateToLoginFragment()
@@ -96,9 +147,11 @@ class RegisterFragment : Fragment() {
             val usernameLayout = binding.username
             val passwordLayout = binding.password
             val emailLayout = binding.email
+            val mobileNumberLayout = binding.mobile
             val username = usernameLayout.editText?.text.toString().trim()
             val password = passwordLayout.editText?.text.toString().trim()
             val email = emailLayout.editText?.text.toString().trim()
+            val mobile = mobileNumberLayout.editText?.text.toString().trim()
             // VALIDATE USERNAME
             val isUsernameValid =
                 dataValidationManager.validateNotEmpty(username, "Username Required") { errMsg ->
@@ -114,7 +167,19 @@ class RegisterFragment : Fragment() {
                 dataValidationManager.validateEmail(email, "Email Required") { errMsg ->
                     emailLayout.error = errMsg
                 }
-            if (!isUsernameValid || !isPasswordValid || !isEmailValid) {
+
+            val isMobileValid = if (mobile.isNotEmpty()) {
+                dataValidationManager.validateMobileNumber(
+                    mobile,
+                    "Enter Valid Mobile Number"
+                ) { errMsg ->
+                    mobileNumberLayout.error = errMsg
+                }
+            } else {
+                true
+            }
+
+            if (!isUsernameValid || !isPasswordValid || !isEmailValid || isMobileValid) {
                 return@setOnClickListener
             }
             // HIDE KEYBOARD
@@ -124,7 +189,8 @@ class RegisterFragment : Fragment() {
                 RegisterReqDto(
                     username = username,
                     password = password,
-                    email = email
+                    email = email,
+                    mobile = mobile
                 )
             )
         }

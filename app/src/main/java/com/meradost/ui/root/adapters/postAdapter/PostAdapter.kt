@@ -1,6 +1,7 @@
 package com.meradost.ui.root.adapters.postAdapter
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -62,7 +63,6 @@ class PostAdapter(
             contentAdapter.updateContent(postItem.content)
             // UPDATE THE ACTIVE ITEM INITIALLY
             updateActiveItem(0)
-
         }
 
         fun clear() {
@@ -70,7 +70,12 @@ class PostAdapter(
         }
 
         private fun updateActiveItem(position: Int) {
-            binding.postCounter.text = "${position + 1}/${contentAdapter.itemCount}"
+            if (contentAdapter.itemCount > 1) {
+                binding.postCounter.visibility = View.VISIBLE
+                binding.postCounter.text = "${position + 1}/${contentAdapter.itemCount}"
+            } else {
+                binding.postCounter.visibility = View.GONE
+            }
         }
     }
 

@@ -51,17 +51,20 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/post_caption"
+                    style="?attr/textInputFilledStyle"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    app:hintEnabled="false">
+                    android:hint="Caption"
+                    app:hintEnabled="true">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:hint="Caption" />
+                        android:background="@android:color/transparent" />
                 </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
+
             <!-- HORIZONTAL RULE -->
             <View
                 android:layout_width="match_parent"
@@ -70,16 +73,18 @@
             <!-- DESCRIPTION -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/post_description"
+                style="?attr/textInputFilledStyle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/_12dp"
                 android:layout_marginBottom="@dimen/_12dp"
-                app:hintEnabled="false">
+                android:hint="Description"
+                app:hintEnabled="true">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:hint="Description" />
+                    android:background="@android:color/transparent" />
             </com.google.android.material.textfield.TextInputLayout>
             <!-- TAGS -->
             <com.google.android.material.textfield.TextInputLayout

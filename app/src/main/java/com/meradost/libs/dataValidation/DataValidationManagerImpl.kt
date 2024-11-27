@@ -1,6 +1,5 @@
 package com.meradost.libs.dataValidation
 
-import com.meradost.libs.dataValidation.DataValidationManager
 import com.wajahatkarim3.easyvalidation.core.view_ktx.validator
 import javax.inject.Inject
 
@@ -43,6 +42,18 @@ class DataValidationManagerImpl @Inject constructor() : DataValidationManager {
     ): Boolean {
         return valueToValidate.validator()
             .nonEmpty(errorMessage ?: "Field is required")
+            .addErrorCallback { callback(it) }
+            .addSuccessCallback { callback(null) }
+            .check()
+    }
+
+    override fun validateMobileNumber(
+        valueToValidate: String,
+        errorMessage: String?,
+        callback: (String?) -> Unit
+    ): Boolean {
+        return valueToValidate.validator()
+            .onlyNumbers(errorMessage ?: "Enter a valid mobile number")
             .addErrorCallback { callback(it) }
             .addSuccessCallback { callback(null) }
             .check()

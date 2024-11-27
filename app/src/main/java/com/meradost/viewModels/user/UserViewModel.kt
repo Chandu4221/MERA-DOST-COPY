@@ -7,9 +7,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.meradost.data.models.core.User
 import com.meradost.data.models.searchUser.SearchUserReqDto
-import com.meradost.data.remote.dto.getReels.response.GetReelsResponseDto
+import com.meradost.data.remote.dto.getReels.response.ReelItem
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.data.repositories.user.UserRepository
+import com.meradost.libs.dataStore.DataStoreManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -20,11 +21,12 @@ import javax.inject.Inject
 
 @HiltViewModel
 class UserViewModel @Inject constructor(
-    private val userRepository: UserRepository
+    private val userRepository: UserRepository,
+    private val dataStoreManager: DataStoreManager
 ) : ViewModel() {
     // GET REELS
-    private val _getReelsResults = MutableLiveData<NetworkResponse<GetReelsResponseDto, String>>()
-    val getReelsResults get():LiveData<NetworkResponse<GetReelsResponseDto, String>> = _getReelsResults
+    private val _getReelsResults = MutableLiveData<NetworkResponse<List<ReelItem>, String>>()
+    val getReelsResults get():LiveData<NetworkResponse<List<ReelItem>, String>> = _getReelsResults
     fun getReels() {
         Log.d(TAG, "getReels:")
         viewModelScope.launch(Dispatchers.IO) {
@@ -61,7 +63,10 @@ class UserViewModel @Inject constructor(
         reelName: RequestBody,
         date: RequestBody,
         description: RequestBody,
-        sharedOnSocial: RequestBody
+        sharedOnSocial: RequestBody,
+        location: RequestBody,
+        tagPeople: RequestBody,
+        userId: RequestBody
     ) {
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.postReel(
@@ -69,7 +74,10 @@ class UserViewModel @Inject constructor(
                 reelName = reelName,
                 date = date,
                 description = description,
-                sharedOnSocial = sharedOnSocial
+                sharedOnSocial = sharedOnSocial,
+                location = location,
+                tagPeople = tagPeople,
+                userId = userId
             ).collect {
                 Log.d(TAG, "$it")
                 when (it) {
@@ -90,23 +98,45 @@ class UserViewModel @Inject constructor(
     }
 
 
+    private val _usersListResult = MutableLiveData<NetworkResponse<List<User>, String>>()
+    val userListResult: LiveData<NetworkResponse<List<User>, String>> get() = _usersListResult
+
+    // LIST USERS
+    fun listUser() {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.listUsers().collect {
+                when (it) {
+                    is NetworkResponse.Error -> {
+                        _usersListResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Loading -> {
+                        _usersListResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Success -> {
+                        _usersListResult.postValue(it)
+                    }
+                }
+            }
+        }
+    }
+
     // SEARCH USER
-    private val _searchUserResults = MutableLiveData<NetworkResponse<List<User>, String>>()
-    val searchUserResults: LiveData<NetworkResponse<List<User>, String>> get() = _searchUserResults
     fun searchUser(searchUserReqDto: SearchUserReqDto) {
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.searchUser(searchUserReqDto).collect {
                 when (it) {
                     is NetworkResponse.Loading -> {
-                        _searchUserResults.postValue(it)
+                        _usersListResult.postValue(it)
                     }
 
                     is NetworkResponse.Success -> {
-                        _searchUserResults.postValue(it)
+                        _usersListResult.postValue(it)
                     }
 
                     is NetworkResponse.Error -> {
-                        _searchUserResults.postValue(it)
+                        _usersListResult.postValue(it)
                     }
                 }
             }

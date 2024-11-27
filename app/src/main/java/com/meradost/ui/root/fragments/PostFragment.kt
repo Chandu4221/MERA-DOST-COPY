@@ -19,8 +19,10 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import com.meradost.R
+import com.meradost.config.AppConstants
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentPostBinding
+import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.loadingScreen.LoadingScreenManager
 import com.meradost.ui.utils.getDate
 import com.meradost.viewModels.user.UserViewModel
@@ -32,6 +34,7 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.FileOutputStream
 import java.util.Date
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class PostFragment : Fragment() {
@@ -41,6 +44,9 @@ class PostFragment : Fragment() {
     private val userViewModel: UserViewModel by viewModels()
 
     private lateinit var loadingScreenManager: LoadingScreenManager
+
+    @Inject
+    lateinit var dataStoreManager: DataStoreManager
 
     // VIEW BINDING
     private var _binding: FragmentPostBinding? = null
@@ -188,12 +194,19 @@ class PostFragment : Fragment() {
         val descriptionPart = description.toRequestBody("text/plain".toMediaTypeOrNull())
         val sharedOnSocialPart = true.toString().toRequestBody("text/plain".toMediaTypeOrNull())
         val datePart = getDate(Date()).toRequestBody("text/plain".toMediaTypeOrNull())
+        val locationPart = "".toRequestBody("text/plain".toMediaTypeOrNull())
+        val tagPeoplePart = 1.toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        val userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY).toString()
+        val userIdPart = userId.toRequestBody("text/plain".toMediaTypeOrNull())
         userViewModel.postReel(
             image = imagePart,
             reelName = reelNamePart,
             date = datePart,
             description = descriptionPart,
-            sharedOnSocial = sharedOnSocialPart
+            sharedOnSocial = sharedOnSocialPart,
+            location = locationPart,
+            tagPeople = tagPeoplePart,
+            userId = userIdPart
         )
     }
 
