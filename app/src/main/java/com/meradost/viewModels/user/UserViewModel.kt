@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.meradost.data.models.core.User
 import com.meradost.data.models.searchUser.SearchUserReqDto
 import com.meradost.data.remote.dto.getReels.response.ReelItem
+import com.meradost.data.remote.dto.postLike.response.PostLikeResponseDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.data.repositories.user.UserRepository
 import com.meradost.libs.dataStore.DataStoreManager
@@ -24,6 +25,9 @@ class UserViewModel @Inject constructor(
     private val userRepository: UserRepository,
     private val dataStoreManager: DataStoreManager
 ) : ViewModel() {
+    // TAG
+    private val TAG = this::class.java.simpleName
+
     // GET REELS
     private val _getReelsResults = MutableLiveData<NetworkResponse<List<ReelItem>, String>>()
     val getReelsResults get():LiveData<NetworkResponse<List<ReelItem>, String>> = _getReelsResults
@@ -50,10 +54,6 @@ class UserViewModel @Inject constructor(
             }
         }
     }
-
-
-    // TAG
-    private val TAG = this::class.java.simpleName
 
     // POST REEL
     private val _postReelResults = MutableLiveData<NetworkResponse<ResponseBody, String>>()
@@ -91,6 +91,29 @@ class UserViewModel @Inject constructor(
 
                     is NetworkResponse.Error -> {
                         _postReelResults.postValue(it)
+                    }
+                }
+            }
+        }
+    }
+
+    // POST LIKE
+    private val _postLikeResult = MutableLiveData<NetworkResponse<PostLikeResponseDto, String>>()
+    val postLikeResults: LiveData<NetworkResponse<PostLikeResponseDto, String>> get() = _postLikeResult
+    fun postLike(reelId: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.postLike(reelId = reelId).collect {
+                when (it) {
+                    is NetworkResponse.Error -> {
+                        _postLikeResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Loading -> {
+                        _postLikeResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Success -> {
+                        _postLikeResult.postValue(it)
                     }
                 }
             }

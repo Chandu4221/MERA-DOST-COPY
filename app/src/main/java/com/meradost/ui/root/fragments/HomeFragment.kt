@@ -76,6 +76,18 @@ class HomeFragment : Fragment() {
                 }
             }
         }
+
+        // POST LIKE OBSERVERS
+        userViewModel.postLikeResults.observe(viewLifecycleOwner) {
+            when (it) {
+                is NetworkResponse.Loading -> {}
+                is NetworkResponse.Error -> {}
+                is NetworkResponse.Success -> {
+
+                }
+            }
+        }
+
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -125,7 +137,14 @@ class HomeFragment : Fragment() {
                 },
                 onAuthorImageClick = {
                     navigateToUserProfile()
-                }
+                },
+                onLikeClick = { postItem ->
+                    if (postItem.isLiked) {
+                        // TODO: ADD POST UNLIKE API HERE
+                    } else {
+                        userViewModel.postLike(reelId = postItem.reelId)
+                    }
+                },
             )
             // SETUP THE LAYOUT MANAGER
             binding.postsRecyclerView.layoutManager = LinearLayoutManager(requireContext())

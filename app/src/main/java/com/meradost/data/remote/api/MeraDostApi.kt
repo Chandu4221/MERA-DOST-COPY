@@ -4,6 +4,7 @@ import com.meradost.data.models.core.User
 import com.meradost.data.models.login.LoginResDto
 import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.dto.getReels.response.ReelItem
+import com.meradost.data.remote.dto.postLike.response.PostLikeResponseDto
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
@@ -13,7 +14,6 @@ import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
-import retrofit2.http.Path
 
 interface MeraDostApi {
     // === G ===
@@ -21,10 +21,11 @@ interface MeraDostApi {
     @GET(ApiUrlConstants.GET_REELS)
     suspend fun getReels(): List<ReelItem>
 
-    @POST("/api/posts/{id}/like")
+    @POST(ApiUrlConstants.POST_LIKE)
     suspend fun likePost(
-        @Path("id") postId: Int
-    )
+        @Part("user_id") userId: Int,
+        @Part("reel_id") reelId: Int
+    ):PostLikeResponseDto
 
     // === L ===
     // LOGIN

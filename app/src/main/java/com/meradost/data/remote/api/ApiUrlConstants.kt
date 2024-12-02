@@ -17,6 +17,8 @@ object ApiUrlConstants {
 
     // === P ===
     const val POST_REEL = "$API_V1/user/reels"
+    const val POST_LIKE = "mera/api/posts/like"
+    const val POST_UNLIKE = "mera/api/unlike"
 
     // === R ===
     const val REGISTER = "$API_V1/user/register"

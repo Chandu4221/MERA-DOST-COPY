@@ -5,6 +5,7 @@ import com.meradost.data.models.core.User
 import com.meradost.data.models.searchUser.SearchUserReqDto
 import com.meradost.data.remote.RemoteDataSource
 import com.meradost.data.remote.dto.getReels.response.ReelItem
+import com.meradost.data.remote.dto.postLike.response.PostLikeResponseDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.libs.dataStore.DataStoreManager
 import kotlinx.coroutines.flow.Flow
@@ -48,6 +49,23 @@ class UserRepositoryImpl @Inject constructor(
         }
     }
 
+    // POST LIKE
+    override suspend fun postLike(reelId: Int): Flow<NetworkResponse<PostLikeResponseDto, String>> {
+        return flow {
+            emit(NetworkResponse.Loading())
+            try {
+                val userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
+                if (userId.isNullOrEmpty()) {
+                    throw Exception("User is null")
+                }
+                val apiResponse = remoteDataSource.postLike(userId.toInt(), reelId)
+                emit(NetworkResponse.Success(data = apiResponse))
+            } catch (e: Exception) {
+                emit(NetworkResponse.Error(error = e))
+            }
+        }
+    }
+
     // POST REEL
     override suspend fun postReel(
         image: MultipartBody.Part,
@@ -57,7 +75,7 @@ class UserRepositoryImpl @Inject constructor(
         sharedOnSocial: RequestBody,
         location: RequestBody,
         tagPeople: RequestBody,
-        userId:RequestBody
+        userId: RequestBody
     ): Flow<NetworkResponse<ResponseBody, String>> = flow {
         emit(NetworkResponse.Loading())
         try {

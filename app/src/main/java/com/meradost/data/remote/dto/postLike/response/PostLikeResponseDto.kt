@@ -5,21 +5,29 @@ import com.google.gson.annotations.SerializedName
 
 data class PostLikeResponseDto(
     @SerializedName("content")
-    val content: Any,
+    val content: String?,
+
     @SerializedName("createdDate")
-    val createdDate: Any,
+    val createdDate: String?,
+
     @SerializedName("favList")
-    val favList: Any,
+    val favList: String?,
+
     @SerializedName("likedAt")
-    val likedAt: Any,
+    val likedAt: String?,
+
     @SerializedName("likesCount")
-    val likesCount: Any,
+    val likesCount: String?,
+
     @SerializedName("postId")
     val postId: Int,
+
     @SerializedName("reel_id")
     val reelId: Int,
+
     @SerializedName("reels")
-    val reels: Any,
+    val reels: String?,
+
     @SerializedName("user")
     val user: User
 )

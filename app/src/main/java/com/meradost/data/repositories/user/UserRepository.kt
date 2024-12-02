@@ -3,6 +3,7 @@ package com.meradost.data.repositories.user
 import com.meradost.data.models.core.User
 import com.meradost.data.models.searchUser.SearchUserReqDto
 import com.meradost.data.remote.dto.getReels.response.ReelItem
+import com.meradost.data.remote.dto.postLike.response.PostLikeResponseDto
 import com.meradost.data.remote.utils.NetworkResponse
 import kotlinx.coroutines.flow.Flow
 import okhttp3.MultipartBody
@@ -15,6 +16,11 @@ interface UserRepository {
 
     // LIST USERS
     suspend fun listUsers(): Flow<NetworkResponse<List<User>, String>>
+
+    // POST LIKE
+    suspend fun postLike(
+        reelId: Int
+    ): Flow<NetworkResponse<PostLikeResponseDto, String>>
 
     // POST REEL
     suspend fun postReel(

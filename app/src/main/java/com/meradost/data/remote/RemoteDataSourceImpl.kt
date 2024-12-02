@@ -9,6 +9,7 @@ import com.meradost.data.models.searchUser.SearchUserReqDto
 import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.api.MeraDostApi
 import com.meradost.data.remote.dto.getReels.response.ReelItem
+import com.meradost.data.remote.dto.postLike.response.PostLikeResponseDto
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -47,6 +48,12 @@ class RemoteDataSourceImpl @Inject constructor(
     // LIST USERS
     override suspend fun listUsers(): List<User> {
         val apiResponse = meraDostApi.listUsers()
+        return apiResponse
+    }
+
+    // POST LIKE
+    override suspend fun postLike(userId: Int, reelId: Int): PostLikeResponseDto {
+        val apiResponse = meraDostApi.likePost(userId, reelId)
         return apiResponse
     }
 

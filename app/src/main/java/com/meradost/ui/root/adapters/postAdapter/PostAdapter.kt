@@ -1,5 +1,7 @@
 package com.meradost.ui.root.adapters.postAdapter
 
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -100,7 +102,16 @@ class PostAdapter(
 
         // SET CLICK LISTENERS
         // LIKE CLICK
-        holder.binding.postLike.setOnClickListener { onLikeClick(items[position]) }
+        holder.binding.postLike.setOnClickListener {
+            // PERFORM OPTIMISTIC UPDATE
+            val postItem = items[position]
+            val updatedItem = postItem.copy(
+                isLiked = !postItem.isLiked,
+                likeCount = if (postItem.isLiked) postItem.likeCount - 1 else postItem.likeCount + 1
+            )
+            updatePostItem(updatedItem)
+            onLikeClick(items[position])
+        }
         // COMMENT CLICK
         holder.binding.postComments.setOnClickListener { onCommentClick(items[position]) }
         // SEND CLICK
@@ -120,6 +131,12 @@ class PostAdapter(
         val unlikeIcon = R.drawable.outline_favorite_border_24
         val likeIcon = if (postItem.isLiked) likedIcon else unlikeIcon
         holder.binding.postLike.setIconResource(likeIcon)
+        val tintColor = if (postItem.isLiked) {
+            Color.parseColor("#db222a")
+        } else {
+            Color.parseColor("#000000")
+        }
+        holder.binding.postLike.iconTint = ColorStateList.valueOf(tintColor)
     }
 
     override fun getItemCount(): Int {
@@ -144,6 +161,15 @@ class PostAdapter(
         val diffResult = DiffUtil.calculateDiff(diffCallback)
         items = newItems
         diffResult.dispatchUpdatesTo(this)
+    }
+
+    // UPDATE POST ITEM
+    private fun updatePostItem(updatedItem: PostItem) {
+        val index = items.indexOfFirst { it.reelId == updatedItem.reelId }
+        if (index != -1) {
+            items = items.toMutableList().apply { set(index, updatedItem) }
+            notifyItemChanged(index)
+        }
     }
 
 }

@@ -11,14 +11,17 @@ data class User(
     val id: Int,
 
     @SerializedName("mobile")
-    val mobile: Any,
+    val mobile: String?,
 
     @SerializedName("password")
     val password: String,
 
     @SerializedName("role")
-    val role: Any,
+    val role: String?,
 
     @SerializedName("username")
-    val username: String
+    val username: String,
+
+    @SerializedName("photo")
+    val photo:String?
 )
