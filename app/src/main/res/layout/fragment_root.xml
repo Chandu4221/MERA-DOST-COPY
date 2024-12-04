@@ -2,8 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:layout_height="match_parent">
     <!--
     NOTE :- DO NOT MODIFY THE LAYOUT
     THIS IS ADJUSTED FOR THE BOTTOM NAVIGATION MENU
@@ -19,15 +18,25 @@
         app:navGraph="@navigation/root_nav_graph" />
 
     <!--BOTTOM NAVIGATION MENU-->
+    <!-- BOTTOM NAVIGATION MENU -->
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bottom_nav_menu"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentEnd="true"
         android:layout_alignParentBottom="true"
-        android:layout_gravity="bottom|center_horizontal"
         android:background="?attr/colorSurface"
-        app:elevation="@dimen/_0dp"
+        app:elevation="0dp"
         app:menu="@menu/bottom_nav_menu" />
+
+    <!--    <com.google.android.material.bottomnavigation.BottomNavigationView-->
+    <!--        android:id="@+id/bottom_nav_menu"-->
+    <!--        android:layout_width="match_parent"-->
+    <!--        android:layout_height="wrap_content"-->
+    <!--        android:layout_alignParentStart="true"-->
+    <!--        android:layout_alignParentEnd="true"-->
+    <!--        android:layout_alignParentBottom="true"-->
+    <!--        android:layout_gravity="bottom|center_horizontal"-->
+    <!--        android:background="?attr/colorSurface"-->
+    <!--        app:elevation="@dimen/_0dp"-->
+    <!--        app:menu="@menu/bottom_nav_menu" />-->
 </RelativeLayout>

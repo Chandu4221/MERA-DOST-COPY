@@ -67,5 +67,17 @@
     <fragment
         android:id="@+id/navigation_chat"
         android:name="com.meradost.ui.root.fragments.ChatFragment"
-        tools:layout="@layout/fragment_chat" />
+        tools:layout="@layout/fragment_chat">
+        <action
+            android:id="@+id/action_navigation_chat_to_chatMessagesFragment"
+            app:destination="@id/navigation_chat_messages" />
+    </fragment>
+    <fragment
+        android:id="@+id/navigation_chat_messages"
+        android:name="com.meradost.ui.root.fragments.ChatMessagesFragment"
+        tools:layout="@layout/fragment_chat_messages" >
+        <argument
+            android:name="userItem"
+            app:argType="com.meradost.ui.root.adapters.usersAdapter.UserItem" />
+    </fragment>
 </navigation>

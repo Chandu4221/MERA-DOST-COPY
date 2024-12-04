@@ -63,8 +63,6 @@ class SearchFragment : Fragment() {
 
         setupAppBar()
         setupUserList()
-        // LOAD USER INITIALLY
-        userViewModel.listUser()
         // PERFORM SEARCH BASED ON TEXT INPUT QUERY
         binding.userSearchInput.addTextChangedListener {
             // DEBOUNCE SEARCH INPUT
@@ -79,7 +77,7 @@ class SearchFragment : Fragment() {
         }
 
         // OBSERVE SEARCH RESULTS
-        userViewModel.userListResult.observe(viewLifecycleOwner) { response ->
+        userViewModel.searchUserListResult.observe(viewLifecycleOwner) { response ->
             when (response) {
                 is NetworkResponse.Loading -> {
                 }

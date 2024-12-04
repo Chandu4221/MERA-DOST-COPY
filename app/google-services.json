@@ -1,0 +1,106 @@
+{
+  "project_info": {
+    "project_number": "891792485398",
+    "firebase_url": "https://npntelugunews-default-rtdb.firebaseio.com",
+    "project_id": "npntelugunews",
+    "storage_bucket": "npntelugunews.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:891792485398:android:bdbf825b65442403dc1937",
+        "android_client_info": {
+          "package_name": "com.meradost"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "891792485398-ab30qspubchsvqpevnht1pep0ot3gq1v.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDhlEXmd3bjEG6YfHfiegGpnIMFh1umTSQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "891792485398-ab30qspubchsvqpevnht1pep0ot3gq1v.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:891792485398:android:20af896050896f64dc1937",
+        "android_client_info": {
+          "package_name": "com.npntelugunews"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "891792485398-0sn2unimonhbeuo3p8a2fvd32a9fgou3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.npntelugunews",
+            "certificate_hash": "89f50f2676e6ed12d1a225915fd20740d88bb0d3"
+          }
+        },
+        {
+          "client_id": "891792485398-ab30qspubchsvqpevnht1pep0ot3gq1v.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDhlEXmd3bjEG6YfHfiegGpnIMFh1umTSQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "891792485398-ab30qspubchsvqpevnht1pep0ot3gq1v.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:891792485398:android:15cc6d3a45ac5b9fdc1937",
+        "android_client_info": {
+          "package_name": "my.insta.androrealm"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "891792485398-ab30qspubchsvqpevnht1pep0ot3gq1v.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDhlEXmd3bjEG6YfHfiegGpnIMFh1umTSQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "891792485398-ab30qspubchsvqpevnht1pep0ot3gq1v.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

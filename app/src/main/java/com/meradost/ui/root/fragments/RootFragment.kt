@@ -6,6 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.animation.AnimationUtils
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
@@ -57,6 +59,28 @@ class RootFragment : Fragment() {
 
         // SETUP FRAGMENT LISTENERS TO SHOW OR HIDE BOTTOM NAVIGATION
         setupFragmentListeners()
+
+        // HANDLE SYSTEM INSETS
+        handleSystemInsets()
+    }
+
+    private fun handleSystemInsets() {
+        // Adjust insets for the root navigation host
+        ViewCompat.setOnApplyWindowInsetsListener(binding.rootNavHost) { v, insets ->
+            val systemBars =
+                insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(
+                systemBars.left, 0, systemBars.right, 0
+            ) // Top, left, right for rootNavHost
+            insets
+        }
+        // Adjust insets for the bottom navigation menu
+        ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNavMenu) { v, insets ->
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom)
+            // Bottom padding for BottomNavigationView
+            insets
+        }
     }
 
 
@@ -80,9 +104,11 @@ class RootFragment : Fragment() {
             when (destination.id) {
                 R.id.navigation_comments,
                 R.id.navigation_user_profile,
-                R.id.navigation_chat
+                R.id.navigation_chat,
+                R.id.navigation_chat_messages
                 -> {
-                    val moveDown = AnimationUtils.loadAnimation(requireContext(), R.anim.move_down)
+                    val moveDown =
+                        AnimationUtils.loadAnimation(requireContext(), R.anim.move_down)
                     binding.bottomNavMenu.startAnimation(moveDown)
                     binding.bottomNavMenu.visibility = View.GONE
                 }

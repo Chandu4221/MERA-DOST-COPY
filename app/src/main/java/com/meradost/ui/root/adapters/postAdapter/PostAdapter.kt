@@ -15,6 +15,7 @@ import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.root.adapters.postContentAdapter.PostContentAdapter
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
+import com.meradost.ui.utils.getMaterialColor
 
 class PostAdapter(
     private var items: List<PostItem>,
@@ -127,6 +128,7 @@ class PostAdapter(
     }
 
     private fun updateLikeIcon(holder: PostAdapter.PostViewHolder, postItem: PostItem) {
+        val context = holder.itemView.context
         val likedIcon = R.drawable.outline_favorite_24
         val unlikeIcon = R.drawable.outline_favorite_border_24
         val likeIcon = if (postItem.isLiked) likedIcon else unlikeIcon
@@ -134,10 +136,11 @@ class PostAdapter(
         val tintColor = if (postItem.isLiked) {
             Color.parseColor("#db222a")
         } else {
-            Color.parseColor("#000000")
+            getMaterialColor(context, com.google.android.material.R.attr.colorOnSurface)
         }
         holder.binding.postLike.iconTint = ColorStateList.valueOf(tintColor)
     }
+
 
     override fun getItemCount(): Int {
         return items.size

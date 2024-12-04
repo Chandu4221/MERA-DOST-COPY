@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
  */
 
 class SpaceItemDecoration(
-    private val spacing: Int,
+    private val spacing: Int = 0,
     private val horizontalPadding: Int = 0
 ) : RecyclerView.ItemDecoration() {
     override fun getItemOffsets(

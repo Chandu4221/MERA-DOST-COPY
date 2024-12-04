@@ -121,10 +121,9 @@ class UserViewModel @Inject constructor(
     }
 
 
+    // LIST USERS
     private val _usersListResult = MutableLiveData<NetworkResponse<List<User>, String>>()
     val userListResult: LiveData<NetworkResponse<List<User>, String>> get() = _usersListResult
-
-    // LIST USERS
     fun listUser() {
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.listUsers().collect {
@@ -146,20 +145,22 @@ class UserViewModel @Inject constructor(
     }
 
     // SEARCH USER
+    private val _searchUsersListResult = MutableLiveData<NetworkResponse<List<User>, String>>()
+    val searchUserListResult: LiveData<NetworkResponse<List<User>, String>> get() = _searchUsersListResult
     fun searchUser(searchUserReqDto: SearchUserReqDto) {
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.searchUser(searchUserReqDto).collect {
                 when (it) {
                     is NetworkResponse.Loading -> {
-                        _usersListResult.postValue(it)
+                        _searchUsersListResult.postValue(it)
                     }
 
                     is NetworkResponse.Success -> {
-                        _usersListResult.postValue(it)
+                        _searchUsersListResult.postValue(it)
                     }
 
                     is NetworkResponse.Error -> {
-                        _usersListResult.postValue(it)
+                        _searchUsersListResult.postValue(it)
                     }
                 }
             }

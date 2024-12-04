@@ -23,6 +23,7 @@ import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.root.adapters.postAdapter.PostAdapter
 import com.meradost.ui.root.adapters.postAdapter.PostItem
+import com.meradost.ui.utils.getMaterialColor
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -92,6 +93,10 @@ class HomeFragment : Fragment() {
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.home_screen_menu, menu)
+        val menuItem = menu.findItem(R.id.menu_chats)
+        val colorOnSurface =
+            getMaterialColor(requireContext(), com.google.android.material.R.attr.colorOnSurface)
+        menuItem.icon?.setTint(colorOnSurface)
         super.onCreateOptionsMenu(menu, inflater)
     }
 

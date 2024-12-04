@@ -68,7 +68,6 @@ class LikesFragment : Fragment() {
     private fun setupLikes() {
         viewLifecycleOwner.lifecycleScope.launch {
             likesAdapter = LikesAdapter(emptyList(), imageLoader)
-            binding.likesRecyclerView.adapter = likesAdapter
             // SET THE LAYOUT MANAGER
             binding.likesRecyclerView.layoutManager = LinearLayoutManager(requireContext())
             // SET THE ADAPTER

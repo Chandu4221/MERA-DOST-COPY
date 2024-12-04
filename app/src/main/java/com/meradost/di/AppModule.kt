@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.media3.exoplayer.ExoPlayer
 import com.bumptech.glide.Glide
 import com.bumptech.glide.RequestManager
+import com.google.firebase.database.FirebaseDatabase
+import com.meradost.libs.base64Encoder.Base64Encoder
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -33,5 +35,20 @@ object AppModule {
     @Singleton
     fun providesExoPlayer(@ApplicationContext application: Context): ExoPlayer {
         return ExoPlayer.Builder(application).build()
+    }
+
+    // PROVIDES FIREBASE DATABASE
+    // THIS WILL BE USED TO STORE DATA IN FIREBASE DATABASE
+    @Provides
+    @Singleton
+    fun providesFirebaseDatabase(): FirebaseDatabase {
+        return FirebaseDatabase.getInstance()
+    }
+
+    // PROVIDERS BASE64 ENCODER
+    @Provides
+    @Singleton
+    fun providesBase64Encoder(): Base64Encoder {
+        return Base64Encoder()
     }
 }

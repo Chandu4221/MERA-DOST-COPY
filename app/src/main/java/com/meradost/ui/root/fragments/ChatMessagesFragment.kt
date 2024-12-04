@@ -1,0 +1,180 @@
+package com.meradost.ui.root.fragments
+
+import android.os.Bundle
+import android.util.Log
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
+import androidx.navigation.ui.AppBarConfiguration
+import androidx.navigation.ui.setupWithNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.DatabaseReference
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
+import com.meradost.config.AppConstants
+import com.meradost.data.firebaseModels.ChatFB
+import com.meradost.databinding.FragmentChatMessagesBinding
+import com.meradost.libs.dataStore.DataStoreManager
+import com.meradost.ui.root.adapters.chatMessageAdapter.ChatMessageAdapter
+import com.meradost.utils.generateUniqueChatId
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@AndroidEntryPoint
+class ChatMessagesFragment : Fragment() {
+    // TAG
+    private val TAG = this::class.java.simpleName
+
+
+    // NAV ARGS
+    private val navArgs: ChatMessagesFragmentArgs by navArgs()
+
+    // USER ITEM FROM NAV ARGS
+    private val userItem by lazy { navArgs.userItem }
+
+    // VIEW BINDING
+    private var _binding: FragmentChatMessagesBinding? = null
+    private val binding get() = _binding!!
+
+    // CHAT MESSAGES ADAPTER
+    private lateinit var chatMsgsAdapter: ChatMessageAdapter
+
+    // DATA STORE MANAGER
+    @Inject
+    lateinit var dataStoreManager: DataStoreManager
+
+
+    // FIREBASE DATABASE
+    @Inject
+    lateinit var firebaseDatabase: FirebaseDatabase
+
+    private lateinit var chatsDBRef: DatabaseReference
+    private lateinit var newChatRef: DatabaseReference
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        // Inflate the layout for this fragment
+        _binding = FragmentChatMessagesBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val loggedInUserId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
+        // GENERATE RANDOM UNIQUE ID FOR EACH CHAT USING THE `generateUniqueChatId` FUNCTION
+        // NEW CHATS ARE APPENDED TO THIS UNIQUE ID
+        val uniqueId = generateUniqueChatId(
+            loggedInUserId.toString(),
+            userItem.user.id.toString()
+        )
+        chatsDBRef = firebaseDatabase.getReference("Chats").child(uniqueId)
+        // SETUP APP BAR
+        setupAppBar()
+        // SET UP CHAT MESSAGES ADAPTER
+        setupChatMessagesAdapter()
+        // FIREBASE LISTENERS
+        chatsDBRef.addValueEventListener(object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                // WHEN VALUE CHANGED
+                if (snapshot.exists()) {
+                    val chatMessages = mutableListOf<ChatFB>()
+                    // LOOP AND APPEND TO THE LIST
+                    for (data in snapshot.children) {
+                        val chat = data.getValue(ChatFB::class.java)
+                        if (chat != null) {
+                            chatMessages.add(chat)
+                        }
+                    }
+                    // UPDATE THE ADAPTER
+                    chatMsgsAdapter.update(chatMessages)
+                }
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                Toast.makeText(requireContext(), "Failed to get chats", Toast.LENGTH_SHORT).show()
+            }
+        })
+
+
+        // ON SEND CLICK LISTENER
+        binding.msgSendBtn.setOnClickListener {
+            // GET THE MESSAGE FROM THE INPUT
+            val message = binding.msgInput.text.trim().toString()
+            // SEND THE MESSAGE TO THE DATABASE
+            if (message.isNotEmpty() && message.isNotBlank()) {
+                viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+                    // GENERATE A NEW MESSAGE REFERENCE FOR EACH MESSAGE
+                    newChatRef = chatsDBRef.push()
+                    newChatRef.setValue(
+                        ChatFB(
+                            isseen = false,
+                            message = message,
+                            sender = loggedInUserId.toString(),
+                            receiver = userItem.user.id.toString()
+                        )
+                    ).addOnSuccessListener {
+                        // CLEAR THE FIELD INPUT
+                        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
+                            binding.msgInput.text.clear()
+                        }
+                    }.addOnFailureListener {
+                        Toast.makeText(
+                            requireContext(),
+                            "Cannot send message at the moment",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }
+        }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
+
+    // SET UP APP BAR
+    private fun setupAppBar() {
+        (activity as? AppCompatActivity)?.setSupportActionBar(binding.toolbar)
+        // Set up the toolbar
+        val navController = findNavController()
+        (activity as AppCompatActivity).setSupportActionBar(binding.toolbar)
+        val appBarConfiguration = AppBarConfiguration(navController.graph)
+        binding.toolbar.setupWithNavController(navController, appBarConfiguration)
+        // SET THE RECEIVER PROFILE IMAGE IN THE TOOLBAR
+        // TODO: SET THE PROFILE IMAGE OF THE RECEIVER LATER
+        // SET THE RECEIVER NAME IN THE TOOLBAR
+        Log.d(TAG, "USER_ITEM $userItem")
+        binding.receiverFullName.text = userItem.user.username
+
+    }
+
+    // SETUP CHAT MESSAGES ADAPTER
+    private fun setupChatMessagesAdapter() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            // GET USER ID FROM DATA STORE MANAGER
+            val userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
+            if (userId.isNullOrEmpty()) return@launch
+            // INITIALIZE THE ADAPTER
+            chatMsgsAdapter = ChatMessageAdapter(emptyList(), userId)
+            // SETUP THE LAYOUT MANAGER
+            binding.chatMsgsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+            // SET THE ADAPTER
+            binding.chatMsgsRecyclerView.adapter = chatMsgsAdapter
+        }
+    }
+}
