@@ -179,9 +179,12 @@ class RegisterFragment : Fragment() {
                 true
             }
 
-            if (!isUsernameValid || !isPasswordValid || !isEmailValid || isMobileValid) {
+            Log.d(TAG, "$isUsernameValid $isPasswordValid $isEmailValid $isMobileValid")
+            if (!isUsernameValid || !isPasswordValid || !isEmailValid || !isMobileValid) {
+                Log.d(TAG, "INSIDE IF")
                 return@setOnClickListener
             }
+            Log.d(TAG, "OUTSIDE IF")
             // HIDE KEYBOARD
             requireContext().hideKeyboard(binding.root)
             // PERFORM REGISTER
