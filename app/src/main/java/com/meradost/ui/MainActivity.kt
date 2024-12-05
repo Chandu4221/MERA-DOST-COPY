@@ -3,8 +3,6 @@ package com.meradost.ui
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.meradost.databinding.ActivityMainBinding
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -19,15 +17,15 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         // INITIALIZE VIEW BINDING
         binding = ActivityMainBinding.inflate(layoutInflater)
-        enableEdgeToEdge()
+        // enableEdgeToEdge()
         // SET CONTENT VIEW
         setContentView(binding.root)
 
-        ViewCompat.setOnApplyWindowInsetsListener(binding.mainNavHost) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
-            insets
-        }
+//        ViewCompat.setOnApplyWindowInsetsListener(binding.mainNavHost) { v, insets ->
+//            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+//            v.setPadding(systemBars.left, systemBars.top, systemBars.right, 0)
+//            insets
+//        }
 
     }
 }

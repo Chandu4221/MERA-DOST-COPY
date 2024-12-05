@@ -48,4 +48,6 @@ interface RemoteDataSource {
     ): Response<ResponseBody>
 
 
+    // USER DETAILS
+    suspend fun userDetails(username: String): User
 }

@@ -5,9 +5,16 @@
         <item name="colorPrimary">@color/md_theme_primary</item>
         <item name="colorOnPrimary">@color/md_theme_onPrimary</item>
 
+        <item name="android:statusBarColor">?attr/colorSurfaceDim</item>
+        <!-- BACKGROUND COLOR -->
+<!--        <item name="android:colorBackground">@color/md_theme_background</item>-->
+<!--        <item name="colorOnBackground">@color/md_theme_onBackground</item>-->
+
         <!-- SURFACE COLORS -->
         <item name="colorSurface">@color/md_theme_surface</item>
         <item name="colorOnSurface">@color/md_theme_onSurface</item>
+
+        <!-- SURFACE CONTAINER COLORS -->
         <item name="colorSurfaceContainer">@color/md_theme_surfaceContainer</item>
         <item name="colorSurfaceContainerHighest">@color/md_theme_surfaceContainerHighest</item>
         <item name="colorSurfaceContainerLowest">@color/md_theme_surfaceContainerLowest</item>

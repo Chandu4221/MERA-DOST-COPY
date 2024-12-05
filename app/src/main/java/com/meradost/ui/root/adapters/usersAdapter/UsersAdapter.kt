@@ -1,6 +1,5 @@
 package com.meradost.ui.root.adapters.usersAdapter
 
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -28,7 +27,6 @@ class UsersAdapter(
     override fun onBindViewHolder(holder: UserSearchViewHolder, position: Int) {
         val userItem = items[position]
         holder.binding.userName.text = userItem.user.username
-        holder.binding.userEmail.text = userItem.user.email
         // SET THE CLICK LISTENER FOR THE ITEM
         holder.binding.root.setOnClickListener { onUserItemClick(userItem) }
     }

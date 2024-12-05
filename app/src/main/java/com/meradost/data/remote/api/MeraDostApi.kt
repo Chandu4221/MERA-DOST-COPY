@@ -21,11 +21,12 @@ interface MeraDostApi {
     @GET(ApiUrlConstants.GET_REELS)
     suspend fun getReels(): List<ReelItem>
 
+    @Multipart
     @POST(ApiUrlConstants.POST_LIKE)
     suspend fun likePost(
         @Part("user_id") userId: Int,
         @Part("reel_id") reelId: Int
-    ):PostLikeResponseDto
+    ): PostLikeResponseDto
 
     // === L ===
     // LOGIN
@@ -80,5 +81,10 @@ interface MeraDostApi {
         @Part("keyword") keyword: RequestBody
     ): List<User>
 
+    @Multipart
+    @GET(ApiUrlConstants.USER_DETAILS)
+    suspend fun userDetails(
+        @Part("username") username: RequestBody
+    ): User
 
 }

@@ -103,8 +103,10 @@ class UserViewModel @Inject constructor(
     fun postLike(reelId: Int) {
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.postLike(reelId = reelId).collect {
+                Log.d(TAG, "POST_LIKE RESPONSE $$it")
                 when (it) {
                     is NetworkResponse.Error -> {
+                        Log.d(TAG, "POST_LIKE_ERROR ${it.error}")
                         _postLikeResult.postValue(it)
                     }
 
@@ -113,13 +115,13 @@ class UserViewModel @Inject constructor(
                     }
 
                     is NetworkResponse.Success -> {
+                        Log.d(TAG, "POST_LIKE_SUCCESS ${it.data}")
                         _postLikeResult.postValue(it)
                     }
                 }
             }
         }
     }
-
 
     // LIST USERS
     private val _usersListResult = MutableLiveData<NetworkResponse<List<User>, String>>()
@@ -167,4 +169,47 @@ class UserViewModel @Inject constructor(
         }
     }
 
+    fun listUsersInitial() {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.listUsers().collect {
+                when (it) {
+                    is NetworkResponse.Loading -> {
+                        _searchUsersListResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Success -> {
+                        _searchUsersListResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Error -> {
+                        _searchUsersListResult.postValue(it)
+                    }
+                }
+            }
+        }
+    }
+
+    // USER DETAILS
+    private val _userDetailsResult = MutableLiveData<NetworkResponse<User, String>>()
+    val userDetailsResult: LiveData<NetworkResponse<User, String>> get() = _userDetailsResult
+    fun userDetails(username: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.userDetails(username).collect {
+                Log.d(TAG, "$it")
+                when (it) {
+                    is NetworkResponse.Loading -> {
+                        _userDetailsResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Success -> {
+                        _userDetailsResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Error -> {
+                        _userDetailsResult.postValue(it)
+                    }
+                }
+            }
+        }
+    }
 }

@@ -29,6 +29,11 @@ class PostAdapter(
     private val onAuthorNameClick: (PostItem) -> Unit = {},
     private val onAuthorImageClick: (PostItem) -> Unit = {},
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
+    companion object {
+        // THIS IS USED FOR PARTIAL UPDATE OF THE POST ITEM IN THE RECYCLER VIEW
+        private const val LIKE_UPDATE_PAYLOAD = "LIKE_UPDATE_PAYLOAD"
+    }
+
     inner class PostViewHolder(val binding: PostLayoutBinding) :
         RecyclerView.ViewHolder(binding.root) {
         private val contentAdapter = PostContentAdapter(emptyList(), imageLoader, videoLoader)
@@ -89,6 +94,24 @@ class PostAdapter(
         return PostViewHolder(binding)
     }
 
+    override fun onBindViewHolder(
+        holder: PostViewHolder,
+        position: Int,
+        payloads: MutableList<Any>
+    ) {
+        if (payloads.isEmpty()) {
+            super.onBindViewHolder(holder, position, payloads)
+        } else {
+            // HANDLE PARTIAL UPDATES
+            val payload = payloads[0] as? String
+            if (payload == LIKE_UPDATE_PAYLOAD) {
+                // UPDATE ONLY LIKE ICON AND LIKES COUNT
+                updateLikeIcon(holder, items[position])
+                holder.binding.postLikeCount.text = "${items[position].likeCount} Likes"
+            }
+        }
+    }
+
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
         // SETUP FOR MULTIPLE IMAGES / VIDEOS
         holder.bind(items[position])
@@ -127,30 +150,18 @@ class PostAdapter(
         holder.binding.postMoreOption.setOnClickListener { onMoreClick(items[position]) }
     }
 
-    private fun updateLikeIcon(holder: PostAdapter.PostViewHolder, postItem: PostItem) {
-        val context = holder.itemView.context
-        val likedIcon = R.drawable.outline_favorite_24
-        val unlikeIcon = R.drawable.outline_favorite_border_24
-        val likeIcon = if (postItem.isLiked) likedIcon else unlikeIcon
-        holder.binding.postLike.setIconResource(likeIcon)
-        val tintColor = if (postItem.isLiked) {
-            Color.parseColor("#db222a")
-        } else {
-            getMaterialColor(context, com.google.android.material.R.attr.colorOnSurface)
-        }
-        holder.binding.postLike.iconTint = ColorStateList.valueOf(tintColor)
-    }
-
-
+    // GET ITEM COUNT
     override fun getItemCount(): Int {
         return items.size
     }
 
+    // CLEAR THE VIEW HOLDER
     override fun onViewRecycled(holder: PostViewHolder) {
         holder.clear()
         super.onViewRecycled(holder)
     }
 
+    // CLEAR THE ADAPTER
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
         for (i in 0 until itemCount) {
             (recyclerView.findViewHolderForAdapterPosition(i) as? PostViewHolder)?.clear()
@@ -171,8 +182,24 @@ class PostAdapter(
         val index = items.indexOfFirst { it.reelId == updatedItem.reelId }
         if (index != -1) {
             items = items.toMutableList().apply { set(index, updatedItem) }
-            notifyItemChanged(index)
+            notifyItemChanged(index, LIKE_UPDATE_PAYLOAD)
         }
     }
+
+    // UPDATE LIKE ICON
+    private fun updateLikeIcon(holder: PostAdapter.PostViewHolder, postItem: PostItem) {
+        val context = holder.itemView.context
+        val likedIcon = R.drawable.outline_favorite_24
+        val unlikeIcon = R.drawable.outline_favorite_border_24
+        val likeIcon = if (postItem.isLiked) likedIcon else unlikeIcon
+        holder.binding.postLike.setIconResource(likeIcon)
+        val tintColor = if (postItem.isLiked) {
+            Color.parseColor("#db222a")
+        } else {
+            getMaterialColor(context, com.google.android.material.R.attr.colorOnSurface)
+        }
+        holder.binding.postLike.iconTint = ColorStateList.valueOf(tintColor)
+    }
+
 
 }

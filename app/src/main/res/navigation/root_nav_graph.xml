@@ -49,7 +49,11 @@
     <fragment
         android:id="@+id/navigation_search"
         android:name="com.meradost.ui.root.fragments.SearchFragment"
-        tools:layout="@layout/fragment_search" />
+        tools:layout="@layout/fragment_search" >
+        <action
+            android:id="@+id/action_navigation_search_to_navigation_user_profile"
+            app:destination="@id/navigation_user_profile" />
+    </fragment>
 
     <!-- COMMENT FRAGMENT -->
     <fragment
@@ -61,7 +65,12 @@
     <fragment
         android:id="@+id/navigation_user_profile"
         android:name="com.meradost.ui.root.fragments.UserProfileFragment"
-        tools:layout="@layout/fragment_user_profile" />
+        tools:layout="@layout/fragment_user_profile" >
+        <argument
+            android:name="username"
+            app:argType="string"
+            app:nullable="true" />
+    </fragment>
 
     <!-- CHAT FRAGMENT -->
     <fragment

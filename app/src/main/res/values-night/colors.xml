@@ -4,8 +4,14 @@
     <color name="white">#FFFFFFFF</color>
 
     <!--    PRIMARY COLORS -->
-    <color name="md_theme_primary">#FFFF0000</color>
-    <color name="md_theme_onPrimary">#ffffff</color>
+    <color name="md_theme_primary">#FFB4A8</color>
+    <color name="md_theme_onPrimary">#680100</color>
+    <color name="md_theme_primaryContainer">#E81207</color>
+    <color name="md_theme_onPrimaryContainer">#FFFFFF</color>
+
+    <!-- BACKGROUND COLOR -->
+    <color name="md_theme_background">#303034</color>
+    <color name="md_theme_onBackground">#FFFFFF</color>
 
     <!-- SURFACE COLORS -->
     <color name="md_theme_surface">#141313</color>

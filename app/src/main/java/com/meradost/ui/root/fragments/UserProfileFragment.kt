@@ -6,16 +6,21 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.GridLayoutManager
+import com.meradost.data.models.core.User
+import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentUserProfileBinding
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.postContentAdapter.PostContent
 import com.meradost.ui.root.adapters.postGridAdapter.PostGridAdapter
 import com.meradost.ui.utils.SpaceItemDecoration
+import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -28,6 +33,13 @@ class UserProfileFragment : Fragment() {
     // VIEW BINDING
     private var _binding: FragmentUserProfileBinding? = null
     private val binding get() = _binding!!
+
+    // NAVIGATION ARGS
+    private val args: UserProfileFragmentArgs by navArgs()
+    private val username: String? get() = args.username
+
+    // USER VIEW MODEL
+    private val userViewModel: UserViewModel by viewModels()
 
     @Inject
     lateinit var imageLoader: ImageLoader
@@ -46,7 +58,25 @@ class UserProfileFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         setupAppBar()
         setupPostGrid()
+        // VIEW MODEL OBSERVERS
+        userViewModel.userDetailsResult.observe(viewLifecycleOwner) {
+            when (it) {
+                is NetworkResponse.Error -> {}
+                is NetworkResponse.Loading -> {}
+                is NetworkResponse.Success -> {
+                    it.data?.let { userDetails ->
+                        setupLayoutData(userDetails)
+                    }
+                }
+            }
+        }
+
+        // GET USER DETAILS API CALL
+        username?.let {
+            userViewModel.userDetails(it)
+        }
     }
+
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -96,5 +126,9 @@ class UserProfileFragment : Fragment() {
 
     }
 
+    private fun setupLayoutData(userDetails: User) {
+        binding.toolbar.title = userDetails.username
+        binding.myProfileTopSection.username.text = userDetails.username
+    }
 
 }

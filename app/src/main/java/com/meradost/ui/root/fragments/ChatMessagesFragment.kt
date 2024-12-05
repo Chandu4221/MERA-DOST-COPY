@@ -5,6 +5,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
@@ -176,5 +177,16 @@ class ChatMessagesFragment : Fragment() {
             // SET THE ADAPTER
             binding.chatMsgsRecyclerView.adapter = chatMsgsAdapter
         }
+    }
+
+    // ADJUST RESIZE
+    private fun adjustResize() {
+        activity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+    }
+
+    // ADJUST PAN
+    private fun adjustPan() {
+        // ADJUST WINDOW_SOFT_INPUT_MODE TO ADJUST RESIZE
+        activity?.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
     }
 }

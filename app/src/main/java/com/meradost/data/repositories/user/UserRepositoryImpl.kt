@@ -120,4 +120,17 @@ class UserRepositoryImpl @Inject constructor(
             }
         }
     }
+
+    // USER DETAILS
+    override suspend fun userDetails(username: String): Flow<NetworkResponse<User, String>> {
+        return flow {
+            emit(NetworkResponse.Loading())
+            try {
+                val apiResponse = remoteDataSource.userDetails(username)
+                emit(NetworkResponse.Success(apiResponse))
+            } catch (e: Exception) {
+                emit(NetworkResponse.Error(error = e))
+            }
+        }
+    }
 }

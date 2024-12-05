@@ -37,4 +37,7 @@ interface UserRepository {
     // SEARCH USER
     suspend fun searchUser(searchUserReqDto: SearchUserReqDto): Flow<NetworkResponse<List<User>, String>>
 
+    // USER DETAILS
+    suspend fun userDetails(username: String): Flow<NetworkResponse<User, String>>
+
 }

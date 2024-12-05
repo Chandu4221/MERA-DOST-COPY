@@ -5,6 +5,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -14,7 +15,6 @@ import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentChatListBinding
 import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
-import com.meradost.libs.loadingScreen.LoadingScreenManager
 import com.meradost.ui.root.adapters.usersAdapter.UserItem
 import com.meradost.ui.root.adapters.usersAdapter.UsersAdapter
 import com.meradost.viewModels.user.UserViewModel
@@ -58,7 +58,7 @@ class ChatListFragment : Fragment() {
     lateinit var dataStoreManager: DataStoreManager
 
     // LOADING SCREEN MANAGER
-    private lateinit var loadingScreenManager: LoadingScreenManager
+//    private lateinit var loadingScreenManager: LoadingScreenManager
 
     private var currentLoggedInUserId: String? = null
 
@@ -72,8 +72,6 @@ class ChatListFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        // SETUP LOADING SCREEN MANAGER
-        loadingScreenManager = LoadingScreenManager(parentFragmentManager)
         // SETUP THE CHAT LIST ADAPTER
         setupChatList()
         // GET THE CHAT TYPE FROM ARGS
@@ -84,14 +82,9 @@ class ChatListFragment : Fragment() {
         // VIEW MODEL OBSERVERS
         userViewModel.userListResult.observe(viewLifecycleOwner) {
             when (it) {
-                is NetworkResponse.Loading -> {
-                    // SHOW LOADING SCREEN
-                    loadingScreenManager.showLoadingScreen()
-                }
+                is NetworkResponse.Loading -> {}
 
                 is NetworkResponse.Success -> {
-                    // HIDE LOADING SCREEN
-                    loadingScreenManager.hideLoadingScreen()
                     it.data?.let { usersListRes ->
                         when (chatType) {
                             ChatType.FRIENDS -> {
@@ -116,8 +109,8 @@ class ChatListFragment : Fragment() {
                 }
 
                 is NetworkResponse.Error -> {
-                    // HIDE LOADING SCREEN
-                    loadingScreenManager.hideLoadingScreen()
+                    Toast.makeText(requireContext(), "Could not load users", Toast.LENGTH_SHORT)
+                        .show()
                 }
 
                 else -> {}

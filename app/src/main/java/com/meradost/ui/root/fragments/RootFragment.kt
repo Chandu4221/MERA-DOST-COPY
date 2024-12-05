@@ -51,19 +51,12 @@ class RootFragment : Fragment() {
         // SETUP BOTTOM NAVIGATION WITH NAV CONTROLLER
         binding.bottomNavMenu.setupWithNavController(rootNavController)
 
-        // ADJUST WINDOW_SOFT_INPUT_MODE TO ADJUST RESIZE
-        activity?.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
-
-        // ADJUST WINDOW_SOFT_INPUT_MODE TO ADJUST PAN
-        adjustPan()
-
         // SETUP FRAGMENT LISTENERS TO SHOW OR HIDE BOTTOM NAVIGATION
         setupFragmentListeners()
 
-        // HANDLE SYSTEM INSETS
-        handleSystemInsets()
     }
 
+    // TODO: REMOVE THIS CODE IF NOT NEEDED
     private fun handleSystemInsets() {
         // Adjust insets for the root navigation host
         ViewCompat.setOnApplyWindowInsetsListener(binding.rootNavHost) { v, insets ->
@@ -98,29 +91,31 @@ class RootFragment : Fragment() {
         activity?.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
     }
 
-    // FUNCTION TO SHOW OR HIDE SCREEN BASED ON THE NAVIGATION
     private fun setupFragmentListeners() {
         rootNavController.addOnDestinationChangedListener { _, destination, _ ->
             when (destination.id) {
                 R.id.navigation_comments,
                 R.id.navigation_user_profile,
                 R.id.navigation_chat,
-                R.id.navigation_chat_messages
-                -> {
-                    val moveDown =
-                        AnimationUtils.loadAnimation(requireContext(), R.anim.move_down)
-                    binding.bottomNavMenu.startAnimation(moveDown)
-                    binding.bottomNavMenu.visibility = View.GONE
+                R.id.navigation_chat_messages -> {
+                    if (binding.bottomNavMenu.visibility == View.VISIBLE) {
+                        val moveDown =
+                            AnimationUtils.loadAnimation(requireContext(), R.anim.move_down)
+                        binding.bottomNavMenu.startAnimation(moveDown)
+                        binding.bottomNavMenu.visibility = View.GONE
+                    }
                 }
 
                 else -> {
-                    val moveUp = AnimationUtils.loadAnimation(requireContext(), R.anim.move_up)
-                    binding.bottomNavMenu.startAnimation(moveUp)
-                    binding.bottomNavMenu.visibility = View.VISIBLE
+                    if (binding.bottomNavMenu.visibility == View.GONE) {
+                        val moveUp = AnimationUtils.loadAnimation(requireContext(), R.anim.move_up)
+                        binding.bottomNavMenu.startAnimation(moveUp)
+                        binding.bottomNavMenu.visibility = View.VISIBLE
+                    }
                 }
-
             }
         }
     }
+
 
 }

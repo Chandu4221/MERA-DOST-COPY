@@ -69,7 +69,6 @@ class HomeFragment : Fragment() {
                 is NetworkResponse.Error -> {}
                 is NetworkResponse.Loading -> {}
                 is NetworkResponse.Success -> {
-                    Log.d(TAG, "REELS RESPONSE: ${it.data}")
                     val list = it.data
                     postAdapter.updatePostItems(list?.map { item ->
                         PostItem.fromReelsResponseDtoToPostItem(item)
@@ -144,10 +143,13 @@ class HomeFragment : Fragment() {
                     navigateToUserProfile()
                 },
                 onLikeClick = { postItem ->
+                    Log.d(TAG, "$postItem")
+                    // IF POST IS LIKED BASED ON OPTIMISTIC UPDATE
+                    // MAKE POST LIKE API CALL
                     if (postItem.isLiked) {
-                        // TODO: ADD POST UNLIKE API HERE
-                    } else {
                         userViewModel.postLike(reelId = postItem.reelId)
+                    } else {
+                        // TODO: ADD POST UNLIKE API HERE
                     }
                 },
             )
@@ -166,7 +168,7 @@ class HomeFragment : Fragment() {
     }
 
     private fun navigateToUserProfile() {
-        findNavController().navigate(HomeFragmentDirections.actionNavigationHomeToUserProfileFragment())
+        findNavController().navigate(HomeFragmentDirections.actionNavigationHomeToUserProfileFragment(null))
     }
 
 

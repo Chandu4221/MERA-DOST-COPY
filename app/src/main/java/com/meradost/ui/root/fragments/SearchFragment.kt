@@ -63,6 +63,8 @@ class SearchFragment : Fragment() {
 
         setupAppBar()
         setupUserList()
+        // LOAD USERS INITIALLY
+        userViewModel.listUsersInitial()
         // PERFORM SEARCH BASED ON TEXT INPUT QUERY
         binding.userSearchInput.addTextChangedListener {
             // DEBOUNCE SEARCH INPUT
@@ -72,6 +74,8 @@ class SearchFragment : Fragment() {
                 delay(500)
                 if (it.toString().isNotEmpty() || it.toString().isNotBlank()) {
                     userViewModel.searchUser(SearchUserReqDto(it.toString()))
+                } else {
+                    userViewModel.listUsersInitial()
                 }
             }
         }
@@ -79,8 +83,7 @@ class SearchFragment : Fragment() {
         // OBSERVE SEARCH RESULTS
         userViewModel.searchUserListResult.observe(viewLifecycleOwner) { response ->
             when (response) {
-                is NetworkResponse.Loading -> {
-                }
+                is NetworkResponse.Loading -> {}
 
                 is NetworkResponse.Success -> {
                     // UPDATE THE USERS ADAPTER WITH NEW CONTENT
@@ -89,8 +92,7 @@ class SearchFragment : Fragment() {
                     }
                 }
 
-                is NetworkResponse.Error -> {
-                }
+                is NetworkResponse.Error -> {}
             }
         }
     }
@@ -108,6 +110,13 @@ class SearchFragment : Fragment() {
         usersAdapter = UsersAdapter(
             items = mutableListOf(),
             imageLoader = imageLoader,
+            onUserItemClick = {
+                findNavController().navigate(
+                    SearchFragmentDirections.actionNavigationSearchToNavigationUserProfile(
+                        it.user.username
+                    )
+                )
+            }
         )
         // SETUP LAYOUT MANAGER
         binding.userListRecyclerView.layoutManager = LinearLayoutManager(requireContext())

@@ -110,4 +110,10 @@ class RemoteDataSourceImpl @Inject constructor(
             userId = userId
         )
     }
+
+    override suspend fun userDetails(username: String): User {
+        val apiResponse =
+            meraDostApi.userDetails(username = username.toRequestBody(MultipartBody.FORM))
+        return apiResponse
+    }
 }
