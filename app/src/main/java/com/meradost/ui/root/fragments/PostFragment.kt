@@ -9,6 +9,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -18,8 +19,10 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
+import com.google.android.material.chip.Chip
 import com.meradost.R
 import com.meradost.config.AppConstants
+import com.meradost.data.models.core.User
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentPostBinding
 import com.meradost.libs.dataStore.DataStoreManager
@@ -44,6 +47,8 @@ class PostFragment : Fragment() {
     private val userViewModel: UserViewModel by viewModels()
 
     private lateinit var loadingScreenManager: LoadingScreenManager
+
+    private lateinit var tagsAdapter: ArrayAdapter<String>
 
     @Inject
     lateinit var dataStoreManager: DataStoreManager
@@ -76,6 +81,7 @@ class PostFragment : Fragment() {
         loadingScreenManager = LoadingScreenManager(parentFragmentManager)
         setHasOptionsMenu(true)
         setupAppBar()
+        setupTagsAutoComplete()
 
         // VIEWMODEL OBSERVERS
         userViewModel.postReelResults.observe(viewLifecycleOwner) {
@@ -99,16 +105,88 @@ class PostFragment : Fragment() {
                     binding.postImagePreview.setImageResource(R.drawable.post_add_image_icon)
                     binding.postCaption.editText?.text?.clear()
                     binding.postDescription.editText?.text?.clear()
+                    // CLEAR THE TAGS ADAPTER
+                    binding.postTagsChipGroup.removeAllViews()
+                    userViewModel.peopleTagSelectedUserIds.value?.clear()
                 }
             }
         }
 
+        // TAG SUGGESTION OBSERVER
+        userViewModel.tagSuggestions.observe(viewLifecycleOwner) {
+            when (it) {
+                is NetworkResponse.Loading -> {}
+
+                is NetworkResponse.Error -> {}
+
+                is NetworkResponse.Success -> {
+                    val users = it.data
+                    val usernames = users?.map { it.username }
+                    // UPDATE THE ADAPTER WITH USERNAMES
+                    usernames?.let {
+                        updateTagsAdapter(newUsersList = usernames)
+                    }
+
+                    // HANDLE TAG SELECTION
+                    binding.postTagsAutocomplete.setOnItemClickListener { adapterView, view, i, l ->
+                        val selectedUsername = adapterView.getItemAtPosition(i) as String
+                        val selectedUser = users?.find { it.username == selectedUsername }
+                        selectedUser?.let {
+                            // CHECK IF USER ALREADY TAGGED
+                            if (userViewModel.peopleTagSelectedUserIds.value?.contains(it.id) == false) {
+                                addTagChip(it)
+                                binding.postTagsAutocomplete.text.clear()
+                            } else {
+                                Toast.makeText(
+                                    requireContext(),
+                                    "User already tagged",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
         // CLICK LISTENERS
         binding.postImagePreview.setOnClickListener {
             pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
 
+    }
+
+
+    private fun setupTagsAutoComplete() {
+        val suggestedTags = mutableListOf<String>()
+        // SETUP TABS AUTO COMPLETE
+        tagsAdapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_dropdown_item_1line,
+            suggestedTags
+        )
+        binding.postTagsAutocomplete.setAdapter(tagsAdapter)
+        // FETCH THE TAG SUGGESTION FROM API
+        userViewModel.tagSuggestions()
+    }
+
+    private fun updateTagsAdapter(newUsersList: List<String>) {
+        tagsAdapter.clear()
+        tagsAdapter.addAll(newUsersList)
+        tagsAdapter.notifyDataSetChanged()
+    }
+
+    private fun addTagChip(user: User) {
+        val chip = Chip(requireContext())
+        chip.text = user.username
+        chip.isCloseIconVisible = true
+        chip.setOnCloseIconClickListener {
+            binding.postTagsChipGroup.removeView(chip)
+            userViewModel.removePeopleTagSelectedUserId(user.id)
+        }
+        // Add the chip to the ChipGroup
+        binding.postTagsChipGroup.addView(chip)
+        userViewModel.addPeopleTagSelectedUserId(user.id)
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -195,7 +273,8 @@ class PostFragment : Fragment() {
         val sharedOnSocialPart = true.toString().toRequestBody("text/plain".toMediaTypeOrNull())
         val datePart = getDate(Date()).toRequestBody("text/plain".toMediaTypeOrNull())
         val locationPart = "".toRequestBody("text/plain".toMediaTypeOrNull())
-        val tagPeoplePart = 1.toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        val tagPeopleIds = userViewModel.peopleTagSelectedUserIds.value
+        val tagPeoplePart = tagPeopleIds.toString().toRequestBody("text/plain".toMediaTypeOrNull())
         val userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY).toString()
         val userIdPart = userId.toRequestBody("text/plain".toMediaTypeOrNull())
         userViewModel.postReel(

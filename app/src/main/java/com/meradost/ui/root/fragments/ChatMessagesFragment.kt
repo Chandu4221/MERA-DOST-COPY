@@ -25,6 +25,7 @@ import com.meradost.data.firebaseModels.ChatFB
 import com.meradost.databinding.FragmentChatMessagesBinding
 import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.ui.root.adapters.chatMessageAdapter.ChatMessageAdapter
+import com.meradost.utils.SoftInputUtils
 import com.meradost.utils.generateUniqueChatId
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -69,6 +70,16 @@ class ChatMessagesFragment : Fragment() {
         // Inflate the layout for this fragment
         _binding = FragmentChatMessagesBinding.inflate(inflater, container, false)
         return binding.root
+    }
+
+    override fun onResume() {
+        super.onResume()
+        SoftInputUtils.setAdjustResize(requireActivity())
+    }
+
+    override fun onPause() {
+        super.onPause()
+        SoftInputUtils.setAdjustPan(requireActivity())
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {

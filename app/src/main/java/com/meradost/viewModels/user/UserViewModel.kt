@@ -28,6 +28,50 @@ class UserViewModel @Inject constructor(
     // TAG
     private val TAG = this::class.java.simpleName
 
+    // TAG SUGGESTIONS
+    private val _tagSuggestions = MutableLiveData<NetworkResponse<List<User>, String>>()
+    val tagSuggestions: LiveData<NetworkResponse<List<User>, String>> get() = _tagSuggestions
+    fun tagSuggestions() {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.listUsers().collect {
+                when (it) {
+                    is NetworkResponse.Loading -> {
+                        _tagSuggestions.postValue(it)
+                    }
+
+                    is NetworkResponse.Success -> {
+                        _tagSuggestions.postValue(it)
+                    }
+
+                    is NetworkResponse.Error -> {
+                        _tagSuggestions.postValue(it)
+                    }
+                }
+            }
+        }
+    }
+
+    // PEOPLE TAG SELECTED USER IDS
+    private val _peopleTagSelectedUserIds = MutableLiveData<MutableList<Int>>(mutableListOf())
+    val peopleTagSelectedUserIds: LiveData<MutableList<Int>> get() = _peopleTagSelectedUserIds
+
+    // ADD USER TO PEOPLE TAG SELECTED USER IDS
+    fun addPeopleTagSelectedUserId(userId: Int) {
+        _peopleTagSelectedUserIds.value?.let {
+            it.add(userId)
+            _peopleTagSelectedUserIds.value = it // Trigger LiveData observer }
+        }
+    }
+
+    //  REMOVE USER FROM PEOPLE TAG SELECTED USER IDS
+    fun removePeopleTagSelectedUserId(userId: Int) {
+        _peopleTagSelectedUserIds.value?.let {
+            it.remove(userId)
+            _peopleTagSelectedUserIds.value = it // Trigger LiveData observer
+        }
+    }
+
+
     // GET REELS
     private val _getReelsResults = MutableLiveData<NetworkResponse<List<ReelItem>, String>>()
     val getReelsResults get():LiveData<NetworkResponse<List<ReelItem>, String>> = _getReelsResults
@@ -87,6 +131,8 @@ class UserViewModel @Inject constructor(
 
                     is NetworkResponse.Success -> {
                         _postReelResults.postValue(it)
+                        // CLEAR TAG SUGGESTIONS
+                        _peopleTagSelectedUserIds.postValue(mutableListOf())
                     }
 
                     is NetworkResponse.Error -> {
@@ -212,4 +258,6 @@ class UserViewModel @Inject constructor(
             }
         }
     }
+
+
 }

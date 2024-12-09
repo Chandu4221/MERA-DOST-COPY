@@ -82,7 +82,7 @@ interface MeraDostApi {
     ): List<User>
 
     @Multipart
-    @GET(ApiUrlConstants.USER_DETAILS)
+    @POST(ApiUrlConstants.USER_DETAILS)
     suspend fun userDetails(
         @Part("username") username: RequestBody
     ): User

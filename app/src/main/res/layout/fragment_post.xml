@@ -90,17 +90,30 @@
             <!-- TAGS -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/post_tags"
+                style="@style/Widget.Material3.TextInputLayout.FilledBox.ExposedDropdownMenu"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/_12dp"
-                android:visibility="gone"
-                app:hintEnabled="false">
+                android:hint="Tags"
+                app:hintEnabled="true">
 
-                <com.google.android.material.textfield.TextInputEditText
+                <AutoCompleteTextView
+                    android:id="@+id/post_tags_autocomplete"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:hint="Tags" />
+                    android:background="@android:color/transparent"
+                    android:imeOptions="actionDone"
+                    android:inputType="text"
+                    android:maxLines="1" />
             </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/post_tags_chip_group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/_12dp"
+                android:paddingTop="@dimen/_16dp"
+                app:singleLine="false" />
         </LinearLayout>
 
     </androidx.core.widget.NestedScrollView>
