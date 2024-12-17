@@ -3,6 +3,7 @@ package com.meradost.ui.auth.fragments
 import android.accounts.AccountManager
 import android.app.Activity
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -106,6 +107,7 @@ class LoginFragment : Fragment() {
                 }
 
                 is NetworkResponse.Error -> {
+                    Log.d(TAG, "${it}")
                     // IF LOGIN RESPONSE IS ERROR, HIDE LOADING SCREEN
                     loadingScreenManager.hideLoadingScreen()
                     Toast.makeText(requireContext(), "Something went wrong", Toast.LENGTH_SHORT)

@@ -1,10 +1,13 @@
 package com.meradost.data.remote.api
 
-import com.meradost.data.models.core.User
 import com.meradost.data.models.login.LoginResDto
 import com.meradost.data.models.token.TokenReqDto
-import com.meradost.data.remote.dto.getReels.response.ReelItem
-import com.meradost.data.remote.dto.postLike.response.PostLikeResponseDto
+import com.meradost.data.remote.dto.common.UserResDto
+import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
+import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
+import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
+import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
+import com.meradost.data.remote.dto.userReels.response.UserReelsItemResDto
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
@@ -13,20 +16,49 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Part
 
 interface MeraDostApi {
     // === G ===
+    // GET COMMENTS
+    @Multipart
+    @POST(ApiUrlConstants.GET_COMMENTS)
+    suspend fun getCommentsByPostId(
+        @Part("PostId")
+        postId: Int
+    ): List<CommentItemResDto>
+
     // GET REELS
     @GET(ApiUrlConstants.GET_REELS)
-    suspend fun getReels(): List<ReelItem>
+    suspend fun getReels(): List<ReelItemResDto>
+
+    // GET REELS BY USER
+    @Multipart
+    @POST(ApiUrlConstants.REELS_BY_USER)
+    suspend fun getReelsByUser(
+        @Part("userId") userId: Int
+    ): List<UserReelsItemResDto>
+
+    // CREATE COMMENT
+    @POST(ApiUrlConstants.CREATE_COMMENTS)
+    suspend fun createComment(
+        @Body createCommentReqDto: CreateCommentReqDto
+    ): CommentItemResDto
 
     @Multipart
-    @POST(ApiUrlConstants.POST_LIKE)
+    @POST(ApiUrlConstants.LIKE_POST)
     suspend fun likePost(
         @Part("user_id") userId: Int,
         @Part("reel_id") reelId: Int
-    ): PostLikeResponseDto
+    ): PostLikeResDto
+
+    @Multipart
+    @POST(ApiUrlConstants.UNLIKE_POST)
+    suspend fun unlikePost(
+        @Part("user_id") userId: Int,
+        @Part("postId") postId: Int
+    ): Response<ResponseBody>
 
     // === L ===
     // LOGIN
@@ -39,7 +71,7 @@ interface MeraDostApi {
 
     // LIST USERS
     @GET(ApiUrlConstants.LIST_USERS)
-    suspend fun listUsers(): List<User>
+    suspend fun listUsers(): List<UserResDto>
 
     // === P ===
     // POST REEL
@@ -79,12 +111,30 @@ interface MeraDostApi {
     @Multipart
     suspend fun searchUser(
         @Part("keyword") keyword: RequestBody
-    ): List<User>
+    ): List<UserResDto>
 
     @Multipart
     @POST(ApiUrlConstants.USER_DETAILS)
     suspend fun userDetails(
         @Part("username") username: RequestBody
-    ): User
+    ): UserResDto
+
+    @Multipart
+    @PUT(ApiUrlConstants.USER_UPDATE)
+    suspend fun userUpdate(
+        @Part photo: MultipartBody.Part,
+        @Part("id") userId: RequestBody,
+        @Part("username") username: RequestBody,
+        @Part("email") email: RequestBody,
+        @Part("password") password: RequestBody,
+        @Part("fullName") fullName: RequestBody,
+        @Part("mobileNumber") mobile: RequestBody,
+    ): UserResDto
+
+    @Multipart
+    @POST(ApiUrlConstants.REFRESH_TOKEN)
+    suspend fun refreshToken(
+        @Part("username") username: RequestBody,
+    ): LoginResDto
 
 }

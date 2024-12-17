@@ -43,9 +43,15 @@ class AuthRepositoryImpl @Inject constructor(
                     key = AppConstants.USER_ID_KEY,
                     value = result.userId
                 )
+                // STORE USERNAME IN THE PREFERENCES DATA STORE
+                dataStoreManager.saveStringPreferenceKey(
+                    key = AppConstants.USERNAME_KEY,
+                    value = result.username
+                )
 
                 emit(NetworkResponse.Success(data = result))
             } catch (e: Exception) {
+                Log.d(TAG, "$e")
                 emit(NetworkResponse.Error(error = e))
             }
         }
@@ -71,6 +77,34 @@ class AuthRepositoryImpl @Inject constructor(
             emit(NetworkResponse.Loading())
             try {
                 val result = remoteDataSource.token(tokenReqDto)
+                emit(NetworkResponse.Success(data = result))
+            } catch (e: Exception) {
+                emit(NetworkResponse.Error(error = e))
+            }
+        }
+    }
+
+    // REFRESH TOKEN
+    override suspend fun refreshToken(username: String): Flow<NetworkResponse<LoginResDto, String>> {
+        return flow {
+            emit(NetworkResponse.Loading())
+            try {
+                val result = remoteDataSource.refreshToken(username)
+                // STORE ACCESS TOKEN IN THE PREFERENCES DATA STORE
+                dataStoreManager.saveStringPreferenceKey(
+                    key = AppConstants.ACCESS_TOKEN_KEY,
+                    value = result.token
+                )
+                // STORE USER ID IN THE PREFERENCES DATA STORE
+                dataStoreManager.saveStringPreferenceKey(
+                    key = AppConstants.USER_ID_KEY,
+                    value = result.userId
+                )
+                // STORE USERNAME IN THE PREFERENCES DATA STORE
+                dataStoreManager.saveStringPreferenceKey(
+                    key = AppConstants.USERNAME_KEY,
+                    value = result.username
+                )
                 emit(NetworkResponse.Success(data = result))
             } catch (e: Exception) {
                 emit(NetworkResponse.Error(error = e))

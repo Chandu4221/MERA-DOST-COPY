@@ -97,6 +97,8 @@ class RootFragment : Fragment() {
                 R.id.navigation_comments,
                 R.id.navigation_user_profile,
                 R.id.navigation_chat,
+                R.id.navigation_account_settings,
+                R.id.navigation_edit_profile,
                 R.id.navigation_chat_messages -> {
                     if (binding.bottomNavMenu.visibility == View.VISIBLE) {
                         val moveDown =

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><!-- styles.xml -->
+<resources>
+
+    <style name="LogoToolbarStyle" parent="Widget.MaterialComponents.Toolbar">
+        <item name="titleTextAppearance">@style/CustomToolbarTitleTextAppearance</item>
+    </style>
+
+    <style name="CustomToolbarTitleTextAppearance" parent="TextAppearance.Widget.AppCompat.Toolbar.Title">
+        <item name="fontFamily">@font/bilbo_swash_caps</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/_28sp</item>
+    </style>
+</resources>

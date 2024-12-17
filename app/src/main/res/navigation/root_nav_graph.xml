@@ -43,13 +43,23 @@
     <fragment
         android:id="@+id/navigation_profile"
         android:name="com.meradost.ui.root.fragments.ProfileFragment"
-        tools:layout="@layout/fragment_profile" />
+        tools:layout="@layout/fragment_profile">
+        <action
+            android:id="@+id/action_navigation_profile_to_accountSettingsFragment"
+            app:destination="@id/navigation_account_settings" />
+        <action
+            android:id="@+id/action_navigation_profile_to_editProfileFragment"
+            app:destination="@id/navigation_edit_profile" />
+        <action
+            android:id="@+id/action_navigation_profile_to_navigation_post_detail"
+            app:destination="@id/navigation_post_detail" />
+    </fragment>
 
     <!-- NAVIGATION SEARCH FRAGMENT -->
     <fragment
         android:id="@+id/navigation_search"
         android:name="com.meradost.ui.root.fragments.SearchFragment"
-        tools:layout="@layout/fragment_search" >
+        tools:layout="@layout/fragment_search">
         <action
             android:id="@+id/action_navigation_search_to_navigation_user_profile"
             app:destination="@id/navigation_user_profile" />
@@ -59,17 +69,28 @@
     <fragment
         android:id="@+id/navigation_comments"
         android:name="com.meradost.ui.root.fragments.CommentsFragment"
-        tools:layout="@layout/fragment_comments" />
+        tools:layout="@layout/fragment_comments">
+        <argument
+            android:name="postId"
+            app:argType="string" />
+    </fragment>
 
     <!-- USER PROFILE FRAGMENT -->
     <fragment
         android:id="@+id/navigation_user_profile"
         android:name="com.meradost.ui.root.fragments.UserProfileFragment"
-        tools:layout="@layout/fragment_user_profile" >
+        tools:layout="@layout/fragment_user_profile">
         <argument
             android:name="username"
             app:argType="string"
             app:nullable="true" />
+        <argument
+            android:name="userId"
+            app:argType="string"
+            app:nullable="true" />
+        <action
+            android:id="@+id/action_navigation_user_profile_to_navigation_post_detail"
+            app:destination="@id/navigation_post_detail" />
     </fragment>
 
     <!-- CHAT FRAGMENT -->
@@ -84,9 +105,29 @@
     <fragment
         android:id="@+id/navigation_chat_messages"
         android:name="com.meradost.ui.root.fragments.ChatMessagesFragment"
-        tools:layout="@layout/fragment_chat_messages" >
+        tools:layout="@layout/fragment_chat_messages">
         <argument
             android:name="userItem"
             app:argType="com.meradost.ui.root.adapters.usersAdapter.UserItem" />
+    </fragment>
+    <fragment
+        android:id="@+id/navigation_account_settings"
+        android:name="com.meradost.ui.root.fragments.AccountSettingsFragment"
+        tools:layout="@layout/fragment_account_settings">
+        <action
+            android:id="@+id/action_navigation_account_settings_to_navigation_edit_profile"
+            app:destination="@id/navigation_edit_profile" />
+    </fragment>
+    <fragment
+        android:id="@+id/navigation_edit_profile"
+        android:name="com.meradost.ui.root.fragments.EditProfileFragment"
+        tools:layout="@layout/fragment_edit_profile" />
+    <fragment
+        android:id="@+id/navigation_post_detail"
+        android:name="com.meradost.ui.root.fragments.PostDetailFragment"
+        tools:layout="@layout/fragment_post_detail">
+        <action
+            android:id="@+id/action_navigation_post_detail_to_navigation_comments"
+            app:destination="@id/navigation_comments" />
     </fragment>
 </navigation>

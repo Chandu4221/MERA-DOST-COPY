@@ -5,10 +5,13 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.meradost.data.models.core.User
 import com.meradost.data.models.searchUser.SearchUserReqDto
-import com.meradost.data.remote.dto.getReels.response.ReelItem
-import com.meradost.data.remote.dto.postLike.response.PostLikeResponseDto
+import com.meradost.data.remote.dto.common.UserResDto
+import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
+import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
+import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
+import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
+import com.meradost.data.remote.dto.userReels.response.UserReelsItemResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.data.repositories.user.UserRepository
 import com.meradost.libs.dataStore.DataStoreManager
@@ -29,8 +32,8 @@ class UserViewModel @Inject constructor(
     private val TAG = this::class.java.simpleName
 
     // TAG SUGGESTIONS
-    private val _tagSuggestions = MutableLiveData<NetworkResponse<List<User>, String>>()
-    val tagSuggestions: LiveData<NetworkResponse<List<User>, String>> get() = _tagSuggestions
+    private val _tagSuggestions = MutableLiveData<NetworkResponse<List<UserResDto>, String>>()
+    val tagSuggestions: LiveData<NetworkResponse<List<UserResDto>, String>> get() = _tagSuggestions
     fun tagSuggestions() {
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.listUsers().collect {
@@ -71,10 +74,9 @@ class UserViewModel @Inject constructor(
         }
     }
 
-
     // GET REELS
-    private val _getReelsResults = MutableLiveData<NetworkResponse<List<ReelItem>, String>>()
-    val getReelsResults get():LiveData<NetworkResponse<List<ReelItem>, String>> = _getReelsResults
+    private val _getReelsResults = MutableLiveData<NetworkResponse<List<ReelItemResDto>, String>>()
+    val getReelsResults get():LiveData<NetworkResponse<List<ReelItemResDto>, String>> = _getReelsResults
     fun getReels() {
         Log.d(TAG, "getReels:")
         viewModelScope.launch(Dispatchers.IO) {
@@ -98,6 +100,81 @@ class UserViewModel @Inject constructor(
             }
         }
     }
+
+    // GET COMMENTS BY POST ID
+    private val _getCommentsByPostIdResults =
+        MutableLiveData<NetworkResponse<List<CommentItemResDto>, String>>()
+    val getCommentsByPostIdResults: LiveData<NetworkResponse<List<CommentItemResDto>, String>>
+        get() = _getCommentsByPostIdResults
+
+    fun getCommentsByPostId(postId: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.getCommentsByPostId(postId).collect {
+                when (it) {
+                    is NetworkResponse.Error -> {
+                        _getCommentsByPostIdResults.postValue(it)
+                    }
+
+                    is NetworkResponse.Loading -> {
+                        _getCommentsByPostIdResults.postValue(it)
+                    }
+
+                    is NetworkResponse.Success -> {
+                        _getCommentsByPostIdResults.postValue(it)
+                    }
+                }
+            }
+        }
+    }
+
+    // CREATE COMMENTS
+    private val _createCommentResult = MutableLiveData<NetworkResponse<CommentItemResDto, String>>()
+    val createCommentResult: LiveData<NetworkResponse<CommentItemResDto, String>> get() = _createCommentResult
+    fun createComment(commentReqDto: CreateCommentReqDto) {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.createComment(commentReqDto).collect {
+                when (it) {
+                    is NetworkResponse.Error -> {
+                        _createCommentResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Loading -> {
+                        _createCommentResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Success -> {
+                        _createCommentResult.postValue(it)
+                    }
+                }
+            }
+        }
+    }
+
+    // GET REELS BY USER
+    private val _getReelsByUserResults =
+        MutableLiveData<NetworkResponse<List<UserReelsItemResDto>, String>>()
+    val getReelsByUserResults: LiveData<NetworkResponse<List<UserReelsItemResDto>, String>> get() = _getReelsByUserResults
+    fun getReelsByUser(userId: Int) {
+        Log.d(TAG, "USER_ID $userId")
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.getReelsByUser(userId).collect {
+                when (it) {
+                    is NetworkResponse.Error -> {
+                        _getReelsByUserResults.postValue(it)
+                    }
+
+                    is NetworkResponse.Loading -> {
+                        _getReelsByUserResults.postValue(it)
+                    }
+
+                    is NetworkResponse.Success -> {
+                        _getReelsByUserResults.postValue(it)
+                    }
+                }
+            }
+        }
+    }
+
 
     // POST REEL
     private val _postReelResults = MutableLiveData<NetworkResponse<ResponseBody, String>>()
@@ -144,8 +221,8 @@ class UserViewModel @Inject constructor(
     }
 
     // POST LIKE
-    private val _postLikeResult = MutableLiveData<NetworkResponse<PostLikeResponseDto, String>>()
-    val postLikeResults: LiveData<NetworkResponse<PostLikeResponseDto, String>> get() = _postLikeResult
+    private val _postLikeResult = MutableLiveData<NetworkResponse<PostLikeResDto, String>>()
+    val postLikeResults: LiveData<NetworkResponse<PostLikeResDto, String>> get() = _postLikeResult
     fun postLike(reelId: Int) {
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.postLike(reelId = reelId).collect {
@@ -169,9 +246,32 @@ class UserViewModel @Inject constructor(
         }
     }
 
+    private val _unlikePostResult = MutableLiveData<NetworkResponse<String, String>>()
+    val unlikePostResult: LiveData<NetworkResponse<String, String>> get() = _unlikePostResult
+    fun unlikePost(postId: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.unlikePost(postId = postId).collect {
+                when (it) {
+                    is NetworkResponse.Error -> {
+                        _unlikePostResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Loading -> {
+                        _unlikePostResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Success -> {
+                        _unlikePostResult.postValue(it)
+                    }
+                }
+            }
+        }
+    }
+
+
     // LIST USERS
-    private val _usersListResult = MutableLiveData<NetworkResponse<List<User>, String>>()
-    val userListResult: LiveData<NetworkResponse<List<User>, String>> get() = _usersListResult
+    private val _usersListResult = MutableLiveData<NetworkResponse<List<UserResDto>, String>>()
+    val userListResult: LiveData<NetworkResponse<List<UserResDto>, String>> get() = _usersListResult
     fun listUser() {
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.listUsers().collect {
@@ -193,8 +293,9 @@ class UserViewModel @Inject constructor(
     }
 
     // SEARCH USER
-    private val _searchUsersListResult = MutableLiveData<NetworkResponse<List<User>, String>>()
-    val searchUserListResult: LiveData<NetworkResponse<List<User>, String>> get() = _searchUsersListResult
+    private val _searchUsersListResult =
+        MutableLiveData<NetworkResponse<List<UserResDto>, String>>()
+    val searchUserListResult: LiveData<NetworkResponse<List<UserResDto>, String>> get() = _searchUsersListResult
     fun searchUser(searchUserReqDto: SearchUserReqDto) {
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.searchUser(searchUserReqDto).collect {
@@ -236,8 +337,8 @@ class UserViewModel @Inject constructor(
     }
 
     // USER DETAILS
-    private val _userDetailsResult = MutableLiveData<NetworkResponse<User, String>>()
-    val userDetailsResult: LiveData<NetworkResponse<User, String>> get() = _userDetailsResult
+    private val _userDetailsResult = MutableLiveData<NetworkResponse<UserResDto, String>>()
+    val userDetailsResult: LiveData<NetworkResponse<UserResDto, String>> get() = _userDetailsResult
     fun userDetails(username: String) {
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.userDetails(username).collect {
@@ -253,6 +354,43 @@ class UserViewModel @Inject constructor(
 
                     is NetworkResponse.Error -> {
                         _userDetailsResult.postValue(it)
+                    }
+                }
+            }
+        }
+    }
+
+    // UPDATE USER
+    private val _userUpdateResult = MutableLiveData<NetworkResponse<UserResDto, String>>()
+    val userUpdateResult: LiveData<NetworkResponse<UserResDto, String>> get() = _userUpdateResult
+    fun userUpdate(
+        photo: MultipartBody.Part,
+        username: RequestBody,
+        email: RequestBody,
+        password: RequestBody,
+        fullName: RequestBody,
+        mobile: RequestBody,
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.userUpdate(
+                photo = photo,
+                username = username,
+                email = email,
+                password = password,
+                fullName = fullName,
+                mobileNumber = mobile
+            ).collect {
+                when (it) {
+                    is NetworkResponse.Loading -> {
+                        _userUpdateResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Success -> {
+                        _userUpdateResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Error -> {
+                        _userUpdateResult.postValue(it)
                     }
                 }
             }

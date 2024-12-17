@@ -1,21 +1,28 @@
 package com.meradost.ui.root.fragments
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
+import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentCommentsBinding
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.commentsAdapter.CommentItem
 import com.meradost.ui.root.adapters.commentsAdapter.CommentsAdapter
 import com.meradost.ui.utils.SpaceItemDecoration
+import com.meradost.utils.getCurrentFormattedDate
+import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -32,7 +39,14 @@ class CommentsFragment : Fragment() {
     private var _binding: FragmentCommentsBinding? = null
     private val binding get() = _binding!!
 
+    // VIEW MODEL
+    private val userViewModel: UserViewModel by viewModels()
     private lateinit var commentsAdapter: CommentsAdapter
+
+
+    // NAV ARGS
+    private val args: CommentsFragmentArgs by navArgs()
+    private val postId: String by lazy { args.postId }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -46,6 +60,60 @@ class CommentsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         setupAppBar()
         setupComments()
+        // VIEWMODEL OBSERVER
+        userViewModel.getCommentsByPostIdResults.observe(viewLifecycleOwner) {
+            when (it) {
+                is NetworkResponse.Error -> {
+                    Log.d(TAG, "${it.error}")
+                }
+
+                is NetworkResponse.Loading -> {}
+                is NetworkResponse.Success -> {
+                    // CONVERT THE NETWORK RESPONSE TO LIST ITEM
+                    val comments = it.data?.map {
+                        CommentItem.from(it)
+                    }
+                    // IF IT IS NOT EMPTY
+                    // UPDATE THE ADAPTER
+                    comments?.let {
+                        commentsAdapter.update(comments)
+                    }
+                }
+            }
+        }
+
+        // CREATE COMMENT OBSERVER
+        userViewModel.createCommentResult.observe(viewLifecycleOwner) {
+            when (it) {
+                is NetworkResponse.Error -> {
+                    Log.d(TAG, "${it.error}")
+                }
+
+                is NetworkResponse.Loading -> {}
+                is NetworkResponse.Success -> {}
+            }
+        }
+
+        // API CALL
+        userViewModel.getCommentsByPostId(postId)
+
+        // BTN CLICK LISTENER
+        binding.msgSendBtn.setOnClickListener {
+            val comment = binding.msgInput.text.trim().toString()
+            // IF COMMENT IS NULL DON'T POST THE COMMENT
+            if (comment.isEmpty()) return@setOnClickListener
+            // CREATE THE COMMENT
+            userViewModel.createComment(
+                commentReqDto = CreateCommentReqDto(
+                    postId = postId,
+                    content = comment,
+                    date = getCurrentFormattedDate()
+                )
+            )
+            // CLEAR THE INPUT
+            binding.msgInput.text.clear()
+        }
+
     }
 
 
@@ -69,7 +137,6 @@ class CommentsFragment : Fragment() {
 
     private fun setupComments() {
         viewLifecycleOwner.lifecycleScope.launch {
-
             commentsAdapter = CommentsAdapter(emptyList(), imageLoader)
             // SETUP THE LAYOUT MANAGER
             binding.commentsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -78,21 +145,6 @@ class CommentsFragment : Fragment() {
                 SpaceItemDecoration(spacing = 16)
             )
             binding.commentsRecyclerView.adapter = commentsAdapter
-
-            // UPDATE COMMENTS
-            val comments = listOf(
-                CommentItem("Comment 1"),
-                CommentItem("Comment 2"),
-                CommentItem("Comment 3"),
-                CommentItem("Comment 4"),
-                CommentItem("Comment 5"),
-                CommentItem("Comment 6"),
-                CommentItem("Comment 7"),
-                CommentItem("Comment 8"),
-                CommentItem("Comment 9"),
-                CommentItem("Comment 10"),
-            )
-            commentsAdapter.update(comments)
         }
     }
 }

@@ -15,6 +15,7 @@ import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.root.adapters.postContentAdapter.PostContentAdapter
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
+import com.meradost.ui.utils.formatTimeAgo
 import com.meradost.ui.utils.getMaterialColor
 
 class PostAdapter(
@@ -28,6 +29,7 @@ class PostAdapter(
     private val onMoreClick: (PostItem) -> Unit = {},
     private val onAuthorNameClick: (PostItem) -> Unit = {},
     private val onAuthorImageClick: (PostItem) -> Unit = {},
+    private val onViewAllCommentsClick: (PostItem) -> Unit = {}
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     companion object {
         // THIS IS USED FOR PARTIAL UPDATE OF THE POST ITEM IN THE RECYCLER VIEW
@@ -67,7 +69,7 @@ class PostAdapter(
         }
 
         fun bind(postItem: PostItem) {
-            binding.postAuthorName.text = postItem.authorName
+            binding.postAuthorName.text = postItem.username
             contentAdapter.updateContent(postItem.content)
             // UPDATE THE ACTIVE ITEM INITIALLY
             updateActiveItem(0)
@@ -113,16 +115,21 @@ class PostAdapter(
     }
 
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
+        val item = items[position]
+
         // SETUP FOR MULTIPLE IMAGES / VIDEOS
-        holder.bind(items[position])
+        holder.bind(item)
 
         // SETUP POST LIKE ICON
-        updateLikeIcon(holder, items[position])
+        updateLikeIcon(holder, item)
         // SETUP LIKE COUNT
-        holder.binding.postLikeCount.text = "${items[position].likeCount} Likes"
+        holder.binding.postLikeCount.text = "${item.likeCount} Likes"
 
         // SETUP POST DESCRIPTION
-        holder.binding.postDescription.text = items[position].description
+        holder.binding.postDescription.text = item.description
+
+        // POSTED DATE
+        holder.binding.postDate.text = formatTimeAgo(item.date)
 
         // SET CLICK LISTENERS
         // LIKE CLICK
@@ -148,6 +155,10 @@ class PostAdapter(
         holder.binding.postAuthorImage.setOnClickListener { onAuthorImageClick(items[position]) }
         // MORE OPTION CLICK
         holder.binding.postMoreOption.setOnClickListener { onMoreClick(items[position]) }
+        // VIEW ALL COMMENTS CLICK
+        holder.binding.postViewComments.setOnClickListener {
+            onViewAllCommentsClick(items[position])
+        }
     }
 
     // GET ITEM COUNT

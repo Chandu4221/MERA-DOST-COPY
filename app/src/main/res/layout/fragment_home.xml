@@ -15,21 +15,39 @@
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/LogoToolbarStyle"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="?attr/colorSurface"
-            app:title="Home" />
+            app:title="Mera Dost"
+            app:titleCentered="true"
+            app:titleTextColor="#FF0101" />
     </com.google.android.material.appbar.AppBarLayout>
     <!-- MAIN CONTENT -->
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/posts_recycler_view"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginBottom="@dimen/_56dp"
+        android:layout_marginBottom="@dimen/_76dp"
         android:background="?attr/colorSurface"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        tools:itemCount="20"
-        tools:listitem="@layout/post_layout" />
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/posts_recycler_view"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="?attr/colorSurface"
+            tools:itemCount="20"
+            tools:listitem="@layout/post_layout" />
+
+        <include
+            android:id="@+id/no_posts_layout"
+            layout="@layout/no_posts_layout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical" />
+
+    </FrameLayout>
+
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

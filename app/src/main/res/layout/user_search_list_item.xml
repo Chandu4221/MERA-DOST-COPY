@@ -33,16 +33,19 @@
 
             <TextView
                 android:id="@+id/user_name"
-                style="@style/TextAppearance.MaterialComponents.Headline6"
+                style="@style/TextAppearance.MaterialComponents.Body2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="User Name" />
+                android:text="User Name"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/user_description"
                 style="@style/TextAppearance.MaterialComponents.Body2"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:text="Fullname"
+                android:textColor="?attr/colorSurfaceDim" />
         </LinearLayout>
 
     </LinearLayout>

@@ -22,7 +22,7 @@ import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.chip.Chip
 import com.meradost.R
 import com.meradost.config.AppConstants
-import com.meradost.data.models.core.User
+import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentPostBinding
 import com.meradost.libs.dataStore.DataStoreManager
@@ -176,7 +176,7 @@ class PostFragment : Fragment() {
         tagsAdapter.notifyDataSetChanged()
     }
 
-    private fun addTagChip(user: User) {
+    private fun addTagChip(user: UserResDto) {
         val chip = Chip(requireContext())
         chip.text = user.username
         chip.isCloseIconVisible = true

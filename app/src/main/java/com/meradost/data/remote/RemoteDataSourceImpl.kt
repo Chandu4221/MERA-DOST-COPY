@@ -1,15 +1,18 @@
 package com.meradost.data.remote
 
 import android.util.Log
-import com.meradost.data.models.core.User
 import com.meradost.data.models.login.LoginReqDto
 import com.meradost.data.models.login.LoginResDto
 import com.meradost.data.models.register.RegisterReqDto
 import com.meradost.data.models.searchUser.SearchUserReqDto
 import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.api.MeraDostApi
-import com.meradost.data.remote.dto.getReels.response.ReelItem
-import com.meradost.data.remote.dto.postLike.response.PostLikeResponseDto
+import com.meradost.data.remote.dto.common.UserResDto
+import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
+import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
+import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
+import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
+import com.meradost.data.remote.dto.userReels.response.UserReelsItemResDto
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -31,8 +34,27 @@ class RemoteDataSourceImpl @Inject constructor(
     // TAG
     private val TAG = this::class.java.simpleName
 
+    // GET COMMENTS BY POST ID
+    override suspend fun getCommentsByPostId(postId: String): List<CommentItemResDto> {
+        Log.d(TAG, "getCommentsByPostId: $postId")
+        val apiResponse = meraDostApi.getCommentsByPostId(postId.toInt())
+        return apiResponse;
+    }
+
+    // GET USER REELS
+    override suspend fun getReelsByUser(userId: Int): List<UserReelsItemResDto> {
+        val apiResponse = meraDostApi.getReelsByUser(userId)
+        return apiResponse;
+    }
+
+    // CREATE COMMENT
+    override suspend fun createComment(createCommentReqDto: CreateCommentReqDto): CommentItemResDto {
+        val apiResponse = meraDostApi.createComment(createCommentReqDto)
+        return apiResponse;
+    }
+
     // GET ALL REELS
-    override suspend fun getAllReels(): List<ReelItem> {
+    override suspend fun getAllReels(): List<ReelItemResDto> {
         val allReelsResponse = meraDostApi.getReels()
         return allReelsResponse;
     }
@@ -46,13 +68,13 @@ class RemoteDataSourceImpl @Inject constructor(
     }
 
     // LIST USERS
-    override suspend fun listUsers(): List<User> {
+    override suspend fun listUsers(): List<UserResDto> {
         val apiResponse = meraDostApi.listUsers()
         return apiResponse
     }
 
     // POST LIKE
-    override suspend fun postLike(userId: Int, reelId: Int): PostLikeResponseDto {
+    override suspend fun postLike(userId: Int, reelId: Int): PostLikeResDto {
         val apiResponse = meraDostApi.likePost(userId, reelId)
         return apiResponse
     }
@@ -83,7 +105,7 @@ class RemoteDataSourceImpl @Inject constructor(
     }
 
     // USER SEARCH
-    override suspend fun searchUser(searchUserReqDto: SearchUserReqDto): List<User> {
+    override suspend fun searchUser(searchUserReqDto: SearchUserReqDto): List<UserResDto> {
         val keywordBody = searchUserReqDto.keyword.toRequestBody(MultipartBody.FORM)
         val apiResponse = meraDostApi.searchUser(keyword = keywordBody)
         return apiResponse
@@ -100,7 +122,7 @@ class RemoteDataSourceImpl @Inject constructor(
         userId: RequestBody
     ): Response<ResponseBody> {
 
-        return meraDostApi.postReel(
+        val apiResponse = meraDostApi.postReel(
             image = image,
             reelName = reelName, date = date,
             description = description,
@@ -109,11 +131,50 @@ class RemoteDataSourceImpl @Inject constructor(
             tagPeople = tagPeople,
             userId = userId
         )
+        return apiResponse
     }
 
-    override suspend fun userDetails(username: String): User {
+    override suspend fun userDetails(username: String): UserResDto {
         val apiResponse =
             meraDostApi.userDetails(username = username.toRequestBody(MultipartBody.FORM))
+        return apiResponse
+    }
+
+    // UNLIKE POST
+    override suspend fun unlikePost(userId: Int, postId: Int): String {
+        val apiResponse = meraDostApi.unlikePost(userId, postId)
+        return if (apiResponse.isSuccessful) {
+            apiResponse.body()?.string() ?: "Unknown error"
+        } else {
+            "Failed: ${apiResponse.errorBody()?.string()}"
+        }
+    }
+
+    // UPDATE USER
+    override suspend fun updateUser(
+        photo: MultipartBody.Part,
+        userId: RequestBody,
+        username: RequestBody,
+        email: RequestBody,
+        password: RequestBody,
+        fullName: RequestBody,
+        mobileNumber: RequestBody
+    ): UserResDto {
+        val apiResponse = meraDostApi.userUpdate(
+            photo = photo,
+            username = username,
+            email = email,
+            password = password,
+            fullName = fullName,
+            mobile = mobileNumber,
+            userId = userId
+        )
+        return apiResponse
+    }
+
+    // REFRESH TOKEN
+    override suspend fun refreshToken(username: String): LoginResDto {
+        val apiResponse = meraDostApi.refreshToken(username.toRequestBody(MultipartBody.FORM))
         return apiResponse
     }
 }

@@ -16,15 +16,16 @@
     <!-- SURFACE COLORS -->
     <color name="md_theme_surface">#141313</color>
     <color name="md_theme_onSurface">#E5E2E1</color>
-    <color name="md_theme_surfaceContainer">#201F1F</color>
-    <color name="md_theme_surfaceContainerHighest">#353434</color>
-    <color name="md_theme_surfaceDim">#141313</color>
-    <color name="md_theme_surfaceBright">#3A3939</color>
-    <color name="md_theme_surfaceContainerLowest">#0E0E0E</color>
-    <color name="md_theme_surfaceContainerLow">#1C1B1B</color>
-    <color name="md_theme_surfaceContainerHigh">#2A2A2A</color>
-    <color name="md_theme_inverseSurface">#E5E2E1</color>
-    <color name="md_theme_inverseOnSurface">#313030</color>
+    <color name="md_theme_surfaceDim">#a3a3a3</color>
 
+    <!-- SURFACE CONTAINER COLORS -->
+    <color name="md_theme_surfaceContainerLowest">#030712</color>
+    <color name="md_theme_surfaceContainerLow">#111827</color>
+    <color name="md_theme_surfaceContainer">#1f2937</color>
+    <color name="md_theme_surfaceContainerHigh">#374151</color>
+    <color name="md_theme_surfaceContainerHighest">#4b5563</color>
+
+
+    <color name="blue_link">#246fd7</color>
 
 </resources>

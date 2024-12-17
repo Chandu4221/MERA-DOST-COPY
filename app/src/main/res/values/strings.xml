@@ -7,4 +7,6 @@
     <string name="post">Post</string>
     <string name="likes">Likes</string>
     <string name="profile">Profile</string>
+    <string name="no_posts_create">You haven\'t created any posts yet. Get started by sharing your first post</string>
+    <string name="no_posts_to_show">Welcome! It’s a bit quiet here. Be the first to post and start the fun! 😊</string>
 </resources>

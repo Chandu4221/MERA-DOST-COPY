@@ -90,7 +90,7 @@ object ApiModule {
      * */
     private fun unauthorisedInterceptor(
         dataStoreManager: DataStoreManager,
-        context: Context
+        context: Context,
     ): Interceptor {
         return Interceptor { chain ->
             val request = chain.request()
@@ -98,11 +98,14 @@ object ApiModule {
             if (response.code == 401) { // Unauthorized
                 // HANDLE LOGOUT AND NAVIGATE TO LOGIN SCREEN
                 CoroutineScope(Dispatchers.IO).launch {
+                    // CHECK IF HAS PREFERENCES KEY
                     val hasPreferenceKey =
                         dataStoreManager.hasPreferenceKey(key = AppConstants.ACCESS_TOKEN_KEY)
+                    // IF HAS KEY THEN REMOVE IT
                     if (hasPreferenceKey) {
                         val res = async {
-                            dataStoreManager.removePreferenceKey(key = AppConstants.ACCESS_TOKEN_KEY)
+                            // dataStoreManager.removePreferenceKey(key = AppConstants.ACCESS_TOKEN_KEY)
+                            dataStoreManager.clearPreferences()
                         }
                         res.await()
                         withContext(Dispatchers.Main) {
@@ -136,16 +139,16 @@ object ApiModule {
     @Singleton
     fun providesOkHttpClient(
         dataStoreManager: DataStoreManager,
-        @ApplicationContext context: Context
+        @ApplicationContext context: Context,
     ): OkHttpClient {
         return OkHttpClient().newBuilder()
             .addInterceptor(authInterceptor(dataStoreManager = dataStoreManager))
-            .addInterceptor(
-                unauthorisedInterceptor(
-                    dataStoreManager = dataStoreManager,
-                    context = context
-                )
-            )
+//            .addInterceptor(
+//                unauthorisedInterceptor(
+//                    dataStoreManager = dataStoreManager,
+//                    context = context,
+//                )
+//            )
             .addInterceptor(httpLoggingInterceptor())
             .build()
     }

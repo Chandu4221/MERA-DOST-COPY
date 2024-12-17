@@ -9,12 +9,14 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
+import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.meradost.R
 import com.meradost.data.remote.utils.NetworkResponse
@@ -73,6 +75,14 @@ class HomeFragment : Fragment() {
                     postAdapter.updatePostItems(list?.map { item ->
                         PostItem.fromReelsResponseDtoToPostItem(item)
                     } ?: emptyList())
+
+                    if (list?.size!! > 0) {
+                        binding.noPostsLayout.noPostsLayout.visibility = View.GONE
+                        binding.postsRecyclerView.visibility = View.VISIBLE
+                    } else {
+                        binding.noPostsLayout.noPostsLayout.visibility = View.VISIBLE
+                        binding.postsRecyclerView.visibility = View.GONE
+                    }
                 }
             }
         }
@@ -134,13 +144,16 @@ class HomeFragment : Fragment() {
                 imageLoader = imageLoader,
                 videoLoader = videoLoader,
                 onCommentClick = {
-                    navigateToComments()
+                    navigateToComments(it.id)
+                },
+                onViewAllCommentsClick = {
+                    navigateToComments(it.id)
                 },
                 onAuthorNameClick = {
-                    navigateToUserProfile()
+                    navigateToUserProfile(it.username, it.userId)
                 },
                 onAuthorImageClick = {
-                    navigateToUserProfile()
+                    navigateToUserProfile(it.username, it.userId)
                 },
                 onLikeClick = { postItem ->
                     Log.d(TAG, "$postItem")
@@ -149,7 +162,7 @@ class HomeFragment : Fragment() {
                     if (postItem.isLiked) {
                         userViewModel.postLike(reelId = postItem.reelId)
                     } else {
-                        // TODO: ADD POST UNLIKE API HERE
+                        userViewModel.unlikePost(postId = postItem.reelId)
                     }
                 },
             )
@@ -157,18 +170,36 @@ class HomeFragment : Fragment() {
             binding.postsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
             // SET THE ADAPTER
             binding.postsRecyclerView.adapter = postAdapter
+            // ADD DIVIDER DECORATION ITEM
+
+            val dividerItemDecoration = DividerItemDecoration(
+                binding.postsRecyclerView.context,
+                LinearLayoutManager.VERTICAL
+            )
+            ContextCompat.getDrawable(requireContext(), R.drawable.divider)
+                ?.let { dividerItemDecoration.setDrawable(it) }
+            binding.postsRecyclerView.addItemDecoration(dividerItemDecoration)
 
             // FETCH THE POSTS
             userViewModel.getReels()
         }
     }
 
-    private fun navigateToComments() {
-        findNavController().navigate(HomeFragmentDirections.actionNavigationHomeToCommentsFragment())
+    private fun navigateToComments(postId: String) {
+        findNavController().navigate(
+            HomeFragmentDirections.actionNavigationHomeToCommentsFragment(
+                postId = postId
+            )
+        )
     }
 
-    private fun navigateToUserProfile() {
-        findNavController().navigate(HomeFragmentDirections.actionNavigationHomeToUserProfileFragment(null))
+    private fun navigateToUserProfile(username: String, userId: String) {
+        findNavController().navigate(
+            HomeFragmentDirections.actionNavigationHomeToUserProfileFragment(
+                username = username,
+                userId = userId
+            )
+        )
     }
 
 

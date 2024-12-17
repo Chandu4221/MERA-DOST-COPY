@@ -113,7 +113,8 @@ class SearchFragment : Fragment() {
             onUserItemClick = {
                 findNavController().navigate(
                     SearchFragmentDirections.actionNavigationSearchToNavigationUserProfile(
-                        it.user.username
+                        username = it.user.username,
+                        userId = it.user.id.toString()
                     )
                 )
             }

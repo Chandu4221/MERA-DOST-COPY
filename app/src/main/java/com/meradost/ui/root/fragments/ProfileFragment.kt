@@ -1,21 +1,30 @@
 package com.meradost.ui.root.fragments
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.GridLayoutManager
+import com.meradost.R
+import com.meradost.config.AppConstants
+import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentProfileBinding
+import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
-import com.meradost.ui.root.adapters.postContentAdapter.PostContent
 import com.meradost.ui.root.adapters.postGridAdapter.PostGridAdapter
 import com.meradost.ui.utils.SpaceItemDecoration
+import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -28,9 +37,16 @@ class ProfileFragment : Fragment() {
     private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
 
+    // USER VIEW MODEL
+    private val userViewModel: UserViewModel by viewModels()
+
     // IMAGE LOADER
     @Inject
     lateinit var imageLoader: ImageLoader
+
+    @Inject
+    lateinit var dataStoreManager: DataStoreManager
+    private var userId: String? = null
 
     private lateinit var postGridAdapter: PostGridAdapter
 
@@ -46,14 +62,67 @@ class ProfileFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        setHasOptionsMenu(true)
         setupAppBar()
         setupPostGrid()
+        userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
+
+        // GET REELS BY USER_ID VIEWMODEL OBSERVER
+        userViewModel.getReelsByUserResults.observe(viewLifecycleOwner) {
+            when (it) {
+                is NetworkResponse.Error -> {
+                    Log.d(TAG, "${it.error}")
+                }
+
+                is NetworkResponse.Loading -> {}
+                is NetworkResponse.Success -> {
+
+                    if (it.data?.size!! > 0) {
+                        binding.profileGridView.noPostsCard.visibility = View.GONE
+                        binding.profileGridView.gridRecyclerView.visibility = View.VISIBLE
+                        postGridAdapter.update(newItems = it.data.map { reelItem ->
+                            reelItem
+                        })
+
+                    } else {
+                        binding.profileGridView.noPostsCard.visibility = View.VISIBLE
+                        binding.profileGridView.gridRecyclerView.visibility = View.GONE
+                    }
+                }
+            }
+        }
+
+        // GET REELS BY USER ID API CALL
+        userId?.let {
+            userViewModel.getReelsByUser(userId = userId!!.toInt())
+        }
+
+        // CLICK LISTENERS
+        binding.profileTopSection.editProfileBtn.setOnClickListener {
+            findNavController().navigate(ProfileFragmentDirections.actionNavigationProfileToEditProfileFragment())
+        }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         binding.profileGridView.gridRecyclerView.adapter = null
         _binding = null
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
+        inflater.inflate(R.menu.my_profile_menu, menu)
+        super.onCreateOptionsMenu(menu, inflater)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.menu_profile_settings -> {
+                findNavController().navigate(ProfileFragmentDirections.actionNavigationProfileToAccountSettingsFragment())
+                true
+            }
+
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 
 
@@ -79,21 +148,6 @@ class ProfileFragment : Fragment() {
                 SpaceItemDecoration(spacing = 1)
             )
             binding.profileGridView.gridRecyclerView.adapter = postGridAdapter
-            // UPDATE CONTENT
-            val posts = listOf(
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-            )
-            postGridAdapter.update(posts)
         }
 
 

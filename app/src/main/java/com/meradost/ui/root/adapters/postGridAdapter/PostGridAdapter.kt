@@ -4,13 +4,15 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import com.meradost.data.remote.dto.userReels.response.UserReelsItemResDto
 import com.meradost.databinding.GridListItemBinding
 import com.meradost.libs.imageLoader.ImageLoader
-import com.meradost.ui.root.adapters.postContentAdapter.PostContent
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 
+// https://picsum.photos/200/300
+
 class PostGridAdapter(
-    private var items: List<PostContent>,
+    private var items: List<UserReelsItemResDto>,
     private val imageLoader: ImageLoader
 ) : RecyclerView.Adapter<PostGridAdapter.PostViewHolder>() {
     inner class PostViewHolder(val binding: GridListItemBinding) :
@@ -23,22 +25,16 @@ class PostGridAdapter(
     }
 
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
-        return when (val item = items[position]) {
-            is PostContent.Image -> {
-                val viewHolder = holder as PostViewHolder
-                imageLoader.loadImage(item.imageUrl, viewHolder.binding.gridImage)
-            }
-
-            else -> {}
-        }
-
+        val item = items[position]
+        val image = item.image ?: "https://picsum.photos/200/300"
+        imageLoader.loadImage(image, holder.binding.gridImage)
     }
 
     override fun getItemCount(): Int {
         return items.size
     }
 
-    fun update(newItems: List<PostContent>) {
+    fun update(newItems: List<UserReelsItemResDto>) {
         val diffCallback = AdapterDiffUtilCallback(items, newItems)
         val diffResult = DiffUtil.calculateDiff(diffCallback)
         items = newItems

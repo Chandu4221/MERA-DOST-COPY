@@ -1,6 +1,6 @@
 package com.meradost.ui.root.adapters.postAdapter
 
-import com.meradost.data.remote.dto.getReels.response.ReelItem
+import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.ui.root.adapters.postContentAdapter.PostContent
 import com.meradost.ui.utils.diffUtil.Identifiable
 
@@ -8,37 +8,47 @@ import com.meradost.ui.utils.diffUtil.Identifiable
  * EVERY ADAPTER ITEM SHOULD IMPLEMENT THE IDENTIFIABLE INTERFACE
  * @see Identifiable :- Interface which has a unique identifier for each item
  * */
+
 data class PostItem(
-    val authorName: String,
-    val content: List<PostContent>,
+    val userId: String,
+    val photo: String?,
+    val date: String,
     val description: String,
-    val isLiked: Boolean,
+    val username: String,
+    val reelName: String,
+    val reelId: Int,
+    val image: String?,
     val likeCount: Int,
-    val reelId: Int
+    val isLiked: Boolean,
+    val content: List<PostContent>,
 ) : Identifiable {
-    override val id: String get() = authorName
+    // TODO: RECHECK THIS - WE NEED TO PASS POST_ID HERE
+    override val id: String get() = reelId.toString()
 
     companion object {
-        fun fromReelsResponseDtoToPostItem(reelsResponseDtoItem: ReelItem): PostItem {
-            // Convert ReelItem to PostContent
+        fun fromReelsResponseDtoToPostItem(reelsResponseDtoItem: ReelItemResDto): PostItem {
+            // CONVERT REEL_ITEM_RES TO POST_CONTENT
             val postContents = mutableListOf<PostContent>()
-            // Add image if it exists
-//            reelsResponseDtoItem.image?.let {
-//                postContents.add(PostContent.Image(it))
-//            }
+
             // TODO REMOVE THIS PART
             if (reelsResponseDtoItem.image != null) {
                 postContents.add(PostContent.Image(reelsResponseDtoItem.image))
             } else {
                 postContents.add(PostContent.Image(imageUrl = "https://picsum.photos/seed/picsum/600"))
             }
+
             return PostItem(
-                authorName = "Author Name",
+                username = reelsResponseDtoItem.username,
                 content = postContents,
                 description = reelsResponseDtoItem.description,
                 isLiked = reelsResponseDtoItem.isLiked,
                 likeCount = reelsResponseDtoItem.likeCount,
-                reelId = reelsResponseDtoItem.reelId
+                reelId = reelsResponseDtoItem.reelId,
+                reelName = reelsResponseDtoItem.reelName,
+                userId = reelsResponseDtoItem.userId,
+                photo = reelsResponseDtoItem.photo,
+                date = reelsResponseDtoItem.date,
+                image = reelsResponseDtoItem.image
             )
         }
     }

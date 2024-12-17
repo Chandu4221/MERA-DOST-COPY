@@ -10,6 +10,9 @@ object ApiUrlConstants {
 
     // === G ===
     const val GET_REELS = "$API_V1/getallreels"
+    const val GET_COMMENTS = "$API_V1/getComments"
+    const val CREATE_COMMENTS = "${API_V1}/createcomments"
+    const val REELS_BY_USER = "${API_V1}/reels/byUser"
 
     // === L ===
     const val LOGIN = "$API_V1/login"
@@ -17,11 +20,11 @@ object ApiUrlConstants {
 
     // === P ===
     const val POST_REEL = "$API_V1/user/reels"
-    const val POST_LIKE = "mera/api/posts/like"
-    const val POST_UNLIKE = "mera/api/unlike"
+    const val LIKE_POST = "${API_V1}/posts/like"
 
     // === R ===
     const val REGISTER = "$API_V1/user/register"
+    const val REFRESH_TOKEN = "${API_V1}/refershtoken"
 
     // === T ===
     const val TOKEN = "$API_V1/user/token"
@@ -31,6 +34,7 @@ object ApiUrlConstants {
 
     // === U ===
     const val USER_DETAILS = "$API_V1/getUserDetails"
-
+    const val UNLIKE_POST = "${API_V1}/posts/unlike"
+    const val USER_UPDATE = "${API_V1}/user/update"
 
 }

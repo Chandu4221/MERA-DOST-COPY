@@ -1,9 +1,12 @@
 package com.meradost.data.repositories.user
 
-import com.meradost.data.models.core.User
 import com.meradost.data.models.searchUser.SearchUserReqDto
-import com.meradost.data.remote.dto.getReels.response.ReelItem
-import com.meradost.data.remote.dto.postLike.response.PostLikeResponseDto
+import com.meradost.data.remote.dto.common.UserResDto
+import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
+import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
+import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
+import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
+import com.meradost.data.remote.dto.userReels.response.UserReelsItemResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import kotlinx.coroutines.flow.Flow
 import okhttp3.MultipartBody
@@ -12,15 +15,29 @@ import okhttp3.ResponseBody
 
 interface UserRepository {
     // GET ALL REELS
-    suspend fun getReels(): Flow<NetworkResponse<List<ReelItem>, String>>
+    suspend fun getReels(): Flow<NetworkResponse<List<ReelItemResDto>, String>>
+
+    // GET COMMENTS BY POST ID
+    suspend fun getCommentsByPostId(postId: String): Flow<NetworkResponse<List<CommentItemResDto>, String>>
+
+    // GET REELS BY USER
+    suspend fun getReelsByUser(userId: Int): Flow<NetworkResponse<List<UserReelsItemResDto>, String>>
+
+    // CREATE COMMENT
+    suspend fun createComment(commentReqDto: CreateCommentReqDto): Flow<NetworkResponse<CommentItemResDto, String>>
 
     // LIST USERS
-    suspend fun listUsers(): Flow<NetworkResponse<List<User>, String>>
+    suspend fun listUsers(): Flow<NetworkResponse<List<UserResDto>, String>>
 
     // POST LIKE
     suspend fun postLike(
         reelId: Int
-    ): Flow<NetworkResponse<PostLikeResponseDto, String>>
+    ): Flow<NetworkResponse<PostLikeResDto, String>>
+
+    // UNLIKE POST
+    suspend fun unlikePost(
+        postId: Int
+    ): Flow<NetworkResponse<String, String>>
 
     // POST REEL
     suspend fun postReel(
@@ -35,9 +52,18 @@ interface UserRepository {
     ): Flow<NetworkResponse<ResponseBody, String>>
 
     // SEARCH USER
-    suspend fun searchUser(searchUserReqDto: SearchUserReqDto): Flow<NetworkResponse<List<User>, String>>
+    suspend fun searchUser(searchUserReqDto: SearchUserReqDto): Flow<NetworkResponse<List<UserResDto>, String>>
 
     // USER DETAILS
-    suspend fun userDetails(username: String): Flow<NetworkResponse<User, String>>
+    suspend fun userDetails(username: String): Flow<NetworkResponse<UserResDto, String>>
 
+    // UPDATE USER
+    suspend fun userUpdate(
+        photo: MultipartBody.Part,
+        username: RequestBody,
+        email: RequestBody,
+        password: RequestBody,
+        fullName: RequestBody,
+        mobileNumber: RequestBody
+    ): Flow<NetworkResponse<UserResDto, String>>
 }

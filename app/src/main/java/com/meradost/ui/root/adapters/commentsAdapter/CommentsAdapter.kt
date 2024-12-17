@@ -7,6 +7,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.meradost.databinding.CommentListItemBinding
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
+import com.meradost.ui.utils.formatTimeAgo
 
 class CommentsAdapter(
     private var items: List<CommentItem>,
@@ -26,7 +27,10 @@ class CommentsAdapter(
 
     override fun onBindViewHolder(holder: CommentViewHolder, position: Int) {
         val comment = items[position]
-        holder.binding.userName.text = comment.comment
+        holder.binding.userComment.text = "${comment.user.username}: ${comment.content}"
+        comment.date?.let {
+            holder.binding.commentTime.text = formatTimeAgo(it)
+        }
         holder.binding.root.setOnClickListener { onCommentClick(comment) }
     }
 

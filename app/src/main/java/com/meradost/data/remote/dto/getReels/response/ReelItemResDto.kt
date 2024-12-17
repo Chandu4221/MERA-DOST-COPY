@@ -3,7 +3,7 @@ package com.meradost.data.remote.dto.getReels.response
 
 import com.google.gson.annotations.SerializedName
 
-data class ReelItem(
+data class ReelItemResDto(
     @SerializedName("description")
     val description: String,
 
@@ -20,5 +20,21 @@ data class ReelItem(
     val reelId: Int,
 
     @SerializedName("reelName")
-    val reelName: String
-)
+    val reelName: String,
+
+    @SerializedName("userId")
+    val userId: String,
+
+    @SerializedName("photo")
+    val photo: String?,
+
+    @SerializedName("date")
+    val date: String,
+
+    @SerializedName("username")
+    val username: String,
+
+    @SerializedName("sharedonsocial")
+    val sharedOnSocial: Boolean,
+
+    )

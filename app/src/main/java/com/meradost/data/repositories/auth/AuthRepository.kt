@@ -21,4 +21,6 @@ interface AuthRepository {
     // TOKEN
     suspend fun token(tokenReqDto: TokenReqDto): Flow<NetworkResponse<String, String>>
 
+    // REFRESH TOKEN
+    suspend fun refreshToken(username: String): Flow<NetworkResponse<LoginResDto, String>>
 }

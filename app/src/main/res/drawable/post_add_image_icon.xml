@@ -4,7 +4,7 @@
     <!-- Icon drawable with padding -->
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="?attr/colorSurfaceContainer" />
+            <solid android:color="?attr/colorSurfaceContainerLowest" />
             <padding
                 android:bottom="16dp"
                 android:left="16dp"

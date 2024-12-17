@@ -10,7 +10,8 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/_12dp">
         <!-- POST TOP SECTION -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -21,19 +22,20 @@
             <!--  POST AUTHOR IMAGE -->
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/post_author_image"
-                android:layout_width="@dimen/_36dp"
-                android:layout_height="@dimen/_36dp"
+                android:layout_width="@dimen/_40dp"
+                android:layout_height="@dimen/_40dp"
                 android:layout_marginEnd="@dimen/_8dp"
                 android:src="@drawable/meradostlogo"
                 app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Full" />
             <!--  POST AUTHOR NAME -->
             <TextView
                 android:id="@+id/post_author_name"
-                style="@style/TextAppearance.Material3.TitleSmall"
+                style="@style/TextAppearance.MaterialComponents.Body1"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Author Name" />
+                android:text="Author Name"
+                android:textStyle="bold" />
             <!--  POST MORE ACTION -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/post_more_option"
@@ -125,28 +127,53 @@
         <!--  POST LIKE COUNT -->
         <TextView
             android:id="@+id/post_like_count"
+            style="@style/TextAppearance.MaterialComponents.Body2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingHorizontal="@dimen/_16dp"
-            android:text="0 Likes" />
+            android:text="0 Likes"
+            android:textColor="?attr/colorOnSurface" />
 
         <!--  POST DESCRIPTION -->
         <TextView
             android:id="@+id/post_description"
+            style="@style/TextAppearance.MaterialComponents.Body2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/_4dp"
             android:paddingHorizontal="@dimen/_16dp"
             android:text="Post Description"
-            android:textStyle="bold" />
-        <!--  POST DATE -->
+            android:textColor="?attr/colorOnSurface" />
+        <!-- POST TAGS -->
         <TextView
+            android:id="@+id/post_tags"
+            style="@style/TextAppearance.MaterialComponents.Body2"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:paddingHorizontal="@dimen/_16dp"
-            android:paddingVertical="@dimen/_8dp"
-            android:text="48 Days Ago"
-            android:textAllCaps="true" />
+            android:text="Tags"
+            android:textColor="#3648AC" />
+
+        <TextView
+            android:id="@+id/post_view_comments"
+            style="@style/TextAppearance.MaterialComponents.Body2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/_16dp"
+            android:text="View All Comments"
+            android:textColor="?attr/colorSurfaceDim" />
+
+
+        <!--  POST DATE -->
+        <TextView
+            android:id="@+id/post_date"
+            style="@style/TextAppearance.MaterialComponents.Body2"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/_16dp"
+            android:paddingVertical="@dimen/_4dp"
+            android:text="posted date"
+            android:textColor="?attr/colorSurfaceDim" />
     </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>

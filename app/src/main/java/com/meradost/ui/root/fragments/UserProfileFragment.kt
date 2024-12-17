@@ -1,6 +1,7 @@
 package com.meradost.ui.root.fragments
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,11 +14,10 @@ import androidx.navigation.fragment.navArgs
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.GridLayoutManager
-import com.meradost.data.models.core.User
+import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentUserProfileBinding
 import com.meradost.libs.imageLoader.ImageLoader
-import com.meradost.ui.root.adapters.postContentAdapter.PostContent
 import com.meradost.ui.root.adapters.postGridAdapter.PostGridAdapter
 import com.meradost.ui.utils.SpaceItemDecoration
 import com.meradost.viewModels.user.UserViewModel
@@ -37,6 +37,7 @@ class UserProfileFragment : Fragment() {
     // NAVIGATION ARGS
     private val args: UserProfileFragmentArgs by navArgs()
     private val username: String? get() = args.username
+    private val userId: String? get() = args.userId
 
     // USER VIEW MODEL
     private val userViewModel: UserViewModel by viewModels()
@@ -58,6 +59,8 @@ class UserProfileFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         setupAppBar()
         setupPostGrid()
+
+
         // VIEW MODEL OBSERVERS
         userViewModel.userDetailsResult.observe(viewLifecycleOwner) {
             when (it) {
@@ -71,9 +74,35 @@ class UserProfileFragment : Fragment() {
             }
         }
 
+        userViewModel.getReelsByUserResults.observe(viewLifecycleOwner) {
+            when (it) {
+                is NetworkResponse.Error -> {
+                    Log.d(TAG, "${it.error}")
+                }
+
+                is NetworkResponse.Loading -> {}
+                is NetworkResponse.Success -> {
+                    if (it.data?.size!! > 0) {
+                        binding.profileGridView.noPostsCard.visibility = View.GONE
+                        binding.profileGridView.gridRecyclerView.visibility = View.VISIBLE
+                        postGridAdapter.update(newItems = it.data.map { reelItem ->
+                            reelItem
+                        })
+                    } else {
+                        binding.profileGridView.noPostsCard.visibility = View.VISIBLE
+                        binding.profileGridView.gridRecyclerView.visibility = View.GONE
+                    }
+                }
+            }
+        }
+
         // GET USER DETAILS API CALL
         username?.let {
             userViewModel.userDetails(it)
+        }
+        // GET USER REELS API CALL
+        userId?.let {
+            userViewModel.getReelsByUser(userId = userId!!.toInt())
         }
     }
 
@@ -106,27 +135,10 @@ class UserProfileFragment : Fragment() {
                 SpaceItemDecoration(spacing = 1)
             )
             binding.profileGridView.gridRecyclerView.adapter = postGridAdapter
-            // UPDATE CONTENT
-            val posts = listOf(
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-                PostContent.Image("https://picsum.photos/200/300"),
-            )
-            postGridAdapter.update(posts)
         }
-
-
     }
 
-    private fun setupLayoutData(userDetails: User) {
+    private fun setupLayoutData(userDetails: UserResDto) {
         binding.toolbar.title = userDetails.username
         binding.myProfileTopSection.username.text = userDetails.username
     }

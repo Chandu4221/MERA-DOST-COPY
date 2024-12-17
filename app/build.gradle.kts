@@ -133,6 +133,10 @@ dependencies {
     // SPLASH SCREEN
     implementation(libs.androidx.core.splashscreen)
 
+    // === T ===
+    // TIME AGO
+    implementation(libs.timeago)
+
 
     // === V ===
     // VIEWMODEL

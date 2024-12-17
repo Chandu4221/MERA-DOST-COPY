@@ -36,14 +36,16 @@
                 style="@style/TextAppearance.MaterialComponents.Body2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="User Name" />
+                android:text="User Name"
+                android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/user_msg"
-                style="@style/TextAppearance.MaterialComponents.Caption"
+                style="@style/TextAppearance.MaterialComponents.Body2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="User Liked your post" />
+                android:text="User Liked your post"
+                android:textColor="?attr/colorSurfaceDim" />
         </LinearLayout>
 
         <com.google.android.material.imageview.ShapeableImageView
