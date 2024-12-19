@@ -11,6 +11,7 @@ import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
 import com.meradost.data.remote.dto.userReels.response.UserReelsItemResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.libs.dataStore.DataStoreManager
+import com.meradost.libs.logger.LoggerManager
 import handleTokenRefresh
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -25,9 +26,20 @@ import javax.inject.Inject
 
 class UserRepositoryImpl @Inject constructor(
     private val remoteDataSource: RemoteDataSource,
-    private val dataStoreManager: DataStoreManager
+    private val dataStoreManager: DataStoreManager,
+    private val loggerManager: LoggerManager
 ) : UserRepository {
     private val TAG = this::class.java.simpleName
+
+    override suspend fun testCrashlyticsLog() {
+        val methodName = ::testCrashlyticsLog.name
+        try {
+            throw RuntimeException("This is a test crashlytics exception")
+        } catch (e: Exception) {
+            loggerManager.logException(className = TAG, methodName = methodName, exception = e)
+        }
+    }
+
 
     // GET COMMENTS BY POST ID
 //    override suspend fun getCommentsByPostId(postId: String): Flow<NetworkResponse<List<CommentItemResDto>, String>> {

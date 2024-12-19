@@ -1,7 +1,7 @@
 package com.meradost.libs.logger
 
 import android.util.Log
-import com.meradost.libs.logger.LoggerManager
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 import javax.inject.Inject
 
 /**
@@ -9,8 +9,11 @@ import javax.inject.Inject
  *
  * @see LoggerManager - Interface for logging exceptions
  * */
-class LoggerManagerImpl @Inject constructor() : LoggerManager {
+class LoggerManagerImpl @Inject constructor(private val firebaseCrashlytics: FirebaseCrashlytics) :
+    LoggerManager {
     override fun logException(className: String, methodName: String, exception: Throwable) {
         Log.d(className, "$methodName - ${exception.message}")
+        firebaseCrashlytics.log("$className -> $methodName")
+        firebaseCrashlytics.recordException(exception)
     }
 }

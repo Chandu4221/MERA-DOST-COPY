@@ -14,6 +14,8 @@ import okhttp3.RequestBody
 import okhttp3.ResponseBody
 
 interface UserRepository {
+    // TEST CRASHLYTICS LOG
+    suspend fun testCrashlyticsLog()
     // GET ALL REELS
     suspend fun getReels(): Flow<NetworkResponse<List<ReelItemResDto>, String>>
 

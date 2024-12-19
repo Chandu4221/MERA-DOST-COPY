@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.navigation.safe.args.plugin)
     alias(libs.plugins.google.gms.google.services)
     id("kotlin-parcelize")
+    alias(libs.plugins.google.firebase.crashlytics)
 }
 
 android {
@@ -60,7 +61,6 @@ dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.play.services.basement)
-    implementation(libs.firebase.database)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -80,6 +80,13 @@ dependencies {
     // EASY VALIDATION
     implementation(libs.easyvalidation.core)
 
+    // === F ===
+    // FIREBASE BOM
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.google.firebase.database)
+    implementation(libs.firebase.crashlytics)
+
+//    implementation(libs.firebase.database)
 
     // === G ===
     // GSON

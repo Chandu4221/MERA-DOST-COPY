@@ -13,7 +13,8 @@ import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 
 class PostGridAdapter(
     private var items: List<UserReelsItemResDto>,
-    private val imageLoader: ImageLoader
+    private val imageLoader: ImageLoader,
+    private val onPostClick: (UserReelsItemResDto) -> Unit = {}
 ) : RecyclerView.Adapter<PostGridAdapter.PostViewHolder>() {
     inner class PostViewHolder(val binding: GridListItemBinding) :
         RecyclerView.ViewHolder(binding.root)
@@ -28,6 +29,9 @@ class PostGridAdapter(
         val item = items[position]
         val image = item.image ?: "https://picsum.photos/200/300"
         imageLoader.loadImage(image, holder.binding.gridImage)
+        holder.binding.gridImage.setOnClickListener {
+            onPostClick(item)
+        }
     }
 
     override fun getItemCount(): Int {

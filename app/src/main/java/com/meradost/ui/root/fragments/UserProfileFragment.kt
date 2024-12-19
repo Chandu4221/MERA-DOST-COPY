@@ -126,7 +126,14 @@ class UserProfileFragment : Fragment() {
     private fun setupPostGrid() {
         viewLifecycleOwner.lifecycleScope.launch {
 
-            postGridAdapter = PostGridAdapter(emptyList(), imageLoader)
+            postGridAdapter = PostGridAdapter(emptyList(), imageLoader,
+                onPostClick = {
+                    findNavController().navigate(
+                        UserProfileFragmentDirections.actionNavigationUserProfileToNavigationPostDetail(
+                            reelItem = it
+                        )
+                    )
+                })
             // SETUP LAYOUT MANAGER
             binding.profileGridView.gridRecyclerView.layoutManager =
                 GridLayoutManager(requireContext(), 3)

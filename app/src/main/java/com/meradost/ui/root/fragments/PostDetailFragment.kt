@@ -6,11 +6,23 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.PagerSnapHelper
+import androidx.recyclerview.widget.RecyclerView
+import com.meradost.data.remote.dto.userReels.response.UserReelsItemResDto
 import com.meradost.databinding.FragmentPostDetailBinding
+import com.meradost.libs.imageLoader.ImageLoader
+import com.meradost.libs.videoLoader.VideoLoader
+import com.meradost.ui.root.adapters.postAdapter.PostItem
+import com.meradost.ui.root.adapters.postContentAdapter.PostContentAdapter
+import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class PostDetailFragment : Fragment() {
@@ -21,6 +33,23 @@ class PostDetailFragment : Fragment() {
     // VIEW BINDING
     private var _binding: FragmentPostDetailBinding? = null
     private val binding get() = _binding!!
+
+    // USER VIEW MODEL
+    private val userViewModel: UserViewModel by viewModels()
+
+    @Inject
+    lateinit var imageLoader: ImageLoader
+
+    @Inject
+    lateinit var videoLoader: VideoLoader
+
+    // nav args
+    private val args: PostDetailFragmentArgs by navArgs()
+    private val reelItem: UserReelsItemResDto? get() = args.reelItem
+    private lateinit var postItem: PostItem
+
+    // POST CONTENT ADAPTER
+    private lateinit var postContentAdapter: PostContentAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -33,6 +62,71 @@ class PostDetailFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupAppBar()
+        setupPostContentAdapter()
+        postItem = PostItem.fromUserReelsResponseDtoToPostItem(reelItem!!)
+        setupDetails()
+        // CLICK LISTENERS
+        binding.postDetail.postLike.setOnClickListener {
+            // HANDLE LIKE CLICKED
+            if (postItem.isLiked) {
+                userViewModel.postLike(reelId = postItem.reelId)
+            } else {
+                userViewModel.unlikePost(postId = postItem.reelId)
+            }
+        }
+        binding.postDetail.postComments.setOnClickListener {
+            navigateToComments(postId = postItem.reelId)
+        }
+    }
+
+    private fun navigateToComments(postId: Int) {
+        findNavController().navigate(
+            PostDetailFragmentDirections.actionNavigationPostDetailToNavigationComments(
+                postId = postId.toString()
+            )
+        )
+    }
+
+    private fun setupPostContentAdapter() {
+        postContentAdapter = PostContentAdapter(
+            imageLoader = imageLoader,
+            items = emptyList(),
+            videoLoader = videoLoader
+        )
+        // SET THE LAYOUT MANAGER
+        binding.postDetail.postContentRecyclerView.layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        // SET THE ADAPTER
+        binding.postDetail.postContentRecyclerView.adapter = postContentAdapter
+        // SET THE PAGE SNAP HELPER
+        val snapHelper = PagerSnapHelper()
+        snapHelper.attachToRecyclerView(binding.postDetail.postContentRecyclerView)
+        // ADD SCROLL LISTENER
+        binding.postDetail.postContentRecyclerView.addOnScrollListener(object :
+            RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                super.onScrollStateChanged(recyclerView, newState)
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                    val layoutManager = recyclerView.layoutManager as LinearLayoutManager
+                    val visiblePosition = layoutManager.findFirstCompletelyVisibleItemPosition()
+                    if (visiblePosition != RecyclerView.NO_POSITION) {
+                        updateActiveItem(visiblePosition)
+                    }
+                }
+            }
+        })
+    }
+
+    // STOPPED HERE: MAKE ReelItemDto same as UserReelsItemResDto
+    private fun setupDetails() {
+        reelItem?.let {
+            // POST DETAIL USERNAME
+            binding.postDetail.postAuthorName.text = it.user.username
+            // UPDATE THE ADAPTER
+            postContentAdapter.updateContent(postItem.content)
+            // UPDATE THE ACTIVE ITEM INITIALLY
+            updateActiveItem(0)
+        }
     }
 
     override fun onDestroyView() {
@@ -48,6 +142,15 @@ class PostDetailFragment : Fragment() {
         (activity as AppCompatActivity).setSupportActionBar(binding.toolbar)
         val appBarConfiguration = AppBarConfiguration(navController.graph)
         binding.toolbar.setupWithNavController(navController, appBarConfiguration)
+    }
+
+    private fun updateActiveItem(position: Int) {
+        if (postContentAdapter.itemCount > 1) {
+            binding.postDetail.postCounter.visibility = View.VISIBLE
+            binding.postDetail.postCounter.text = "${position + 1}/${postContentAdapter.itemCount}"
+        } else {
+            binding.postDetail.postCounter.visibility = View.GONE
+        }
     }
 
 }

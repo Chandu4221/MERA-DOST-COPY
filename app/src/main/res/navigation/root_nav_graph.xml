@@ -129,5 +129,8 @@
         <action
             android:id="@+id/action_navigation_post_detail_to_navigation_comments"
             app:destination="@id/navigation_comments" />
+        <argument
+            android:name="reelItem"
+            app:argType="com.meradost.data.remote.dto.userReels.response.UserReelsItemResDto" />
     </fragment>
 </navigation>
