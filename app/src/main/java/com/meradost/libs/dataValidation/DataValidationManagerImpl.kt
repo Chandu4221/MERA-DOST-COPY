@@ -58,4 +58,26 @@ class DataValidationManagerImpl @Inject constructor() : DataValidationManager {
             .addSuccessCallback { callback(null) }
             .check()
     }
+
+
+    override fun validateOptionalMobileNumber(
+        valueToValidate: String,
+        errorMessage: String?,
+        callback: (String?) -> Unit
+    ): Boolean {
+        // Check if the mobile number is empty (optional field)
+        if (valueToValidate.isEmpty()) {
+            callback(null)  // No error message since it's optional
+            return true  // Validation passes since it's optional
+        }
+
+        // Perform validation if the mobile number is not empty
+        return valueToValidate.validator()
+            .onlyNumbers(errorMessage ?: "Enter a valid mobile number")
+            .addErrorCallback { callback(it) }
+            .addSuccessCallback { callback(null) }
+            .check()
+    }
+
+
 }

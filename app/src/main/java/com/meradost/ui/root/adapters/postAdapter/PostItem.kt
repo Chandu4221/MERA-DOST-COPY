@@ -1,7 +1,6 @@
 package com.meradost.ui.root.adapters.postAdapter
 
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
-import com.meradost.data.remote.dto.userReels.response.UserReelsItemResDto
 import com.meradost.ui.root.adapters.postContentAdapter.PostContent
 import com.meradost.ui.utils.diffUtil.Identifiable
 
@@ -20,7 +19,7 @@ data class PostItem(
     val reelId: Int,
     val image: String?,
     val likeCount: Int,
-    val isLiked: Boolean,
+    var isLiked: Boolean,
     val content: List<PostContent>,
 ) : Identifiable {
     // TODO: RECHECK THIS - WE NEED TO PASS POST_ID HERE
@@ -52,33 +51,5 @@ data class PostItem(
                 image = reelsResponseDtoItem.image
             )
         }
-
-        fun fromUserReelsResponseDtoToPostItem(reelsResponseDtoItem: UserReelsItemResDto): PostItem {
-            // CONVERT REEL_ITEM_RES TO POST_CONTENT
-            val postContents = mutableListOf<PostContent>()
-
-            // TODO REMOVE THIS PART
-            if (reelsResponseDtoItem.image != null) {
-                postContents.add(PostContent.Image(reelsResponseDtoItem.image))
-            } else {
-                postContents.add(PostContent.Image(imageUrl = "https://picsum.photos/seed/picsum/600"))
-            }
-
-            return PostItem(
-                username = reelsResponseDtoItem.user.username,
-                content = postContents,
-                description = reelsResponseDtoItem.description,
-                isLiked = false, // TODO: ADD IS_LIKED
-                likeCount = reelsResponseDtoItem.likesCount ?: 0,
-                reelId = reelsResponseDtoItem.reelId,
-                reelName = reelsResponseDtoItem.reelName,
-                userId = reelsResponseDtoItem.user.id.toString(),
-                photo = null,
-                date = reelsResponseDtoItem.date,
-                image = reelsResponseDtoItem.image
-
-            )
-        }
-
     }
 }

@@ -1,6 +1,5 @@
 package com.meradost.viewModels.auth
 
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -11,7 +10,6 @@ import com.meradost.data.models.register.RegisterReqDto
 import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.data.repositories.auth.AuthRepository
-import com.meradost.libs.logger.LoggerManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -19,7 +17,6 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val loggerManager: LoggerManager,
     private val authRepository: AuthRepository
 ) : ViewModel() {
 
@@ -45,7 +42,12 @@ class AuthViewModel @Inject constructor(
                     }
 
                     is NetworkResponse.Error -> {
-                        _registerResponse.postValue(NetworkResponse.Error(error = it.error))
+                        _registerResponse.postValue(
+                            NetworkResponse.Error(
+                                error = it.error,
+                                errorData = it.errorData
+                            )
+                        )
                     }
                 }
             }
@@ -85,11 +87,6 @@ class AuthViewModel @Inject constructor(
 
     // HANDLE LOGIN
     fun handleLogin(loginReqDto: LoginReqDto) {
-        // METHOD NAME USED FOR LOGGING PURPOSE
-        val METHOD_NAME = object {}.javaClass.enclosingMethod?.name.toString()
-
-        Log.d(TAG, "handleLogin: $loginReqDto")
-
         viewModelScope.launch(Dispatchers.IO) {
             authRepository.login(loginReqDto).collect {
 
@@ -103,8 +100,12 @@ class AuthViewModel @Inject constructor(
                     }
 
                     is NetworkResponse.Error -> {
-                        loggerManager.logException(TAG, METHOD_NAME, it.error)
-                        _loginResponse.postValue(NetworkResponse.Error(error = it.error))
+                        _loginResponse.postValue(
+                            NetworkResponse.Error(
+                                error = it.error,
+                                errorData = it.errorData
+                            )
+                        )
                     }
                 }
             }

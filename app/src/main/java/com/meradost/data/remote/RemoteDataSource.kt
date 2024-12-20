@@ -10,7 +10,7 @@ import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
-import com.meradost.data.remote.dto.userReels.response.UserReelsItemResDto
+import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
@@ -24,7 +24,7 @@ interface RemoteDataSource {
     suspend fun getCommentsByPostId(postId: String): List<CommentItemResDto>
 
     // GET REELS BY USER
-    suspend fun getReelsByUser(userId: Int): List<UserReelsItemResDto>
+    suspend fun getReelsByUser(userId: Int, reelOwnerId: Int): List<ReelItemResDto>
 
     // CREATE COMMENT
     suspend fun createComment(createCommentReqDto: CreateCommentReqDto): CommentItemResDto
@@ -68,16 +68,18 @@ interface RemoteDataSource {
 
     // UPDATE USER
     suspend fun updateUser(
-        photo: MultipartBody.Part,
-        userId:RequestBody,
-        username: RequestBody,
-        email: RequestBody,
-        password: RequestBody,
-        fullName: RequestBody,
-        mobileNumber: RequestBody
+        photo: MultipartBody.Part?,
+        userId: RequestBody?,
+        username: RequestBody?,
+        email: RequestBody?,
+        fullName: RequestBody?,
+        mobileNumber: RequestBody?
     ): UserResDto
 
     // REFRESH TOKEN
     suspend fun refreshToken(username: String): LoginResDto
+
+    // REEL LIKES
+    suspend fun reelLikes(userId: Int): List<ReelLikeItemResDto>
 
 }

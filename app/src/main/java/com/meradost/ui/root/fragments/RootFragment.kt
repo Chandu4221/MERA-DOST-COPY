@@ -94,28 +94,52 @@ class RootFragment : Fragment() {
     private fun setupFragmentListeners() {
         rootNavController.addOnDestinationChangedListener { _, destination, _ ->
             when (destination.id) {
-                R.id.navigation_comments,
-                R.id.navigation_user_profile,
-                R.id.navigation_chat,
-                R.id.navigation_account_settings,
-                R.id.navigation_edit_profile,
-                R.id.navigation_chat_messages -> {
-                    if (binding.bottomNavMenu.visibility == View.VISIBLE) {
-                        val moveDown =
-                            AnimationUtils.loadAnimation(requireContext(), R.anim.move_down)
-                        binding.bottomNavMenu.startAnimation(moveDown)
-                        binding.bottomNavMenu.visibility = View.GONE
+                R.id.navigation_home,
+                R.id.navigation_search,
+                R.id.navigation_post,
+                R.id.navigation_likes,
+                R.id.navigation_profile
+                -> {
+                    if (binding.bottomNavMenu.visibility == View.GONE) {
+                        val moveUp = AnimationUtils.loadAnimation(requireContext(), R.anim.move_up)
+                        // binding.bottomNavMenu.startAnimation(moveUp)
+                        binding.bottomNavMenu.visibility = View.VISIBLE
                     }
                 }
 
                 else -> {
-                    if (binding.bottomNavMenu.visibility == View.GONE) {
-                        val moveUp = AnimationUtils.loadAnimation(requireContext(), R.anim.move_up)
-                        binding.bottomNavMenu.startAnimation(moveUp)
-                        binding.bottomNavMenu.visibility = View.VISIBLE
+                    if (binding.bottomNavMenu.visibility == View.VISIBLE) {
+                        val moveDown =
+                            AnimationUtils.loadAnimation(requireContext(), R.anim.move_down)
+                        // binding.bottomNavMenu.startAnimation(moveDown)
+                        binding.bottomNavMenu.visibility = View.GONE
                     }
                 }
             }
+
+//            when (destination.id) {
+//                R.id.navigation_comments,
+//                R.id.navigation_user_profile,
+//                R.id.navigation_chat,
+//                R.id.navigation_account_settings,
+//                R.id.navigation_edit_profile,
+//                R.id.navigation_chat_messages -> {
+//                    if (binding.bottomNavMenu.visibility == View.VISIBLE) {
+//                        val moveDown =
+//                            AnimationUtils.loadAnimation(requireContext(), R.anim.move_down)
+//                        binding.bottomNavMenu.startAnimation(moveDown)
+//                        binding.bottomNavMenu.visibility = View.GONE
+//                    }
+//                }
+//
+//                else -> {
+//                    if (binding.bottomNavMenu.visibility == View.GONE) {
+//                        val moveUp = AnimationUtils.loadAnimation(requireContext(), R.anim.move_up)
+//                        binding.bottomNavMenu.startAnimation(moveUp)
+//                        binding.bottomNavMenu.visibility = View.VISIBLE
+//                    }
+//                }
+//            }
         }
     }
 

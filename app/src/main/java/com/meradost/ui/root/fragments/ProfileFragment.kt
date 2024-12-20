@@ -16,8 +16,10 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.GridLayoutManager
+import com.meradost.BuildConfig
 import com.meradost.R
 import com.meradost.config.AppConstants
+import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentProfileBinding
 import com.meradost.libs.dataStore.DataStoreManager
@@ -47,6 +49,7 @@ class ProfileFragment : Fragment() {
     @Inject
     lateinit var dataStoreManager: DataStoreManager
     private var userId: String? = null
+    private var userName: String? = null
 
     private lateinit var postGridAdapter: PostGridAdapter
 
@@ -65,7 +68,10 @@ class ProfileFragment : Fragment() {
         setHasOptionsMenu(true)
         setupAppBar()
         setupPostGrid()
+        // GET USER_ID AND USERNAME FORM DATASTORE
         userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
+        userName = dataStoreManager.getStringPreferenceKey(AppConstants.USERNAME_KEY)
+
 
         // GET REELS BY USER_ID VIEWMODEL OBSERVER
         userViewModel.getReelsByUserResults.observe(viewLifecycleOwner) {
@@ -92,16 +98,37 @@ class ProfileFragment : Fragment() {
             }
         }
 
+        // GET USER DETAILS OBSERVER
+        userViewModel.userDetailsResult.observe(viewLifecycleOwner) {
+            when (it) {
+                is NetworkResponse.Error -> {
+                    Log.d(TAG, "${it.error}")
+                }
+
+                is NetworkResponse.Loading -> {}
+
+                is NetworkResponse.Success -> {
+                    setupUserDetails(it.data)
+                }
+            }
+        }
+
+        // ====== VIEWMODEL API CALL ======
         // GET REELS BY USER ID API CALL
         userId?.let {
-            userViewModel.getReelsByUser(userId = userId!!.toInt())
+            userViewModel.getReelsByUser(userId = userId!!.toInt(), reelOwnerId = userId!!.toInt())
         }
+        userName?.let {
+            userViewModel.userDetails(username = it)
+        }
+
 
         // CLICK LISTENERS
         binding.profileTopSection.editProfileBtn.setOnClickListener {
             findNavController().navigate(ProfileFragmentDirections.actionNavigationProfileToEditProfileFragment())
         }
     }
+
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -138,7 +165,6 @@ class ProfileFragment : Fragment() {
 
     private fun setupPostGrid() {
         viewLifecycleOwner.lifecycleScope.launch {
-
             postGridAdapter = PostGridAdapter(emptyList(), imageLoader, onPostClick = {
                 findNavController().navigate(
                     ProfileFragmentDirections.actionNavigationProfileToNavigationPostDetail(
@@ -155,9 +181,15 @@ class ProfileFragment : Fragment() {
             )
             binding.profileGridView.gridRecyclerView.adapter = postGridAdapter
         }
-
-
     }
 
-
+    private fun setupUserDetails(data: UserResDto?) {
+        data?.let {
+            // SET THE USERNAME
+            binding.profileTopSection.username.text = it.username
+            // SET THE FULL NAME
+            val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${it.photo}"
+            imageLoader.loadImage(imageUrl, binding.profileTopSection.userImage)
+        }
+    }
 }

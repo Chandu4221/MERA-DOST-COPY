@@ -11,7 +11,7 @@ import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
-import com.meradost.data.remote.dto.userReels.response.UserReelsItemResDto
+import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.data.repositories.user.UserRepository
 import com.meradost.libs.dataStore.DataStoreManager
@@ -152,12 +152,12 @@ class UserViewModel @Inject constructor(
 
     // GET REELS BY USER
     private val _getReelsByUserResults =
-        MutableLiveData<NetworkResponse<List<UserReelsItemResDto>, String>>()
-    val getReelsByUserResults: LiveData<NetworkResponse<List<UserReelsItemResDto>, String>> get() = _getReelsByUserResults
-    fun getReelsByUser(userId: Int) {
+        MutableLiveData<NetworkResponse<List<ReelItemResDto>, String>>()
+    val getReelsByUserResults: LiveData<NetworkResponse<List<ReelItemResDto>, String>> get() = _getReelsByUserResults
+    fun getReelsByUser(userId: Int, reelOwnerId: Int) {
         Log.d(TAG, "USER_ID $userId")
         viewModelScope.launch(Dispatchers.IO) {
-            userRepository.getReelsByUser(userId).collect {
+            userRepository.getReelsByUser(userId = userId, reelOwnerId = reelOwnerId).collect {
                 when (it) {
                     is NetworkResponse.Error -> {
                         _getReelsByUserResults.postValue(it)
@@ -364,19 +364,17 @@ class UserViewModel @Inject constructor(
     private val _userUpdateResult = MutableLiveData<NetworkResponse<UserResDto, String>>()
     val userUpdateResult: LiveData<NetworkResponse<UserResDto, String>> get() = _userUpdateResult
     fun userUpdate(
-        photo: MultipartBody.Part,
-        username: RequestBody,
-        email: RequestBody,
-        password: RequestBody,
-        fullName: RequestBody,
-        mobile: RequestBody,
+        photo: MultipartBody.Part?,
+        username: RequestBody?,
+        email: RequestBody?,
+        fullName: RequestBody?,
+        mobile: RequestBody?,
     ) {
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.userUpdate(
                 photo = photo,
                 username = username,
                 email = email,
-                password = password,
                 fullName = fullName,
                 mobileNumber = mobile
             ).collect {
@@ -397,5 +395,27 @@ class UserViewModel @Inject constructor(
         }
     }
 
+    // REEL LIKES
+    private val _reelLikesResult =
+        MutableLiveData<NetworkResponse<List<ReelLikeItemResDto>, String>>()
+    val reelLikesResult: LiveData<NetworkResponse<List<ReelLikeItemResDto>, String>> get() = _reelLikesResult
+    fun reelLikes() {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.reelLikes().collect {
+                when (it) {
+                    is NetworkResponse.Loading -> {
+                        _reelLikesResult.postValue(it)
+                    }
 
+                    is NetworkResponse.Success -> {
+                        _reelLikesResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Error -> {
+                        _reelLikesResult.postValue(it)
+                    }
+                }
+            }
+        }
+    }
 }

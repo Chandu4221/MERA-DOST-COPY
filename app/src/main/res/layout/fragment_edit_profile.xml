@@ -44,6 +44,7 @@
                     android:layout_width="@dimen/_96dp"
                     android:layout_height="@dimen/_96dp"
                     android:layout_gravity="center"
+                    android:scaleType="centerCrop"
                     app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Full"
                     app:srcCompat="@drawable/meradostlogo" />
 
@@ -90,26 +91,6 @@
                         android:singleLine="true" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- PASSWORD -->
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/password"
-                    style="?attr/textInputFilledStyle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Password"
-                    app:endIconMode="password_toggle"
-                    app:errorEnabled="true"
-                    app:hintEnabled="true">
-
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@android:color/transparent"
-                        android:inputType="textPassword"
-                        android:singleLine="true" />
-                </com.google.android.material.textfield.TextInputLayout>
-
-
                 <!-- MOBILE -->
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/mobile"
@@ -143,6 +124,46 @@
                         android:background="@android:color/transparent"
                         android:singleLine="true" />
                 </com.google.android.material.textfield.TextInputLayout>
+                <!-- GENDER -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/gender"
+                    style="@style/Widget.Material3.TextInputLayout.FilledBox.ExposedDropdownMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Gender"
+                    app:boxBackgroundColor="?attr/colorSurface"
+                    app:errorEnabled="true"
+                    app:hintEnabled="true">
+
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/gender_autocomplete"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="none"
+                        app:dropDownBackgroundTint="?attr/colorSurface" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- DATE OF BIRTH -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/date_of_birth"
+                    style="?attr/textInputFilledStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Date Of Birth"
+                    app:errorEnabled="true"
+                    app:hintEnabled="true">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@android:color/transparent"
+                        android:clickable="true"
+                        android:focusable="false"
+                        android:focusableInTouchMode="false"
+                        android:singleLine="true" />
+                </com.google.android.material.textfield.TextInputLayout>
+
 
             </LinearLayout>
 
@@ -150,7 +171,8 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:visibility="gone">
 
                 <TextView
                     style="@style/TextAppearance.MaterialComponents.Headline6"

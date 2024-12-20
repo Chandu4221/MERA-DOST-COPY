@@ -30,12 +30,15 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+
             // TODO: REPLACE THIS URL
             buildConfigField("String", "BASE_URL", "\"http://198.38.84.33:8080/\"")
+            buildConfigField("String", "IMAGE_BASE_URL", "\"http://198.38.84.33/\"")
         }
         debug {
             // TODO: REPLACE THIS URL
             buildConfigField("String", "BASE_URL", "\"http://198.38.84.33:8080/\"")
+            buildConfigField("String", "IMAGE_BASE_URL", "\"http://198.38.84.33/\"")
         }
     }
     compileOptions {

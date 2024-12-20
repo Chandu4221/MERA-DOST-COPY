@@ -58,6 +58,23 @@
                     android:textIsSelectable="false" />
             </com.google.android.material.textfield.TextInputLayout>
 
+            <!-- FULLNAME -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/fullName"
+                style="?attr/textInputFilledStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="@dimen/_8dp"
+                android:hint="Full Name"
+                app:errorEnabled="true">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@android:color/transparent"
+                    android:inputType="textPersonName" />
+            </com.google.android.material.textfield.TextInputLayout>
+
 
             <!-- USERNAME -->
             <com.google.android.material.textfield.TextInputLayout

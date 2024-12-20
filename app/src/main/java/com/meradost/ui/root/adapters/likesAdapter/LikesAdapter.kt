@@ -1,18 +1,23 @@
 package com.meradost.ui.root.adapters.likesAdapter
 
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import com.meradost.BuildConfig
+import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
 import com.meradost.databinding.LikeListItemBinding
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 
 class LikesAdapter(
-    private var items: List<LikeItem>,
+    private var items: List<ReelLikeItemResDto>,
     private val imageLoader: ImageLoader,
     private val onItemClickListener: () -> Unit = {}
 ) : RecyclerView.Adapter<LikesAdapter.LikeViewHolder>() {
+    private val TAG = this::class.java.simpleName
+
     inner class LikeViewHolder(val binding: LikeListItemBinding) :
         RecyclerView.ViewHolder(binding.root)
 
@@ -24,9 +29,11 @@ class LikesAdapter(
 
     override fun onBindViewHolder(holder: LikeViewHolder, position: Int) {
         val like = items[position]
-        // imageLoader.loadImage(like,holder.binding.userImage)
-        holder.binding.userName.text = like.authorName
-        holder.binding.userMsg.text = "User Liked your post"
+        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${like.likeByUserPhoto}"
+        Log.d(TAG, "IMAGE_URL ${imageUrl}")
+        imageLoader.loadImage(imageUrl, holder.binding.userImage)
+        holder.binding.userName.text = like.likedByUserName
+        holder.binding.userMsg.text = "${like.likedByUserName} Liked your post"
         holder.binding.postImage.setOnClickListener {
             onItemClickListener()
         }
@@ -37,7 +44,7 @@ class LikesAdapter(
     }
 
     // UPDATE LIKES
-    fun update(newItems: List<LikeItem>) {
+    fun update(newItems: List<ReelLikeItemResDto>) {
         val diffCallback = AdapterDiffUtilCallback(items, newItems)
         val diffResult = DiffUtil.calculateDiff(diffCallback)
         items = newItems

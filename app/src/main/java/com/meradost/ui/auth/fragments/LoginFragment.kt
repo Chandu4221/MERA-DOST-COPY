@@ -110,7 +110,7 @@ class LoginFragment : Fragment() {
                     Log.d(TAG, "${it}")
                     // IF LOGIN RESPONSE IS ERROR, HIDE LOADING SCREEN
                     loadingScreenManager.hideLoadingScreen()
-                    Toast.makeText(requireContext(), "Something went wrong", Toast.LENGTH_SHORT)
+                    Toast.makeText(requireContext(), "${it.errorData}", Toast.LENGTH_SHORT)
                         .show()
                 }
 

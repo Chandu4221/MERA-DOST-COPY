@@ -6,7 +6,7 @@ import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
-import com.meradost.data.remote.dto.userReels.response.UserReelsItemResDto
+import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import kotlinx.coroutines.flow.Flow
 import okhttp3.MultipartBody
@@ -16,6 +16,7 @@ import okhttp3.ResponseBody
 interface UserRepository {
     // TEST CRASHLYTICS LOG
     suspend fun testCrashlyticsLog()
+
     // GET ALL REELS
     suspend fun getReels(): Flow<NetworkResponse<List<ReelItemResDto>, String>>
 
@@ -23,7 +24,10 @@ interface UserRepository {
     suspend fun getCommentsByPostId(postId: String): Flow<NetworkResponse<List<CommentItemResDto>, String>>
 
     // GET REELS BY USER
-    suspend fun getReelsByUser(userId: Int): Flow<NetworkResponse<List<UserReelsItemResDto>, String>>
+    suspend fun getReelsByUser(
+        userId: Int,
+        reelOwnerId: Int
+    ): Flow<NetworkResponse<List<ReelItemResDto>, String>>
 
     // CREATE COMMENT
     suspend fun createComment(commentReqDto: CreateCommentReqDto): Flow<NetworkResponse<CommentItemResDto, String>>
@@ -61,11 +65,14 @@ interface UserRepository {
 
     // UPDATE USER
     suspend fun userUpdate(
-        photo: MultipartBody.Part,
-        username: RequestBody,
-        email: RequestBody,
-        password: RequestBody,
-        fullName: RequestBody,
-        mobileNumber: RequestBody
+        photo: MultipartBody.Part?,
+        username: RequestBody?,
+        email: RequestBody?,
+        fullName: RequestBody?,
+        mobileNumber: RequestBody?
     ): Flow<NetworkResponse<UserResDto, String>>
+
+    // REEL LIKE
+    suspend fun reelLikes(): Flow<NetworkResponse<List<ReelLikeItemResDto>, String>>
+
 }

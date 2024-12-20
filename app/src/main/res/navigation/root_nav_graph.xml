@@ -131,6 +131,6 @@
             app:destination="@id/navigation_comments" />
         <argument
             android:name="reelItem"
-            app:argType="com.meradost.data.remote.dto.userReels.response.UserReelsItemResDto" />
+            app:argType="com.meradost.data.remote.dto.getReels.response.ReelItemResDto" />
     </fragment>
 </navigation>

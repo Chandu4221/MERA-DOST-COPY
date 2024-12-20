@@ -14,9 +14,12 @@ import androidx.navigation.fragment.navArgs
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.GridLayoutManager
+import com.meradost.BuildConfig
+import com.meradost.config.AppConstants
 import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentUserProfileBinding
+import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.postGridAdapter.PostGridAdapter
 import com.meradost.ui.utils.SpaceItemDecoration
@@ -39,6 +42,10 @@ class UserProfileFragment : Fragment() {
     private val username: String? get() = args.username
     private val userId: String? get() = args.userId
 
+    @Inject
+    lateinit var dataStoreManager: DataStoreManager
+    private var loggedInUserId: String? = null
+
     // USER VIEW MODEL
     private val userViewModel: UserViewModel by viewModels()
 
@@ -57,6 +64,7 @@ class UserProfileFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        loggedInUserId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
         setupAppBar()
         setupPostGrid()
 
@@ -101,8 +109,11 @@ class UserProfileFragment : Fragment() {
             userViewModel.userDetails(it)
         }
         // GET USER REELS API CALL
-        userId?.let {
-            userViewModel.getReelsByUser(userId = userId!!.toInt())
+        if (userId != null && loggedInUserId != null) {
+            userViewModel.getReelsByUser(
+                userId = loggedInUserId!!.toInt(),
+                reelOwnerId = userId!!.toInt()
+            )
         }
     }
 
@@ -148,6 +159,8 @@ class UserProfileFragment : Fragment() {
     private fun setupLayoutData(userDetails: UserResDto) {
         binding.toolbar.title = userDetails.username
         binding.myProfileTopSection.username.text = userDetails.username
+        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userDetails.photo}"
+        imageLoader.loadImage(imageUrl, binding.myProfileTopSection.userImage)
     }
 
 }

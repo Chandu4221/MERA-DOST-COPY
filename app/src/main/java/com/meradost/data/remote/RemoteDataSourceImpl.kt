@@ -12,7 +12,7 @@ import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
-import com.meradost.data.remote.dto.userReels.response.UserReelsItemResDto
+import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -42,8 +42,8 @@ class RemoteDataSourceImpl @Inject constructor(
     }
 
     // GET USER REELS
-    override suspend fun getReelsByUser(userId: Int): List<UserReelsItemResDto> {
-        val apiResponse = meraDostApi.getReelsByUser(userId)
+    override suspend fun getReelsByUser(userId: Int, reelOwnerId: Int): List<ReelItemResDto> {
+        val apiResponse = meraDostApi.getReelsByUser(userId, reelOwnerId = reelOwnerId)
         return apiResponse;
     }
 
@@ -85,11 +85,13 @@ class RemoteDataSourceImpl @Inject constructor(
         val usernameBody = registerReqDto.username.toRequestBody(MultipartBody.FORM)
         val emailBody = registerReqDto.email.toRequestBody(MultipartBody.FORM)
         val passwordBody = registerReqDto.password.toRequestBody(MultipartBody.FORM)
+        val fullNameBody = registerReqDto.fullName.toRequestBody(MultipartBody.FORM)
         Log.d(TAG, "REGISTER REQ: $registerReqDto")
         val apiResponse = meraDostApi.register(
             username = usernameBody,
             email = emailBody,
-            password = passwordBody
+            password = passwordBody,
+            fullName = fullNameBody
         )
         return if (apiResponse.isSuccessful) {
             apiResponse.body()?.string() ?: "Unknown error"
@@ -152,22 +154,20 @@ class RemoteDataSourceImpl @Inject constructor(
 
     // UPDATE USER
     override suspend fun updateUser(
-        photo: MultipartBody.Part,
-        userId: RequestBody,
-        username: RequestBody,
-        email: RequestBody,
-        password: RequestBody,
-        fullName: RequestBody,
-        mobileNumber: RequestBody
+        photo: MultipartBody.Part?,
+        userId: RequestBody?,
+        username: RequestBody?,
+        email: RequestBody?,
+        fullName: RequestBody?,
+        mobileNumber: RequestBody?
     ): UserResDto {
         val apiResponse = meraDostApi.userUpdate(
             photo = photo,
             username = username,
             email = email,
-            password = password,
             fullName = fullName,
             mobile = mobileNumber,
-            userId = userId
+            userId = userId,
         )
         return apiResponse
     }
@@ -177,4 +177,11 @@ class RemoteDataSourceImpl @Inject constructor(
         val apiResponse = meraDostApi.refreshToken(username.toRequestBody(MultipartBody.FORM))
         return apiResponse
     }
+
+    // REEL LIKE
+    override suspend fun reelLikes(userId: Int): List<ReelLikeItemResDto> {
+        val apiResponse = meraDostApi.reelLikes(userId.toString().toRequestBody(MultipartBody.FORM))
+        return apiResponse
+    }
+
 }

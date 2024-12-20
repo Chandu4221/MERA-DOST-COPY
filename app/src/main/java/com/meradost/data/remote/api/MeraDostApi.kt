@@ -7,7 +7,7 @@ import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
-import com.meradost.data.remote.dto.userReels.response.UserReelsItemResDto
+import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
 import okhttp3.ResponseBody
@@ -37,8 +37,9 @@ interface MeraDostApi {
     @Multipart
     @POST(ApiUrlConstants.REELS_BY_USER)
     suspend fun getReelsByUser(
-        @Part("userId") userId: Int
-    ): List<UserReelsItemResDto>
+        @Part("userId") userId: Int,
+        @Part("reelOwnerId") reelOwnerId: Int
+    ): List<ReelItemResDto>
 
     // CREATE COMMENT
     @POST(ApiUrlConstants.CREATE_COMMENTS)
@@ -97,6 +98,7 @@ interface MeraDostApi {
         @Part("username") username: RequestBody,
         @Part("email") email: RequestBody,
         @Part("password") password: RequestBody,
+        @Part("fullName") fullName: RequestBody
     ): Response<ResponseBody>
 
     // === T ===
@@ -122,13 +124,12 @@ interface MeraDostApi {
     @Multipart
     @PUT(ApiUrlConstants.USER_UPDATE)
     suspend fun userUpdate(
-        @Part photo: MultipartBody.Part,
-        @Part("id") userId: RequestBody,
-        @Part("username") username: RequestBody,
-        @Part("email") email: RequestBody,
-        @Part("password") password: RequestBody,
-        @Part("fullName") fullName: RequestBody,
-        @Part("mobileNumber") mobile: RequestBody,
+        @Part photo: MultipartBody.Part?,
+        @Part("id") userId: RequestBody?,
+        @Part("username") username: RequestBody?,
+        @Part("email") email: RequestBody?,
+        @Part("fullName") fullName: RequestBody?,
+        @Part("mobileNumber") mobile: RequestBody?,
     ): UserResDto
 
     @Multipart
@@ -136,5 +137,11 @@ interface MeraDostApi {
     suspend fun refreshToken(
         @Part("username") username: RequestBody,
     ): LoginResDto
+
+    @Multipart
+    @POST(ApiUrlConstants.REEL_LIKES)
+    suspend fun reelLikes(
+        @Part("userId") userId: RequestBody
+    ): List<ReelLikeItemResDto>
 
 }

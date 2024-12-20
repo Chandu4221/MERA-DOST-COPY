@@ -1,6 +1,5 @@
 package com.meradost.data.repositories.auth
 
-import android.util.Log
 import com.meradost.config.AppConstants
 import com.meradost.data.models.login.LoginReqDto
 import com.meradost.data.models.login.LoginResDto
@@ -11,6 +10,7 @@ import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.libs.dataStore.DataStoreManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import retrofit2.HttpException
 import javax.inject.Inject
 
 /**
@@ -50,8 +50,11 @@ class AuthRepositoryImpl @Inject constructor(
                 )
 
                 emit(NetworkResponse.Success(data = result))
+            } catch (e: HttpException) {
+                val responseBody = e.response()?.errorBody()?.string()
+                val errorMessage = responseBody ?: "Unknown error occurred"
+                emit(NetworkResponse.Error(errorData = errorMessage, error = e))
             } catch (e: Exception) {
-                Log.d(TAG, "$e")
                 emit(NetworkResponse.Error(error = e))
             }
         }
@@ -64,8 +67,11 @@ class AuthRepositoryImpl @Inject constructor(
             try {
                 val result = remoteDataSource.register(registerReqDto)
                 emit(NetworkResponse.Success(data = result))
+            } catch (e: HttpException) {
+                val responseBody = e.response()?.errorBody()?.string()
+                val errorMessage = responseBody ?: "Unknown error occurred"
+                emit(NetworkResponse.Error(errorData = errorMessage, error = e))
             } catch (e: Exception) {
-                Log.d(TAG, "register: $e")
                 emit(NetworkResponse.Error(error = e))
             }
         }
@@ -78,6 +84,10 @@ class AuthRepositoryImpl @Inject constructor(
             try {
                 val result = remoteDataSource.token(tokenReqDto)
                 emit(NetworkResponse.Success(data = result))
+            } catch (e: HttpException) {
+                val responseBody = e.response()?.errorBody()?.string()
+                val errorMessage = responseBody ?: "Unknown error occurred"
+                emit(NetworkResponse.Error(errorData = errorMessage, error = e))
             } catch (e: Exception) {
                 emit(NetworkResponse.Error(error = e))
             }
@@ -106,6 +116,10 @@ class AuthRepositoryImpl @Inject constructor(
                     value = result.username
                 )
                 emit(NetworkResponse.Success(data = result))
+            } catch (e: HttpException) {
+                val responseBody = e.response()?.errorBody()?.string()
+                val errorMessage = responseBody ?: "Unknown error occurred"
+                emit(NetworkResponse.Error(errorData = errorMessage, error = e))
             } catch (e: Exception) {
                 emit(NetworkResponse.Error(error = e))
             }

@@ -98,6 +98,19 @@ class RegisterFragment : Fragment() {
             override fun afterTextChanged(p0: Editable?) {}
         })
 
+        // FULL NAME TEXT WATCHER
+        binding.fullName.editText?.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
+
+            override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
+                if (binding.fullName.error != null) {
+                    binding.fullName.error = null
+                }
+            }
+
+            override fun afterTextChanged(p0: Editable?) {}
+        })
+
         // USERNAME TEXT WATCHER
         binding.username.editText?.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
@@ -148,10 +161,12 @@ class RegisterFragment : Fragment() {
             val passwordLayout = binding.password
             val emailLayout = binding.email
             val mobileNumberLayout = binding.mobile
+            val fullNameLayout = binding.fullName
             val username = usernameLayout.editText?.text.toString().trim()
             val password = passwordLayout.editText?.text.toString().trim()
             val email = emailLayout.editText?.text.toString().trim()
             val mobile = mobileNumberLayout.editText?.text.toString().trim()
+            val fullName = fullNameLayout.editText?.text.toString().trim()
             // VALIDATE USERNAME
             val isUsernameValid =
                 dataValidationManager.validateNotEmpty(username, "Username Required") { errMsg ->
@@ -178,13 +193,14 @@ class RegisterFragment : Fragment() {
             } else {
                 true
             }
+            val isFullNameValid =
+                dataValidationManager.validateNotEmpty(fullName, "Full Name Required") { errMsg ->
+                    fullNameLayout.error = errMsg
+                }
 
-            Log.d(TAG, "$isUsernameValid $isPasswordValid $isEmailValid $isMobileValid")
-            if (!isUsernameValid || !isPasswordValid || !isEmailValid || !isMobileValid) {
-                Log.d(TAG, "INSIDE IF")
+            if (!isUsernameValid || !isPasswordValid || !isEmailValid || !isMobileValid || !isFullNameValid) {
                 return@setOnClickListener
             }
-            Log.d(TAG, "OUTSIDE IF")
             // HIDE KEYBOARD
             requireContext().hideKeyboard(binding.root)
             // PERFORM REGISTER
@@ -193,7 +209,8 @@ class RegisterFragment : Fragment() {
                     username = username,
                     password = password,
                     email = email,
-                    mobile = mobile
+                    mobile = mobile,
+                    fullName = fullName
                 )
             )
         }

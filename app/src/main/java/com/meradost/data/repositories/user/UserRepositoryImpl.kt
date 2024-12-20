@@ -8,7 +8,7 @@ import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
-import com.meradost.data.remote.dto.userReels.response.UserReelsItemResDto
+import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.logger.LoggerManager
@@ -73,11 +73,14 @@ class UserRepositoryImpl @Inject constructor(
 //            }
 //        }
 //    }
-    override suspend fun getReelsByUser(userId: Int): Flow<NetworkResponse<List<UserReelsItemResDto>, String>> {
+    override suspend fun getReelsByUser(
+        userId: Int,
+        reelOwnerId: Int
+    ): Flow<NetworkResponse<List<ReelItemResDto>, String>> {
         return handleTokenRefresh(
             dataStoreManager = dataStoreManager,
             remoteDataSource = remoteDataSource,
-            originalApiCall = { remoteDataSource.getReelsByUser(userId) }
+            originalApiCall = { remoteDataSource.getReelsByUser(userId, reelOwnerId) }
         )
     }
 
@@ -319,12 +322,11 @@ class UserRepositoryImpl @Inject constructor(
 //        }
 //    }
     override suspend fun userUpdate(
-        photo: MultipartBody.Part,
-        username: RequestBody,
-        email: RequestBody,
-        password: RequestBody,
-        fullName: RequestBody,
-        mobileNumber: RequestBody
+        photo: MultipartBody.Part?,
+        username: RequestBody?,
+        email: RequestBody?,
+        fullName: RequestBody?,
+        mobileNumber: RequestBody?
     ): Flow<NetworkResponse<UserResDto, String>> {
         val userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
         if (userId.isNullOrEmpty()) {
@@ -338,11 +340,25 @@ class UserRepositoryImpl @Inject constructor(
                     photo = photo,
                     username = username,
                     email = email,
-                    password = password,
                     fullName = fullName,
                     mobileNumber = mobileNumber,
                     userId = userId.toRequestBody("text/plain".toMediaTypeOrNull())
                 )
+            }
+        )
+    }
+
+    // REEL LIKE
+    override suspend fun reelLikes(): Flow<NetworkResponse<List<ReelLikeItemResDto>, String>> {
+        val userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
+        if (userId.isNullOrEmpty()) {
+            throw Exception("User is null")
+        }
+        return handleTokenRefresh(
+            dataStoreManager = dataStoreManager,
+            remoteDataSource = remoteDataSource,
+            originalApiCall = {
+                remoteDataSource.reelLikes(userId.toInt())
             }
         )
     }

@@ -27,6 +27,7 @@ class UsersAdapter(
     override fun onBindViewHolder(holder: UserSearchViewHolder, position: Int) {
         val userItem = items[position]
         holder.binding.userName.text = userItem.user.username
+        holder.binding.userFullName.text = userItem.user.fullName
         // SET THE CLICK LISTENER FOR THE ITEM
         holder.binding.root.setOnClickListener { onUserItemClick(userItem) }
     }

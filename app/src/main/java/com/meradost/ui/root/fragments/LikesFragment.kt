@@ -1,20 +1,23 @@
 package com.meradost.ui.root.fragments
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentLikesBinding
 import com.meradost.libs.imageLoader.ImageLoader
-import com.meradost.ui.root.adapters.likesAdapter.LikeItem
 import com.meradost.ui.root.adapters.likesAdapter.LikesAdapter
+import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -22,6 +25,9 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class LikesFragment : Fragment() {
     private val TAG = this::class.java.simpleName
+
+    // VIEW MODEL
+    private val userViewModel: UserViewModel by viewModels()
 
     // VIEW BINDING
     private var _binding: FragmentLikesBinding? = null
@@ -31,6 +37,7 @@ class LikesFragment : Fragment() {
     lateinit var imageLoader: ImageLoader
 
     private lateinit var likesAdapter: LikesAdapter
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -45,6 +52,21 @@ class LikesFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         setupAppBar()
         setupLikes()
+        // OBSERVE LIKES
+        userViewModel.reelLikesResult.observe(viewLifecycleOwner) {
+            when (it) {
+                is NetworkResponse.Error -> {
+                    Log.d(TAG, "ERROR ${it.error}")
+                }
+
+                is NetworkResponse.Loading -> {}
+                is NetworkResponse.Success -> {
+                    it.data?.let { reelLikesData -> likesAdapter.update(reelLikesData) }
+                }
+            }
+        }
+        // USER LIKES API CALL
+        userViewModel.reelLikes()
     }
 
 
@@ -72,16 +94,6 @@ class LikesFragment : Fragment() {
             binding.likesRecyclerView.layoutManager = LinearLayoutManager(requireContext())
             // SET THE ADAPTER
             binding.likesRecyclerView.adapter = likesAdapter
-
-            // UPDATE LIKES ADAPTER
-            val newLikesList = listOf(
-                LikeItem("User 1"),
-                LikeItem("User 2"),
-                LikeItem("User 3"),
-                LikeItem("User 4"),
-                LikeItem("User 5"),
-            )
-            likesAdapter.update(newLikesList)
         }
 
     }

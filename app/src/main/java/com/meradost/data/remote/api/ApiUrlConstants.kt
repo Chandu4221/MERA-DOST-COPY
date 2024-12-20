@@ -17,6 +17,7 @@ object ApiUrlConstants {
     // === L ===
     const val LOGIN = "$API_V1/login"
     const val LIST_USERS = "${API_V1}/list"
+    const val REEL_LIKES = "${API_V1}/posts/myreels/likes"
 
     // === P ===
     const val POST_REEL = "$API_V1/user/reels"

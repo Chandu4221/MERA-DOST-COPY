@@ -1,6 +1,9 @@
 package com.meradost.ui.root.fragments
 
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -14,12 +17,16 @@ import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
-import com.meradost.data.remote.dto.userReels.response.UserReelsItemResDto
+import com.meradost.R
+import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
+import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentPostDetailBinding
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.root.adapters.postAdapter.PostItem
 import com.meradost.ui.root.adapters.postContentAdapter.PostContentAdapter
+import com.meradost.ui.utils.formatTimeAgo
+import com.meradost.ui.utils.getMaterialColor
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -45,7 +52,7 @@ class PostDetailFragment : Fragment() {
 
     // nav args
     private val args: PostDetailFragmentArgs by navArgs()
-    private val reelItem: UserReelsItemResDto? get() = args.reelItem
+    private val reelItem: ReelItemResDto? get() = args.reelItem
     private lateinit var postItem: PostItem
 
     // POST CONTENT ADAPTER
@@ -61,14 +68,51 @@ class PostDetailFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // UPDATE POST ITEM
+        postItem = PostItem.fromReelsResponseDtoToPostItem(reelItem!!)
         setupAppBar()
         setupPostContentAdapter()
-        postItem = PostItem.fromUserReelsResponseDtoToPostItem(reelItem!!)
-        setupDetails()
+        setupDetails(postItem = postItem)
+        // VIEW MODEL OBSERVERS
+        userViewModel.postLikeResults.observe(viewLifecycleOwner) {
+            when (it) {
+                is NetworkResponse.Loading -> {
+                }
+
+                is NetworkResponse.Success -> {
+                    // UPDATE THE POST ITEM WITH THE NEW LIKE COUNT
+                    // AND LIKE STATUS
+                    postItem = postItem.copy(
+                        isLiked = !postItem.isLiked,
+                        likeCount = if (postItem.isLiked) postItem.likeCount - 1 else postItem.likeCount + 1
+                    )
+                    setupDetails(postItem = postItem)
+                }
+
+                is NetworkResponse.Error -> {
+                    Log.d(TAG, "${it.error}")
+                }
+            }
+        }
+        userViewModel.unlikePostResult.observe(viewLifecycleOwner) {
+            when (it) {
+                is NetworkResponse.Loading -> {}
+                is NetworkResponse.Success -> {
+                    // UPDATE THE POST ITEM WITH THE NEW LIKE COUNT
+                    // AND LIKE STATUS
+                    postItem = postItem.copy(
+                        isLiked = !postItem.isLiked,
+                        likeCount = if (postItem.isLiked) postItem.likeCount - 1 else postItem.likeCount + 1
+                    )
+                    setupDetails(postItem = postItem)
+                }
+                is NetworkResponse.Error -> {}
+            }
+        }
         // CLICK LISTENERS
         binding.postDetail.postLike.setOnClickListener {
             // HANDLE LIKE CLICKED
-            if (postItem.isLiked) {
+            if (!postItem.isLiked) {
                 userViewModel.postLike(reelId = postItem.reelId)
             } else {
                 userViewModel.unlikePost(postId = postItem.reelId)
@@ -77,7 +121,11 @@ class PostDetailFragment : Fragment() {
         binding.postDetail.postComments.setOnClickListener {
             navigateToComments(postId = postItem.reelId)
         }
+        binding.postDetail.postViewComments.setOnClickListener {
+            navigateToComments(postId = postItem.reelId)
+        }
     }
+
 
     private fun navigateToComments(postId: Int) {
         findNavController().navigate(
@@ -118,15 +166,23 @@ class PostDetailFragment : Fragment() {
     }
 
     // STOPPED HERE: MAKE ReelItemDto same as UserReelsItemResDto
-    private fun setupDetails() {
-        reelItem?.let {
-            // POST DETAIL USERNAME
-            binding.postDetail.postAuthorName.text = it.user.username
-            // UPDATE THE ADAPTER
-            postContentAdapter.updateContent(postItem.content)
-            // UPDATE THE ACTIVE ITEM INITIALLY
-            updateActiveItem(0)
-        }
+    private fun setupDetails(postItem: PostItem) {
+        // POST DETAIL USERNAME
+        binding.postDetail.postAuthorName.text = postItem.username
+        // POST LIKES COUNT
+        binding.postDetail.postLikeCount.text = "${postItem.likeCount} Likes"
+        // POST DESCRIPTION
+        binding.postDetail.postDescription.text = postItem.description
+        // POSTED DATE
+        binding.postDetail.postDate.text = formatTimeAgo(postItem.date)
+        // UPDATE THE ADAPTER
+        postContentAdapter.updateContent(postItem.content)
+        // UPDATE THE ACTIVE ITEM INITIALLY
+        updateActiveItem(0)
+        // UPDATE LIKE ICON
+        updateLikeIcon(postItem)
+        // UPDATE LIKE COUNT
+        updateLikeCount(postItem)
     }
 
     override fun onDestroyView() {
@@ -152,5 +208,24 @@ class PostDetailFragment : Fragment() {
             binding.postDetail.postCounter.visibility = View.GONE
         }
     }
+
+    private fun updateLikeIcon(postItem: PostItem) {
+        Log.d(TAG, "${postItem}")
+        val likedIcon = R.drawable.outline_favorite_24
+        val unlikeIcon = R.drawable.outline_favorite_border_24
+        val likeIcon = if (postItem.isLiked) likedIcon else unlikeIcon
+        binding.postDetail.postLike.setIconResource(likeIcon)
+        val tintColor = if (postItem.isLiked) {
+            Color.parseColor("#db222a")
+        } else {
+            getMaterialColor(requireContext(), com.google.android.material.R.attr.colorOnSurface)
+        }
+        binding.postDetail.postLike.iconTint = ColorStateList.valueOf(tintColor)
+    }
+
+    private fun updateLikeCount(postItem: PostItem) {
+        binding.postDetail.postLikeCount.text = "${postItem.likeCount} Likes"
+    }
+
 
 }

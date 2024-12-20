@@ -13,5 +13,8 @@ data class RegisterReqDto(
     val email: String,
 
     @SerializedName("mobile")
-    val mobile: String
+    val mobile: String,
+
+    @SerializedName("fullName")
+    val fullName: String
 )

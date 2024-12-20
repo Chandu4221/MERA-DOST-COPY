@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import com.meradost.BuildConfig
 import com.meradost.databinding.PostContentImageLayoutBinding
 import com.meradost.databinding.PostContentVideoLayoutBinding
 import com.meradost.libs.imageLoader.ImageLoader
@@ -74,7 +75,8 @@ class PostContentAdapter(
             is PostContent.Image -> {
                 val viewHolder = holder as PostContentImageViewHolder
                 Log.d(TAG, "onBindViewHolder: ${item.imageUrl}")
-                imageLoader.loadImage(item.imageUrl, viewHolder.binding.postImage)
+                val imageUrl = "${BuildConfig.IMAGE_BASE_URL}/images/${item.imageUrl}"
+                imageLoader.loadImage(imageUrl, viewHolder.binding.postImage)
             }
 
             is PostContent.Video -> {

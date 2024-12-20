@@ -40,7 +40,9 @@
         android:id="@+id/user_list_recycler_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_marginBottom="@dimen/_76dp"
         android:background="?attr/colorSurface"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
+        tools:itemCount="20"
         tools:listitem="@layout/user_search_list_item" />
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

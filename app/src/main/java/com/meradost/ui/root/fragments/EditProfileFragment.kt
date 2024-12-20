@@ -1,5 +1,6 @@
 package com.meradost.ui.root.fragments
 
+import android.app.DatePickerDialog
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
@@ -10,6 +11,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -19,6 +21,7 @@ import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
+import com.meradost.BuildConfig
 import com.meradost.R
 import com.meradost.config.AppConstants
 import com.meradost.data.remote.dto.common.UserResDto
@@ -27,15 +30,17 @@ import com.meradost.databinding.FragmentEditProfileBinding
 import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.dataValidation.DataValidationManager
 import com.meradost.libs.imageLoader.ImageLoader
+import com.meradost.libs.loadingScreen.LoadingScreenManager
 import com.meradost.ui.utils.hideKeyboard
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
-import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.FileOutputStream
+import java.util.Calendar
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -61,6 +66,7 @@ class EditProfileFragment : Fragment() {
 
     private var userName: String? = null
     private var uploadFile: File? = null
+    private lateinit var loadingScreenManager: LoadingScreenManager
 
     private val pickMedia =
         registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { imageUri ->
@@ -75,12 +81,14 @@ class EditProfileFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View? {
         _binding = FragmentEditProfileBinding.inflate(inflater, container, false)
+        loadingScreenManager = LoadingScreenManager(parentFragmentManager)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setHasOptionsMenu(true)
+        setupGender()
         setupAppBar()
         // GET USER NAME FROM DATA STORE MANAGER
         userName = dataStoreManager.getStringPreferenceKey(AppConstants.USERNAME_KEY)
@@ -89,13 +97,16 @@ class EditProfileFragment : Fragment() {
             when (it) {
                 is NetworkResponse.Error -> {
                     // SHOW ERROR
+                    loadingScreenManager.hideLoadingScreen()
                 }
 
                 is NetworkResponse.Loading -> {
                     // SHOW LOADING
+                    loadingScreenManager.showLoadingScreen()
                 }
 
                 is NetworkResponse.Success -> {
+                    loadingScreenManager.hideLoadingScreen()
                     setupUserInfo(it.data)
                 }
             }
@@ -104,13 +115,17 @@ class EditProfileFragment : Fragment() {
         userViewModel.userUpdateResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {
-                    Log.d(TAG, "UPDATE RESULT ${it.error}")
+                    loadingScreenManager.hideLoadingScreen()
                     Toast.makeText(requireContext(), "Error Updating Profile", Toast.LENGTH_SHORT)
                         .show()
                 }
 
-                is NetworkResponse.Loading -> {}
+                is NetworkResponse.Loading -> {
+                    loadingScreenManager.showLoadingScreen()
+                }
+
                 is NetworkResponse.Success -> {
+                    loadingScreenManager.hideLoadingScreen()
                     // SHOW SUCCESS
                     Toast.makeText(
                         requireContext(),
@@ -129,7 +144,11 @@ class EditProfileFragment : Fragment() {
         binding.changeProfileImageBtn.setOnClickListener {
             pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
+        binding.dateOfBirth.editText?.setOnClickListener {
+            showDatePickerDialog()
+        }
     }
+
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
         inflater.inflate(R.menu.edit_profile_menu, menu)
@@ -140,17 +159,7 @@ class EditProfileFragment : Fragment() {
         return when (item.itemId) {
             R.id.menu_update_profile -> {
                 // HANDLE UPDATE PROFILE ACTION
-                if (uploadFile == null) {
-                    Toast.makeText(
-                        requireContext(),
-                        "Please select Profile image",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    return false
-                }
-                uploadFile?.let {
-                    updateProfile(it)
-                }
+                updateProfile(uploadFile)
                 true
             }
 
@@ -163,6 +172,15 @@ class EditProfileFragment : Fragment() {
         super.onDestroyView()
         _binding = null
     }
+
+    private fun setupGender() {
+        // dynamic gender items
+        val genderItems = listOf("Male", "Female", "Other")
+        val adapter =
+            ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, genderItems)
+        binding.genderAutocomplete.setAdapter(adapter)
+    }
+
 
     // SET UP APP BAR
     private fun setupAppBar() {
@@ -178,7 +196,9 @@ class EditProfileFragment : Fragment() {
         userInfo?.let {
             // LOAD PROFILE IMAGE
             it.photo?.let { photo ->
-                imageLoader.loadImage(photo, binding.profileImage)
+                val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${photo}"
+                Log.d(TAG, "IMAGE_URL $imageUrl")
+                imageLoader.loadImage(imageUrl, binding.profileImage)
             }
             // LOAD FULL NAME
             binding.fullName.editText?.setText(it.fullName)
@@ -235,7 +255,7 @@ class EditProfileFragment : Fragment() {
         return name
     }
 
-    private fun updateProfile(imageFile: File) {
+    private fun updateProfile(imageFile: File?) {
         // USERNAME
         val userNameLayout = binding.username
         val userName = userNameLayout.editText?.text?.trim().toString()
@@ -248,65 +268,84 @@ class EditProfileFragment : Fragment() {
         // MOBILE
         val mobileLayout = binding.mobile
         val mobile = mobileLayout.editText?.text?.trim().toString()
-        // PASSWORD
-        val passwordLayout = binding.password
-        val password = passwordLayout.editText?.text?.trim().toString()
+        // GENDER
+        val genderLayout = binding.gender
+        val gender = genderLayout.editText?.text?.trim().toString()
 
         // VALIDATE USERNAME
         val isUserNameValid =
             dataValidationManager.validateNotEmpty(userName, "Username Required") { errMsg ->
                 userNameLayout.error = errMsg
             }
+
         // VALIDATE FULL NAME
         val isFullNameValid =
             dataValidationManager.validateNotEmpty(fullName, "Full Name Required") { errMsg ->
                 fullNameLayout.error = errMsg
             }
+
         // VALIDATE EMAIL
         val isEmailValid =
             dataValidationManager.validateEmail(email, "Email Required") { errMsg ->
                 emailLayout.error = errMsg
             }
+
         // VALIDATE MOBILE
         val isMobileValid =
-            dataValidationManager.validateMobileNumber(mobile, "Mobile Required") { errMsg ->
+            dataValidationManager.validateOptionalMobileNumber(
+                mobile,
+                "Mobile Required"
+            ) { errMsg ->
                 mobileLayout.error = errMsg
             }
 
-        // VALIDATE PASSWORD
-        val isPasswordValid =
-            dataValidationManager.validateNotEmpty(password, "Password Required") { errMsg ->
-                passwordLayout.error = errMsg
-            }
-
-
         // IF ANY FIELD IS INVALID RETURN
-        if (!isUserNameValid || !isFullNameValid || !isEmailValid || !isMobileValid || !isPasswordValid) {
+        if (!isUserNameValid || !isFullNameValid || !isEmailValid || !isMobileValid) {
             return
         }
 
         // HIDE KEYBOARD IF OPEN
         requireContext().hideKeyboard(binding.root)
 
-        val profilePhotoPart = MultipartBody.Part.createFormData(
-            "photo",
-            imageFile.name,
-            RequestBody.create("image/*".toMediaTypeOrNull(), imageFile)
-        )
+        val profilePhotoPart = imageFile?.let {
+            MultipartBody.Part.createFormData(
+                "photo",
+                it.name,
+                it.asRequestBody("image/*".toMediaTypeOrNull())
+            )
+        }
+
         val userNamePart = userName.toRequestBody("text/plain".toMediaTypeOrNull())
         val fullNamePart = fullName.toRequestBody("text/plain".toMediaTypeOrNull())
         val emailPart = email.toRequestBody("text/plain".toMediaTypeOrNull())
         val mobilePart = mobile.toRequestBody("text/plain".toMediaTypeOrNull())
-        val passwordPart = password.toRequestBody("text/plain".toMediaTypeOrNull())
 
         userViewModel.userUpdate(
             username = userNamePart,
             fullName = fullNamePart,
             photo = profilePhotoPart,
-            password = passwordPart,
             mobile = mobilePart,
             email = emailPart
         )
+    }
+
+    private fun showDatePickerDialog() {
+        val calendar = Calendar.getInstance()
+        val year = calendar.get(Calendar.YEAR)
+        val month = calendar.get(Calendar.MONTH)
+        val day = calendar.get(Calendar.DAY_OF_MONTH)
+        val datePickerDialog = DatePickerDialog(
+            requireContext(),
+            { _, selectedYear, selectedMonth, selectedDay ->
+                val selectedDate =
+                    "$selectedDay/${selectedMonth + 1}/$selectedYear"
+                binding.dateOfBirth.editText?.setText(selectedDate)
+            },
+            year,
+            month,
+            day
+        )
+        datePickerDialog.show()
     }
 
 }

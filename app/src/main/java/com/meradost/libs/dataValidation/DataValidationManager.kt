@@ -38,4 +38,10 @@ interface DataValidationManager {
         errorMessage: String? = null,
         callback: (String?) -> Unit
     ): Boolean
+
+    fun validateOptionalMobileNumber(
+        valueToValidate: String,
+        errorMessage: String?,
+        callback: (String?) -> Unit
+    ): Boolean
 }
