@@ -17,11 +17,11 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentCommentsBinding
+import com.meradost.di.qualifiers.TimeAgoFormatter
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.commentsAdapter.CommentItem
 import com.meradost.ui.root.adapters.commentsAdapter.CommentsAdapter
 import com.meradost.ui.utils.SpaceItemDecoration
-import com.meradost.utils.getCurrentFormattedDate
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -34,6 +34,11 @@ class CommentsFragment : Fragment() {
 
     @Inject
     lateinit var imageLoader: ImageLoader
+
+    @Inject
+    @TimeAgoFormatter
+    @JvmSuppressWildcards
+    lateinit var timeAgoFormatter: (Long) -> String
 
     // VIEW BINDING
     private var _binding: FragmentCommentsBinding? = null
@@ -79,6 +84,8 @@ class CommentsFragment : Fragment() {
                         commentsAdapter.update(comments)
                     }
                 }
+
+                is NetworkResponse.Reset -> {}
             }
         }
 
@@ -90,7 +97,11 @@ class CommentsFragment : Fragment() {
                 }
 
                 is NetworkResponse.Loading -> {}
-                is NetworkResponse.Success -> {}
+                is NetworkResponse.Success -> {
+                    userViewModel.getCommentsByPostId(postId)
+                }
+
+                is NetworkResponse.Reset -> {}
             }
         }
 
@@ -107,7 +118,8 @@ class CommentsFragment : Fragment() {
                 commentReqDto = CreateCommentReqDto(
                     postId = postId,
                     content = comment,
-                    date = getCurrentFormattedDate()
+//                    date = getCurrentFormattedDate(Date())
+                    date = System.currentTimeMillis().toString()
                 )
             )
             // CLEAR THE INPUT
@@ -137,7 +149,11 @@ class CommentsFragment : Fragment() {
 
     private fun setupComments() {
         viewLifecycleOwner.lifecycleScope.launch {
-            commentsAdapter = CommentsAdapter(emptyList(), imageLoader)
+            commentsAdapter = CommentsAdapter(
+                items = emptyList(),
+                imageLoader = imageLoader,
+                timeAgoFormatter = timeAgoFormatter
+            )
             // SETUP THE LAYOUT MANAGER
             binding.commentsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
             // ADD ITEM DECORATION

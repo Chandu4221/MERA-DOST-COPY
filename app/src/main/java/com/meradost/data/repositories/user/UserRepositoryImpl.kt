@@ -1,5 +1,6 @@
 package com.meradost.data.repositories.user
 
+import com.google.gson.Gson
 import com.meradost.config.AppConstants
 import com.meradost.data.models.searchUser.SearchUserReqDto
 import com.meradost.data.remote.RemoteDataSource
@@ -8,6 +9,7 @@ import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
+import com.meradost.data.remote.dto.postReel.PostReelErrorResDto
 import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.libs.dataStore.DataStoreManager
@@ -27,6 +29,7 @@ import javax.inject.Inject
 class UserRepositoryImpl @Inject constructor(
     private val remoteDataSource: RemoteDataSource,
     private val dataStoreManager: DataStoreManager,
+    private val gson: Gson,
     private val loggerManager: LoggerManager
 ) : UserRepository {
     private val TAG = this::class.java.simpleName
@@ -179,7 +182,7 @@ class UserRepositoryImpl @Inject constructor(
 
     // POST REEL
     override suspend fun postReel(
-        image: MultipartBody.Part,
+        image: List<MultipartBody.Part>?,
         reelName: RequestBody,
         date: RequestBody,
         description: RequestBody,
@@ -187,7 +190,7 @@ class UserRepositoryImpl @Inject constructor(
         location: RequestBody,
         tagPeople: RequestBody,
         userId: RequestBody
-    ): Flow<NetworkResponse<ResponseBody, String>> = flow {
+    ): Flow<NetworkResponse<ResponseBody, PostReelErrorResDto>> = flow {
         emit(NetworkResponse.Loading())
         try {
             val response = remoteDataSource.postReel(
@@ -203,17 +206,27 @@ class UserRepositoryImpl @Inject constructor(
             if (response.isSuccessful) {
                 emit(NetworkResponse.Success(data = response.body()!!))
             } else {
+                val errorBody = response.errorBody()?.string()
+                val errorResponse: PostReelErrorResDto =
+                    gson.fromJson(errorBody, PostReelErrorResDto::class.java)
                 emit(
-                    NetworkResponse.Error(
-                        errorData = response.message(),
-                        error = Error("Something went wrong")
-                    )
+                    NetworkResponse.Error(errorData = errorResponse)
                 )
             }
         } catch (e: IOException) {
-            emit(NetworkResponse.Error(errorData = "Network error occurred", error = e))
+            val errorData = PostReelErrorResDto(
+                status = 0,
+                message = "Network Error occurred",
+                timestamp = System.currentTimeMillis()
+            )
+            emit(NetworkResponse.Error(error = e, errorData = errorData))
         } catch (e: HttpException) {
-            emit(NetworkResponse.Error(errorData = "HTTP error occurred", error = e))
+            val errorData = PostReelErrorResDto(
+                status = e.code(),
+                message = "HTTP error occurred: ${e.message}",
+                timestamp = System.currentTimeMillis()
+            )
+            emit(NetworkResponse.Error(errorData = errorData, error = e))
         }
     }
 

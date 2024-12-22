@@ -21,6 +21,7 @@
             android:id="@+id/user_image"
             android:layout_width="@dimen/_44dp"
             android:layout_height="@dimen/_44dp"
+            android:scaleType="centerCrop"
             android:src="@drawable/meradostlogo"
             app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Full" />
 

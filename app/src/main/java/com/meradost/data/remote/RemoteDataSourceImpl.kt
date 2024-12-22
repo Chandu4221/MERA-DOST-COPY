@@ -114,7 +114,7 @@ class RemoteDataSourceImpl @Inject constructor(
     }
 
     override suspend fun postReel(
-        image: MultipartBody.Part,
+        image: List<MultipartBody.Part>?,
         reelName: RequestBody,
         date: RequestBody,
         description: RequestBody,
@@ -126,7 +126,8 @@ class RemoteDataSourceImpl @Inject constructor(
 
         val apiResponse = meraDostApi.postReel(
             image = image,
-            reelName = reelName, date = date,
+            reelName = reelName,
+            date = date,
             description = description,
             sharedOnSocial = sharedOnSocial,
             location = location,

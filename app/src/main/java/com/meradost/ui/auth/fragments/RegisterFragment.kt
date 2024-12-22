@@ -83,6 +83,8 @@ class RegisterFragment : Fragment() {
                         .show()
 
                 }
+
+                is NetworkResponse.Reset -> {}
             }
         }
 

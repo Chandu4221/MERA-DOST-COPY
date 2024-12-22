@@ -19,8 +19,11 @@ import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.meradost.R
+import com.meradost.config.AppConstants
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentHomeBinding
+import com.meradost.di.qualifiers.TimeAgoFormatter
+import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.root.adapters.postAdapter.PostAdapter
@@ -48,6 +51,15 @@ class HomeFragment : Fragment() {
     @Inject
     lateinit var videoLoader: VideoLoader
 
+    @Inject
+    @TimeAgoFormatter
+    @JvmSuppressWildcards
+    lateinit var timeAgoFormatter: (Long) -> String
+
+    @Inject
+    lateinit var dataStoreManager: DataStoreManager
+    private var loggedInUserId: String? = null
+
     private lateinit var postAdapter: PostAdapter
 
     override fun onCreateView(
@@ -61,6 +73,7 @@ class HomeFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        loggedInUserId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
         // SETUP ACTION MENU
         setHasOptionsMenu(true)
         setupAppBar()
@@ -68,9 +81,16 @@ class HomeFragment : Fragment() {
         // VIEW MODEL OBSERVERS
         userViewModel.getReelsResults.observe(viewLifecycleOwner) {
             when (it) {
-                is NetworkResponse.Error -> {}
-                is NetworkResponse.Loading -> {}
+                is NetworkResponse.Error -> {
+                    binding.swipeRefreshLayout.isRefreshing = false
+                }
+
+                is NetworkResponse.Loading -> {
+                    binding.swipeRefreshLayout.isRefreshing = true
+                }
+
                 is NetworkResponse.Success -> {
+                    binding.swipeRefreshLayout.isRefreshing = false
                     val list = it.data
                     postAdapter.updatePostItems(list?.map { item ->
                         PostItem.fromReelsResponseDtoToPostItem(item)
@@ -84,6 +104,8 @@ class HomeFragment : Fragment() {
                         binding.postsRecyclerView.visibility = View.GONE
                     }
                 }
+
+                is NetworkResponse.Reset -> {}
             }
         }
 
@@ -92,10 +114,14 @@ class HomeFragment : Fragment() {
             when (it) {
                 is NetworkResponse.Loading -> {}
                 is NetworkResponse.Error -> {}
-                is NetworkResponse.Success -> {
-
-                }
+                is NetworkResponse.Success -> {}
+                is NetworkResponse.Reset -> {}
             }
+        }
+
+        // SWIPE REFRESH CONTENT
+        binding.swipeRefreshLayout.setOnRefreshListener {
+            userViewModel.getReels()
         }
 
     }
@@ -143,6 +169,7 @@ class HomeFragment : Fragment() {
                 items = emptyList(),
                 imageLoader = imageLoader,
                 videoLoader = videoLoader,
+                timeAgoFormatter = timeAgoFormatter,
                 onCommentClick = {
                     navigateToComments(it.id)
                 },
@@ -194,6 +221,13 @@ class HomeFragment : Fragment() {
     }
 
     private fun navigateToUserProfile(username: String, userId: String) {
+        // CHECK IF PASSED userId IS SAME AS LOGGED IN USER ID IN DATA STORE
+
+        if (userId == loggedInUserId) {
+            findNavController().navigate(HomeFragmentDirections.actionNavigationHomeToNavigationProfile())
+            return
+        }
+
         findNavController().navigate(
             HomeFragmentDirections.actionNavigationHomeToUserProfileFragment(
                 username = username,

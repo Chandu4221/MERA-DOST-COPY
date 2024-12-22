@@ -49,9 +49,17 @@ class AuthViewModel @Inject constructor(
                             )
                         )
                     }
+
+                    is NetworkResponse.Reset -> {
+                        _registerResponse.postValue(NetworkResponse.Reset())
+                    }
                 }
             }
         }
+    }
+
+    fun resetRegister() {
+        _registerResponse.postValue(NetworkResponse.Reset())
     }
 
     // ========== TOKEN =========
@@ -75,9 +83,17 @@ class AuthViewModel @Inject constructor(
                     is NetworkResponse.Error -> {
                         _tokenResponse.postValue(NetworkResponse.Error(error = it.error))
                     }
+
+                    is NetworkResponse.Reset -> {
+                        _tokenResponse.postValue(NetworkResponse.Reset())
+                    }
                 }
             }
         }
+    }
+
+    fun resetToken() {
+        _tokenResponse.postValue(NetworkResponse.Reset())
     }
 
     // ========== LOGIN =========
@@ -107,8 +123,17 @@ class AuthViewModel @Inject constructor(
                             )
                         )
                     }
+
+                    is NetworkResponse.Reset -> {
+                        _loginResponse.postValue(NetworkResponse.Reset())
+                    }
                 }
             }
         }
     }
+
+    fun resetLogin() {
+        _loginResponse.postValue(NetworkResponse.Reset())
+    }
+
 }

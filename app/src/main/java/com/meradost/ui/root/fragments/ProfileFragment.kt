@@ -95,6 +95,8 @@ class ProfileFragment : Fragment() {
                         binding.profileGridView.gridRecyclerView.visibility = View.GONE
                     }
                 }
+
+                is NetworkResponse.Reset -> {}
             }
         }
 
@@ -106,10 +108,11 @@ class ProfileFragment : Fragment() {
                 }
 
                 is NetworkResponse.Loading -> {}
-
                 is NetworkResponse.Success -> {
                     setupUserDetails(it.data)
                 }
+
+                is NetworkResponse.Reset -> {}
             }
         }
 

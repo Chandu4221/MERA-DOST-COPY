@@ -1,9 +1,11 @@
 package com.meradost.ui.root.adapters.commentsAdapter
 
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import com.github.marlonlom.utilities.timeago.TimeAgo
 import com.meradost.databinding.CommentListItemBinding
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
@@ -11,11 +13,15 @@ import com.meradost.ui.utils.formatTimeAgo
 
 class CommentsAdapter(
     private var items: List<CommentItem>,
+    private val timeAgoFormatter: (Long) -> String,
     private val imageLoader: ImageLoader,
     private val onLikeClick: (String) -> Unit = {},
     private val onReplyClick: (String) -> Unit = {},
-    private val onCommentClick: (CommentItem) -> Unit = {}
+    private val onCommentClick: (CommentItem) -> Unit = {},
 ) : RecyclerView.Adapter<CommentsAdapter.CommentViewHolder>() {
+    // TAG
+    private val TAG = this::class.java.simpleName
+
     inner class CommentViewHolder(val binding: CommentListItemBinding) :
         RecyclerView.ViewHolder(binding.root)
 
@@ -29,9 +35,14 @@ class CommentsAdapter(
         val comment = items[position]
         holder.binding.userComment.text = "${comment.user.username}: ${comment.content}"
         comment.date?.let {
-            holder.binding.commentTime.text = formatTimeAgo(it)
+            holder.binding.commentTime.text = formatTimeAgo(it, timeAgoFormatter)
         }
         holder.binding.root.setOnClickListener { onCommentClick(comment) }
+        Log.d(
+            TAG,
+            "${System.currentTimeMillis()} ${TimeAgo.using(System.currentTimeMillis())}"
+        )
+        comment.date
     }
 
     override fun getItemCount(): Int {

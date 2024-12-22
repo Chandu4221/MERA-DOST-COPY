@@ -21,6 +21,7 @@ import com.meradost.R
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentPostDetailBinding
+import com.meradost.di.qualifiers.TimeAgoFormatter
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.root.adapters.postAdapter.PostItem
@@ -50,6 +51,12 @@ class PostDetailFragment : Fragment() {
     @Inject
     lateinit var videoLoader: VideoLoader
 
+    @Inject
+    @TimeAgoFormatter
+    @JvmSuppressWildcards
+    lateinit var timeAgoFormatter: (Long) -> String
+
+
     // nav args
     private val args: PostDetailFragmentArgs by navArgs()
     private val reelItem: ReelItemResDto? get() = args.reelItem
@@ -76,9 +83,7 @@ class PostDetailFragment : Fragment() {
         // VIEW MODEL OBSERVERS
         userViewModel.postLikeResults.observe(viewLifecycleOwner) {
             when (it) {
-                is NetworkResponse.Loading -> {
-                }
-
+                is NetworkResponse.Loading -> {}
                 is NetworkResponse.Success -> {
                     // UPDATE THE POST ITEM WITH THE NEW LIKE COUNT
                     // AND LIKE STATUS
@@ -92,6 +97,8 @@ class PostDetailFragment : Fragment() {
                 is NetworkResponse.Error -> {
                     Log.d(TAG, "${it.error}")
                 }
+
+                is NetworkResponse.Reset -> {}
             }
         }
         userViewModel.unlikePostResult.observe(viewLifecycleOwner) {
@@ -106,7 +113,9 @@ class PostDetailFragment : Fragment() {
                     )
                     setupDetails(postItem = postItem)
                 }
+
                 is NetworkResponse.Error -> {}
+                is NetworkResponse.Reset -> {}
             }
         }
         // CLICK LISTENERS
@@ -174,7 +183,8 @@ class PostDetailFragment : Fragment() {
         // POST DESCRIPTION
         binding.postDetail.postDescription.text = postItem.description
         // POSTED DATE
-        binding.postDetail.postDate.text = formatTimeAgo(postItem.date)
+        binding.postDetail.postDate.text =
+            formatTimeAgo(dateString = postItem.date, timeAgoFormatter = timeAgoFormatter)
         // UPDATE THE ADAPTER
         postContentAdapter.updateContent(postItem.content)
         // UPDATE THE ACTIVE ITEM INITIALLY

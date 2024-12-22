@@ -49,7 +49,7 @@ interface RemoteDataSource {
 
     // POST REEL
     suspend fun postReel(
-        image: MultipartBody.Part,
+        image: List<MultipartBody.Part>?,
         reelName: RequestBody,
         date: RequestBody,
         description: RequestBody,

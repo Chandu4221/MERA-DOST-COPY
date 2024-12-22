@@ -11,7 +11,7 @@ object ApiUrlConstants {
     // === G ===
     const val GET_REELS = "$API_V1/getallreels"
     const val GET_COMMENTS = "$API_V1/getComments"
-    const val CREATE_COMMENTS = "${API_V1}/createcomments"
+    const val ADD_COMMENTS = "${API_V1}/addcomments"
     const val REELS_BY_USER = "${API_V1}/reels/byUser"
 
     // === L ===

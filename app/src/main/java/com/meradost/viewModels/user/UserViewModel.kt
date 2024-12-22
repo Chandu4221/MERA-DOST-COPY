@@ -11,6 +11,7 @@ import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
+import com.meradost.data.remote.dto.postReel.PostReelErrorResDto
 import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.data.repositories.user.UserRepository
@@ -31,7 +32,7 @@ class UserViewModel @Inject constructor(
     // TAG
     private val TAG = this::class.java.simpleName
 
-    // TAG SUGGESTIONS
+    // ========== TAG SUGGESTIONS ==========
     private val _tagSuggestions = MutableLiveData<NetworkResponse<List<UserResDto>, String>>()
     val tagSuggestions: LiveData<NetworkResponse<List<UserResDto>, String>> get() = _tagSuggestions
     fun tagSuggestions() {
@@ -49,9 +50,19 @@ class UserViewModel @Inject constructor(
                     is NetworkResponse.Error -> {
                         _tagSuggestions.postValue(it)
                     }
+
+                    is NetworkResponse.Reset -> {
+                        _tagSuggestions.postValue(it)
+                    }
+
+                    else -> {}
                 }
             }
         }
+    }
+
+    fun resetTagSuggestions() {
+        _tagSuggestions.postValue(NetworkResponse.Reset())
     }
 
     // PEOPLE TAG SELECTED USER IDS
@@ -62,7 +73,7 @@ class UserViewModel @Inject constructor(
     fun addPeopleTagSelectedUserId(userId: Int) {
         _peopleTagSelectedUserIds.value?.let {
             it.add(userId)
-            _peopleTagSelectedUserIds.value = it // Trigger LiveData observer }
+            _peopleTagSelectedUserIds.value = it // Trigger LiveData observer
         }
     }
 
@@ -74,7 +85,11 @@ class UserViewModel @Inject constructor(
         }
     }
 
-    // GET REELS
+    fun resetPeopleTagSelectedUserIds() {
+        _peopleTagSelectedUserIds.postValue(mutableListOf())
+    }
+
+    // ========== GET REELS ==========
     private val _getReelsResults = MutableLiveData<NetworkResponse<List<ReelItemResDto>, String>>()
     val getReelsResults get():LiveData<NetworkResponse<List<ReelItemResDto>, String>> = _getReelsResults
     fun getReels() {
@@ -95,13 +110,23 @@ class UserViewModel @Inject constructor(
                         _getReelsResults.postValue(it)
                         Log.d(TAG, "getReels: ${it.data}")
                     }
+
+                    is NetworkResponse.Reset -> {
+                        _getReelsResults.postValue(it)
+                    }
+
+                    else -> {}
                 }
 
             }
         }
     }
 
-    // GET COMMENTS BY POST ID
+    fun resetReels() {
+        _getReelsResults.postValue(NetworkResponse.Reset())
+    }
+
+    // ========== GET COMMENTS BY POST ID ==========
     private val _getCommentsByPostIdResults =
         MutableLiveData<NetworkResponse<List<CommentItemResDto>, String>>()
     val getCommentsByPostIdResults: LiveData<NetworkResponse<List<CommentItemResDto>, String>>
@@ -122,12 +147,22 @@ class UserViewModel @Inject constructor(
                     is NetworkResponse.Success -> {
                         _getCommentsByPostIdResults.postValue(it)
                     }
+
+                    is NetworkResponse.Reset -> {
+                        _getCommentsByPostIdResults.postValue(it)
+                    }
+
+                    else -> {}
                 }
             }
         }
     }
 
-    // CREATE COMMENTS
+    fun resetCommentsByPostId() {
+        _getCommentsByPostIdResults.postValue(NetworkResponse.Reset())
+    }
+
+    // ========== CREATE COMMENTS ==========
     private val _createCommentResult = MutableLiveData<NetworkResponse<CommentItemResDto, String>>()
     val createCommentResult: LiveData<NetworkResponse<CommentItemResDto, String>> get() = _createCommentResult
     fun createComment(commentReqDto: CreateCommentReqDto) {
@@ -145,17 +180,26 @@ class UserViewModel @Inject constructor(
                     is NetworkResponse.Success -> {
                         _createCommentResult.postValue(it)
                     }
+
+                    is NetworkResponse.Reset -> {
+                        _createCommentResult.postValue(it)
+                    }
+
+                    else -> {}
                 }
             }
         }
     }
 
-    // GET REELS BY USER
+    fun resetCreateComment() {
+        _createCommentResult.postValue(NetworkResponse.Reset())
+    }
+
+    // ========== GET REELS BY USER ==========
     private val _getReelsByUserResults =
         MutableLiveData<NetworkResponse<List<ReelItemResDto>, String>>()
     val getReelsByUserResults: LiveData<NetworkResponse<List<ReelItemResDto>, String>> get() = _getReelsByUserResults
     fun getReelsByUser(userId: Int, reelOwnerId: Int) {
-        Log.d(TAG, "USER_ID $userId")
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.getReelsByUser(userId = userId, reelOwnerId = reelOwnerId).collect {
                 when (it) {
@@ -170,17 +214,28 @@ class UserViewModel @Inject constructor(
                     is NetworkResponse.Success -> {
                         _getReelsByUserResults.postValue(it)
                     }
+
+                    is NetworkResponse.Reset -> {
+                        _getReelsByUserResults.postValue(it)
+                    }
+
+                    else -> {}
                 }
             }
         }
     }
 
+    fun resetReelsByUser() {
+        _getReelsByUserResults.postValue(NetworkResponse.Reset())
+    }
 
-    // POST REEL
-    private val _postReelResults = MutableLiveData<NetworkResponse<ResponseBody, String>>()
-    val postReelResults: LiveData<NetworkResponse<ResponseBody, String>> get() = _postReelResults
+
+    // ========== POST REEL ==========
+    private val _postReelResults =
+        MutableLiveData<NetworkResponse<ResponseBody, PostReelErrorResDto>>()
+    val postReelResults: LiveData<NetworkResponse<ResponseBody, PostReelErrorResDto>> get() = _postReelResults
     fun postReel(
-        image: MultipartBody.Part,
+        image: List<MultipartBody.Part>?,
         reelName: RequestBody,
         date: RequestBody,
         description: RequestBody,
@@ -215,21 +270,30 @@ class UserViewModel @Inject constructor(
                     is NetworkResponse.Error -> {
                         _postReelResults.postValue(it)
                     }
+
+                    is NetworkResponse.Reset -> {
+                        _postReelResults.postValue(it)
+                        _peopleTagSelectedUserIds.postValue(mutableListOf())
+                    }
+
+                    else -> {}
                 }
             }
         }
     }
 
-    // POST LIKE
+    fun resetPostReel() {
+        _postReelResults.postValue(NetworkResponse.Reset())
+    }
+
+    // ========== POST LIKE ==========
     private val _postLikeResult = MutableLiveData<NetworkResponse<PostLikeResDto, String>>()
     val postLikeResults: LiveData<NetworkResponse<PostLikeResDto, String>> get() = _postLikeResult
     fun postLike(reelId: Int) {
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.postLike(reelId = reelId).collect {
-                Log.d(TAG, "POST_LIKE RESPONSE $$it")
                 when (it) {
                     is NetworkResponse.Error -> {
-                        Log.d(TAG, "POST_LIKE_ERROR ${it.error}")
                         _postLikeResult.postValue(it)
                     }
 
@@ -238,12 +302,21 @@ class UserViewModel @Inject constructor(
                     }
 
                     is NetworkResponse.Success -> {
-                        Log.d(TAG, "POST_LIKE_SUCCESS ${it.data}")
                         _postLikeResult.postValue(it)
                     }
+
+                    is NetworkResponse.Reset -> {
+                        _postLikeResult.postValue(it)
+                    }
+
+                    else -> {}
                 }
             }
         }
+    }
+
+    fun resetPostLike() {
+        _postLikeResult.postValue(NetworkResponse.Reset())
     }
 
     private val _unlikePostResult = MutableLiveData<NetworkResponse<String, String>>()
@@ -263,13 +336,23 @@ class UserViewModel @Inject constructor(
                     is NetworkResponse.Success -> {
                         _unlikePostResult.postValue(it)
                     }
+
+                    is NetworkResponse.Reset -> {
+                        _unlikePostResult.postValue(it)
+                    }
+
+                    else -> {}
                 }
             }
         }
     }
 
+    fun resetUnlikePost() {
+        _unlikePostResult.postValue(NetworkResponse.Reset())
+    }
 
-    // LIST USERS
+
+    // ========== LIST USERS ==========
     private val _usersListResult = MutableLiveData<NetworkResponse<List<UserResDto>, String>>()
     val userListResult: LiveData<NetworkResponse<List<UserResDto>, String>> get() = _usersListResult
     fun listUser() {
@@ -287,12 +370,22 @@ class UserViewModel @Inject constructor(
                     is NetworkResponse.Success -> {
                         _usersListResult.postValue(it)
                     }
+
+                    is NetworkResponse.Reset -> {
+                        _usersListResult.postValue(it)
+                    }
+
+                    else -> {}
                 }
             }
         }
     }
 
-    // SEARCH USER
+    fun resetUsersList() {
+        _usersListResult.postValue(NetworkResponse.Reset())
+    }
+
+    // ========== SEARCH USER ==========
     private val _searchUsersListResult =
         MutableLiveData<NetworkResponse<List<UserResDto>, String>>()
     val searchUserListResult: LiveData<NetworkResponse<List<UserResDto>, String>> get() = _searchUsersListResult
@@ -311,9 +404,19 @@ class UserViewModel @Inject constructor(
                     is NetworkResponse.Error -> {
                         _searchUsersListResult.postValue(it)
                     }
+
+                    is NetworkResponse.Reset -> {
+                        _searchUsersListResult.postValue(it)
+                    }
+
+                    else -> {}
                 }
             }
         }
+    }
+
+    fun resetSearchUser() {
+        _searchUsersListResult.postValue(NetworkResponse.Reset())
     }
 
     fun listUsersInitial() {
@@ -331,12 +434,18 @@ class UserViewModel @Inject constructor(
                     is NetworkResponse.Error -> {
                         _searchUsersListResult.postValue(it)
                     }
+
+                    is NetworkResponse.Reset -> {
+                        _searchUsersListResult.postValue(it)
+                    }
+
+                    else -> {}
                 }
             }
         }
     }
 
-    // USER DETAILS
+    // ========== USER DETAILS ==========
     private val _userDetailsResult = MutableLiveData<NetworkResponse<UserResDto, String>>()
     val userDetailsResult: LiveData<NetworkResponse<UserResDto, String>> get() = _userDetailsResult
     fun userDetails(username: String) {
@@ -355,12 +464,22 @@ class UserViewModel @Inject constructor(
                     is NetworkResponse.Error -> {
                         _userDetailsResult.postValue(it)
                     }
+
+                    is NetworkResponse.Reset -> {
+                        _userDetailsResult.postValue(it)
+                    }
+
+                    else -> {}
                 }
             }
         }
     }
 
-    // UPDATE USER
+    fun resetUserDetails() {
+        _userDetailsResult.postValue(NetworkResponse.Reset())
+    }
+
+    // ========== UPDATE USER ==========
     private val _userUpdateResult = MutableLiveData<NetworkResponse<UserResDto, String>>()
     val userUpdateResult: LiveData<NetworkResponse<UserResDto, String>> get() = _userUpdateResult
     fun userUpdate(
@@ -390,12 +509,22 @@ class UserViewModel @Inject constructor(
                     is NetworkResponse.Error -> {
                         _userUpdateResult.postValue(it)
                     }
+
+                    is NetworkResponse.Reset -> {
+                        _userUpdateResult.postValue(it)
+                    }
+
+                    else -> {}
                 }
             }
         }
     }
 
-    // REEL LIKES
+    fun resetUserUpdate() {
+        _userUpdateResult.postValue(NetworkResponse.Reset())
+    }
+
+    // ========== REEL LIKES ==========
     private val _reelLikesResult =
         MutableLiveData<NetworkResponse<List<ReelLikeItemResDto>, String>>()
     val reelLikesResult: LiveData<NetworkResponse<List<ReelLikeItemResDto>, String>> get() = _reelLikesResult
@@ -414,8 +543,19 @@ class UserViewModel @Inject constructor(
                     is NetworkResponse.Error -> {
                         _reelLikesResult.postValue(it)
                     }
+
+                    is NetworkResponse.Reset -> {
+                        _reelLikesResult.postValue(it)
+                    }
+
+                    else -> {}
                 }
             }
         }
     }
+
+    fun resetLikes() {
+        _reelLikesResult.postValue(NetworkResponse.Reset())
+    }
+
 }

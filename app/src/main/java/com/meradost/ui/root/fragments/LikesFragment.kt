@@ -58,11 +58,11 @@ class LikesFragment : Fragment() {
                 is NetworkResponse.Error -> {
                     Log.d(TAG, "ERROR ${it.error}")
                 }
-
                 is NetworkResponse.Loading -> {}
                 is NetworkResponse.Success -> {
                     it.data?.let { reelLikesData -> likesAdapter.update(reelLikesData) }
                 }
+                is NetworkResponse.Reset -> {}
             }
         }
         // USER LIKES API CALL

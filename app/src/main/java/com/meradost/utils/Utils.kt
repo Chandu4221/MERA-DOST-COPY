@@ -16,8 +16,7 @@ fun generateUniqueChatId(senderId: String, receiverId: String): String {
 }
 
 
-fun getCurrentFormattedDate(): String {
+fun getCurrentFormattedDate(currentDate: Date): String {
     val dateFormat = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-    val currentDate = Date()
     return dateFormat.format(currentDate)
 }

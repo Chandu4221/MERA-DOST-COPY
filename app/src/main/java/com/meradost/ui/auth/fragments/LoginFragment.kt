@@ -64,6 +64,17 @@ class LoginFragment : Fragment() {
             }
         }
 
+    private val pickupAccountLauncherForgotPassword =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                val accountName = result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
+                accountName?.let {
+                    navigateToForgotPasswordFragment(selectedEmailId = it)
+                }
+            }
+        }
+
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -113,7 +124,7 @@ class LoginFragment : Fragment() {
                     Toast.makeText(requireContext(), "${it.errorData}", Toast.LENGTH_SHORT)
                         .show()
                 }
-
+                is NetworkResponse.Reset -> {}
             }
         }
 
@@ -148,6 +159,7 @@ class LoginFragment : Fragment() {
         }
         // FORGOT PASSWORD BUTTON CLICK
         binding.forgotPassBtn.setOnClickListener {
+            launchForgotPasswordAccountPicker()
         }
         // SIGN UP BUTTON CLICK
         binding.signup.setOnClickListener {
@@ -164,6 +176,14 @@ class LoginFragment : Fragment() {
     private fun navigateToRegisterFragment(selectedEmailId: String) {
         findNavController().navigate(
             LoginFragmentDirections.actionLoginFragmentToRegisterFragment(
+                email = selectedEmailId
+            )
+        )
+    }
+
+    private fun navigateToForgotPasswordFragment(selectedEmailId: String) {
+        findNavController().navigate(
+            LoginFragmentDirections.actionLoginFragmentToForgotPasswordFragment(
                 email = selectedEmailId
             )
         )
@@ -189,6 +209,18 @@ class LoginFragment : Fragment() {
 
         )
         pickupAccountLauncher.launch(intent)
+    }
+
+    private fun launchForgotPasswordAccountPicker() {
+        val intent = AccountPicker.newChooseAccountIntent(
+            AccountPicker.AccountChooserOptions.Builder()
+                .setAllowableAccountsTypes(listOf("com.google"))
+                .setAlwaysShowAccountPicker(true)
+                .build()
+
+
+        )
+        pickupAccountLauncherForgotPassword.launch(intent)
     }
 
 }

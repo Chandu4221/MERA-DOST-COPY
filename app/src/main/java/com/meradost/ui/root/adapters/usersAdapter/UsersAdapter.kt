@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import com.meradost.BuildConfig
 import com.meradost.databinding.UserSearchListItemBinding
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
@@ -28,6 +29,8 @@ class UsersAdapter(
         val userItem = items[position]
         holder.binding.userName.text = userItem.user.username
         holder.binding.userFullName.text = userItem.user.fullName
+        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userItem.user.photo}"
+        imageLoader.loadImage(imageUrl, holder.binding.userImage)
         // SET THE CLICK LISTENER FOR THE ITEM
         holder.binding.root.setOnClickListener { onUserItemClick(userItem) }
     }

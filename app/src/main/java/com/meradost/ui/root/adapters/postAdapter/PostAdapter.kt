@@ -2,6 +2,7 @@ package com.meradost.ui.root.adapters.postAdapter
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -9,6 +10,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
+import com.meradost.BuildConfig
 import com.meradost.R
 import com.meradost.databinding.PostLayoutBinding
 import com.meradost.libs.imageLoader.ImageLoader
@@ -22,6 +24,7 @@ class PostAdapter(
     private var items: List<PostItem>,
     private val imageLoader: ImageLoader,
     private val videoLoader: VideoLoader,
+    private val timeAgoFormatter: (Long) -> String,
     private val onLikeClick: (PostItem) -> Unit = {},
     private val onCommentClick: (PostItem) -> Unit = {},
     private val onShareClick: (PostItem) -> Unit = {},
@@ -31,6 +34,7 @@ class PostAdapter(
     private val onAuthorImageClick: (PostItem) -> Unit = {},
     private val onViewAllCommentsClick: (PostItem) -> Unit = {}
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
+    private val TAG = this::class.java.simpleName
     companion object {
         // THIS IS USED FOR PARTIAL UPDATE OF THE POST ITEM IN THE RECYCLER VIEW
         private const val LIKE_UPDATE_PAYLOAD = "LIKE_UPDATE_PAYLOAD"
@@ -128,8 +132,13 @@ class PostAdapter(
         // SETUP POST DESCRIPTION
         holder.binding.postDescription.text = item.description
 
+        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${item.photo}"
+        Log.d(TAG, "$imageUrl")
+        imageLoader.loadImage(imageUrl, holder.binding.postAuthorImage)
+
         // POSTED DATE
-        holder.binding.postDate.text = formatTimeAgo(item.date)
+        holder.binding.postDate.text =
+            formatTimeAgo(dateString = item.date, timeAgoFormatter = timeAgoFormatter)
 
         // SET CLICK LISTENERS
         // LIKE CLICK

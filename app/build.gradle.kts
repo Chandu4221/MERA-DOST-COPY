@@ -142,6 +142,8 @@ dependencies {
     // === S ===
     // SPLASH SCREEN
     implementation(libs.androidx.core.splashscreen)
+    // SWIPE TO REFRESH
+    implementation(libs.androidx.swiperefreshlayout)
 
     // === T ===
     // TIME AGO

@@ -75,7 +75,7 @@ class PostContentAdapter(
             is PostContent.Image -> {
                 val viewHolder = holder as PostContentImageViewHolder
                 Log.d(TAG, "onBindViewHolder: ${item.imageUrl}")
-                val imageUrl = "${BuildConfig.IMAGE_BASE_URL}/images/${item.imageUrl}"
+                val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${item.imageUrl}"
                 imageLoader.loadImage(imageUrl, viewHolder.binding.postImage)
             }
 

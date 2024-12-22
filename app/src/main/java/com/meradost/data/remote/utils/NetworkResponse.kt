@@ -21,8 +21,14 @@ sealed class NetworkResponse<DataResponse, ErrorResponse> {
     // ERROR STATE
     data class Error<DataResponse, ErrorResponse>(
         val data: DataResponse? = null,
-        val error: Throwable,
+        val error: Throwable? = null,
         val errorData: ErrorResponse? = null
     ) : NetworkResponse<DataResponse, ErrorResponse>()
 
+    // RESET STATE
+    data class Reset<DataResponse, ErrorResponse>(
+        val data: DataResponse? = null,
+        val error: Throwable? = null,
+        val errorData: ErrorResponse? = null
+    ) : NetworkResponse<DataResponse, ErrorResponse>()
 }

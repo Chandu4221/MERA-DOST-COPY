@@ -1,5 +1,8 @@
 package com.meradost.ui.root.fragments
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
@@ -11,7 +14,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Toast
-import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
@@ -27,7 +29,6 @@ import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentPostBinding
 import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.loadingScreen.LoadingScreenManager
-import com.meradost.ui.utils.getDate
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -36,7 +37,6 @@ import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.FileOutputStream
-import java.util.Date
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -57,13 +57,33 @@ class PostFragment : Fragment() {
     private var _binding: FragmentPostBinding? = null
     private val binding get() = _binding!!
 
-    private var uploadFile: File? = null
+    private var imageFiles: List<File>? = null
+
+    private val MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB
 
     private val pickMedia =
-        registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { imageUri ->
-            if (imageUri != null) {
-                binding.postImagePreview.setImageURI(imageUri)
-                uploadFile = getFileFromUri(imageUri)
+        registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { imageUris ->
+            if (imageUris.isNotEmpty()) {
+                imageFiles = imageUris.mapNotNull { imageUri ->
+                    val fileSize = getFileSizeFromUri(imageUri)
+                    if (fileSize <= MAX_FILE_SIZE) {
+                        val resizedBitmap = getResizedBitmap(
+                            imageUri,
+                            requireContext(),
+                            1024,
+                            1024
+                        )
+                        binding.postImagePreview.setImageBitmap(resizedBitmap)
+                        getFileFromUri(imageUri)
+                    } else {
+                        Toast.makeText(
+                            requireContext(),
+                            "Selected image exceeds the maximum allowed size of ${MAX_FILE_SIZE} MB",
+                            Toast.LENGTH_LONG
+                        ).show()
+                        null
+                    }
+                }
             }
         }
 
@@ -92,6 +112,8 @@ class PostFragment : Fragment() {
 
                 is NetworkResponse.Error -> {
                     loadingScreenManager.hideLoadingScreen()
+                    Toast.makeText(requireContext(), "${it.errorData?.message}", Toast.LENGTH_SHORT)
+                        .show()
                 }
 
                 is NetworkResponse.Success -> {
@@ -100,7 +122,7 @@ class PostFragment : Fragment() {
                         "Post Uploaded Successfully",
                         Toast.LENGTH_SHORT
                     ).show()
-                    uploadFile = null
+                    imageFiles = emptyList()
                     loadingScreenManager.hideLoadingScreen()
                     binding.postImagePreview.setImageResource(R.drawable.post_add_image_icon)
                     binding.postCaption.editText?.text?.clear()
@@ -109,6 +131,7 @@ class PostFragment : Fragment() {
                     binding.postTagsChipGroup.removeAllViews()
                     userViewModel.peopleTagSelectedUserIds.value?.clear()
                 }
+                is NetworkResponse.Reset -> {}
             }
         }
 
@@ -146,12 +169,13 @@ class PostFragment : Fragment() {
                         }
                     }
                 }
+                is NetworkResponse.Reset -> {}
             }
         }
 
         // CLICK LISTENERS
         binding.postImagePreview.setOnClickListener {
-            pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            pickMedia.launch("image/*")
         }
 
     }
@@ -198,9 +222,7 @@ class PostFragment : Fragment() {
         return when (item.itemId) {
             R.id.menu_post_create -> {
                 // HANDLE POST CREATE ACTION
-                if (uploadFile != null) {
-                    uploadReel(uploadFile!!)
-                }
+                uploadReel(imageFiles)
                 true
             }
 
@@ -259,26 +281,29 @@ class PostFragment : Fragment() {
         return name
     }
 
-    private fun uploadReel(imageFile: File) {
-        val imagePart = MultipartBody.Part.createFormData(
-            "image",
-            imageFile.name,
-            RequestBody.create("image/*".toMediaTypeOrNull(), imageFile)
-        )
-
+    private fun uploadReel(imageFiles: List<File>?) {
+        val imageParts = imageFiles?.map { imageFile ->
+            MultipartBody.Part.createFormData(
+                "images",
+                imageFile.name,
+                RequestBody.create("image/*".toMediaTypeOrNull(), imageFile)
+            )
+        }
         val reelName = binding.postCaption.editText?.text?.trim().toString()
         val description = binding.postDescription.editText?.text?.trim().toString()
         val reelNamePart = reelName.toRequestBody("text/plain".toMediaTypeOrNull())
         val descriptionPart = description.toRequestBody("text/plain".toMediaTypeOrNull())
         val sharedOnSocialPart = true.toString().toRequestBody("text/plain".toMediaTypeOrNull())
-        val datePart = getDate(Date()).toRequestBody("text/plain".toMediaTypeOrNull())
+        // DATE AS MILLIS
+        val datePart =
+            System.currentTimeMillis().toString().toRequestBody("text/plain".toMediaTypeOrNull())
         val locationPart = "".toRequestBody("text/plain".toMediaTypeOrNull())
         val tagPeopleIds = userViewModel.peopleTagSelectedUserIds.value
         val tagPeoplePart = tagPeopleIds.toString().toRequestBody("text/plain".toMediaTypeOrNull())
         val userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY).toString()
         val userIdPart = userId.toRequestBody("text/plain".toMediaTypeOrNull())
         userViewModel.postReel(
-            image = imagePart,
+            image = imageParts,
             reelName = reelNamePart,
             date = datePart,
             description = descriptionPart,
@@ -288,5 +313,52 @@ class PostFragment : Fragment() {
             userId = userIdPart
         )
     }
+
+
+    private fun getFileSizeFromUri(uri: Uri): Long {
+        val cursor = requireContext().contentResolver.query(uri, null, null, null, null)
+        return if (cursor != null && cursor.moveToFirst()) {
+            val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+            cursor.getLong(sizeIndex)
+        } else {
+            0
+        }.also { cursor?.close() }
+    }
+
+    private fun getResizedBitmap(
+        imageUri: Uri,
+        context: Context,
+        maxWidth: Int,
+        maxHeight: Int
+    ): Bitmap? {
+        val inputStream = context.contentResolver.openInputStream(imageUri)
+        val options = BitmapFactory.Options().apply {
+            inJustDecodeBounds = true
+        }
+        BitmapFactory.decodeStream(inputStream, null, options)
+        inputStream?.close()
+
+        val width = options.outWidth
+        val height = options.outHeight
+        var inSampleSize = 1
+
+        if (height > maxHeight || width > maxWidth) {
+            val halfHeight = height / 2
+            val halfWidth = width / 2
+
+            while (halfHeight / inSampleSize >= maxHeight && halfWidth / inSampleSize >= maxWidth) {
+                inSampleSize *= 2
+            }
+        }
+
+        options.inSampleSize = inSampleSize
+        options.inJustDecodeBounds = false
+        val inputStreamResized = context.contentResolver.openInputStream(imageUri)
+        val resizedBitmap = BitmapFactory.decodeStream(inputStreamResized, null, options)
+        inputStreamResized?.close()
+
+        return resizedBitmap
+    }
+
 
 }

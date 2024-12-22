@@ -12,9 +12,11 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.meradost.config.AppConstants
 import com.meradost.data.models.searchUser.SearchUserReqDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentSearchBinding
+import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.usersAdapter.UserItem
 import com.meradost.ui.root.adapters.usersAdapter.UsersAdapter
@@ -42,6 +44,10 @@ class SearchFragment : Fragment() {
     @Inject
     lateinit var imageLoader: ImageLoader
 
+    @Inject
+    lateinit var dataStoreManager: DataStoreManager
+    private var loggedInUserId: String? = null
+
 
     // TO DEBOUNCE SEARCH INPUT
     // DELAY FOR 500 MILLISECONDS BEFORE PERFORMING SEARCH
@@ -60,7 +66,7 @@ class SearchFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
+        loggedInUserId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
         setupAppBar()
         setupUserList()
         // LOAD USERS INITIALLY
@@ -88,11 +94,13 @@ class SearchFragment : Fragment() {
                 is NetworkResponse.Success -> {
                     // UPDATE THE USERS ADAPTER WITH NEW CONTENT
                     response.data?.let { newList ->
-                        usersAdapter.update(newItems = newList.map { UserItem.from(it) })
+                        val filteredList = newList.filter { it.id != loggedInUserId?.toInt() }
+                        usersAdapter.update(newItems = filteredList.map { UserItem.from(it) })
                     }
                 }
 
                 is NetworkResponse.Error -> {}
+                is NetworkResponse.Reset -> {}
             }
         }
     }

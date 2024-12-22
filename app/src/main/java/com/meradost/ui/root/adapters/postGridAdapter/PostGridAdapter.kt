@@ -1,5 +1,6 @@
 package com.meradost.ui.root.adapters.postGridAdapter
 
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -17,6 +18,7 @@ class PostGridAdapter(
     private val imageLoader: ImageLoader,
     private val onPostClick: (ReelItemResDto) -> Unit = {}
 ) : RecyclerView.Adapter<PostGridAdapter.PostViewHolder>() {
+    private val TAG = this::class.java.simpleName
     inner class PostViewHolder(val binding: GridListItemBinding) :
         RecyclerView.ViewHolder(binding.root)
 
@@ -29,7 +31,9 @@ class PostGridAdapter(
     override fun onBindViewHolder(holder: PostViewHolder, position: Int) {
         val item = items[position]
         // val image = item.image ?: "https://picsum.photos/200/300"
-        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}/images/${item.image}"
+        val firstImage = item.image?.split(",")?.get(0)
+        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${firstImage}"
+        Log.d(TAG, "$imageUrl")
         imageLoader.loadImage(imageUrl, holder.binding.gridImage)
         holder.binding.gridImage.setOnClickListener {
             onPostClick(item)

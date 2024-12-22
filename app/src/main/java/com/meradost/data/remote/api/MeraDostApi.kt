@@ -42,7 +42,7 @@ interface MeraDostApi {
     ): List<ReelItemResDto>
 
     // CREATE COMMENT
-    @POST(ApiUrlConstants.CREATE_COMMENTS)
+    @POST(ApiUrlConstants.ADD_COMMENTS)
     suspend fun createComment(
         @Body createCommentReqDto: CreateCommentReqDto
     ): CommentItemResDto
@@ -79,7 +79,7 @@ interface MeraDostApi {
     @Multipart
     @POST(ApiUrlConstants.POST_REEL)
     suspend fun postReel(
-        @Part image: MultipartBody.Part,
+        @Part image: List<MultipartBody.Part>?,
         @Part("reelName") reelName: RequestBody,
         @Part("date") date: RequestBody,
         @Part("description") description: RequestBody,

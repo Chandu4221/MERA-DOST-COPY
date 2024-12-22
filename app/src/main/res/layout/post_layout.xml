@@ -25,6 +25,7 @@
                 android:layout_width="@dimen/_40dp"
                 android:layout_height="@dimen/_40dp"
                 android:layout_marginEnd="@dimen/_8dp"
+                android:scaleType="centerCrop"
                 android:src="@drawable/meradostlogo"
                 app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Full" />
             <!--  POST AUTHOR NAME -->

@@ -26,13 +26,17 @@ data class PostItem(
     override val id: String get() = reelId.toString()
 
     companion object {
+        private val TAG = this::class.java.simpleName
         fun fromReelsResponseDtoToPostItem(reelsResponseDtoItem: ReelItemResDto): PostItem {
             // CONVERT REEL_ITEM_RES TO POST_CONTENT
             val postContents = mutableListOf<PostContent>()
 
             // TODO REMOVE THIS PART
-            if (reelsResponseDtoItem.image != null) {
-                postContents.add(PostContent.Image(reelsResponseDtoItem.image))
+            if (!reelsResponseDtoItem.image.isNullOrEmpty()) {
+                val imageUrls = reelsResponseDtoItem.image.split(",")
+                imageUrls.forEach { imageUrl ->
+                    postContents.add(PostContent.Image(imageUrl = imageUrl.trim()))
+                }
             } else {
                 postContents.add(PostContent.Image(imageUrl = "https://picsum.photos/seed/picsum/600"))
             }

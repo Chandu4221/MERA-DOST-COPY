@@ -6,6 +6,7 @@ import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
+import com.meradost.data.remote.dto.postReel.PostReelErrorResDto
 import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import kotlinx.coroutines.flow.Flow
@@ -47,7 +48,7 @@ interface UserRepository {
 
     // POST REEL
     suspend fun postReel(
-        image: MultipartBody.Part,
+        image: List<MultipartBody.Part>?,
         reelName: RequestBody,
         date: RequestBody,
         description: RequestBody,
@@ -55,7 +56,7 @@ interface UserRepository {
         location: RequestBody,
         tagPeople: RequestBody,
         userId: RequestBody
-    ): Flow<NetworkResponse<ResponseBody, String>>
+    ): Flow<NetworkResponse<ResponseBody, PostReelErrorResDto>>
 
     // SEARCH USER
     suspend fun searchUser(searchUserReqDto: SearchUserReqDto): Flow<NetworkResponse<List<UserResDto>, String>>

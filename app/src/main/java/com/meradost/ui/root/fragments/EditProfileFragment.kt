@@ -109,6 +109,7 @@ class EditProfileFragment : Fragment() {
                     loadingScreenManager.hideLoadingScreen()
                     setupUserInfo(it.data)
                 }
+                is NetworkResponse.Reset -> {}
             }
         }
         // UPDATE USER OBSERVERS
@@ -134,6 +135,7 @@ class EditProfileFragment : Fragment() {
                     ).show()
                     setupUserInfo(it.data)
                 }
+                is NetworkResponse.Reset -> {}
             }
         }
         //  CALL USER DETAILS API
