@@ -108,7 +108,21 @@
                 android:orientation="horizontal">
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/follow_user"
+                    android:id="@+id/following_user_btn"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="40dp"
+                    android:layout_marginVertical="@dimen/_8dp"
+                    android:layout_weight="1"
+                    android:gravity="center_horizontal"
+                    android:text="Following"
+                    android:textColor="?attr/colorOnSurface"
+                    android:visibility="gone"
+                    app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Small"
+                    app:strokeColor="?attr/colorSurfaceDim" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/follow_user_btn"
                     style="@style/Widget.Material3.Button"
                     android:layout_width="0dp"
                     android:layout_height="40dp"
@@ -123,7 +137,7 @@
                     android:layout_height="wrap_content" />
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/message_user"
+                    android:id="@+id/message_user_btn"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="0dp"
                     android:layout_height="40dp"

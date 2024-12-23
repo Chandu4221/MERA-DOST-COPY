@@ -73,7 +73,9 @@ class RegisterFragment : Fragment() {
                     // HIDE LOADING SCREEN
                     loadingScreenManager.hideLoadingScreen()
                     // NAVIGATE TO LOGIN FRAGMENT
-                    navigateToLoginFragment()
+                    // navigateToLoginFragment()
+                    // NAVIGATE TO ROOT FRAGMENT
+                    navigateToRootFragment()
                 }
 
                 is NetworkResponse.Error -> {
@@ -232,6 +234,16 @@ class RegisterFragment : Fragment() {
         findNavController().navigate(
             RegisterFragmentDirections.actionRegisterFragmentToLoginFragment(),
             navOptions
+        )
+    }
+
+    private fun navigateToRootFragment() {
+        // IF USER IS LOGGED IN NAVIGATE TO ROOT FRAGMENT
+        val navOptions = NavOptions.Builder()
+            .setPopUpTo(R.id.main_nav_graph, true)
+            .build()
+        findNavController().navigate(
+            RegisterFragmentDirections.actionRegisterFragmentToRootFragment(), navOptions
         )
     }
 

@@ -4,6 +4,7 @@ import android.util.Log
 import com.meradost.data.models.login.LoginReqDto
 import com.meradost.data.models.login.LoginResDto
 import com.meradost.data.models.register.RegisterReqDto
+import com.meradost.data.models.register.RegisterResDto
 import com.meradost.data.models.searchUser.SearchUserReqDto
 import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.api.MeraDostApi
@@ -80,7 +81,7 @@ class RemoteDataSourceImpl @Inject constructor(
     }
 
     //  REGISTER
-    override suspend fun register(registerReqDto: RegisterReqDto): String {
+    override suspend fun register(registerReqDto: RegisterReqDto): RegisterResDto {
 
         val usernameBody = registerReqDto.username.toRequestBody(MultipartBody.FORM)
         val emailBody = registerReqDto.email.toRequestBody(MultipartBody.FORM)
@@ -93,11 +94,7 @@ class RemoteDataSourceImpl @Inject constructor(
             password = passwordBody,
             fullName = fullNameBody
         )
-        return if (apiResponse.isSuccessful) {
-            apiResponse.body()?.string() ?: "Unknown error"
-        } else {
-            "Registration failed: ${apiResponse.errorBody()?.string()}"
-        }
+        return apiResponse
     }
 
     // TOKEN
@@ -114,7 +111,7 @@ class RemoteDataSourceImpl @Inject constructor(
     }
 
     override suspend fun postReel(
-        image: List<MultipartBody.Part>?,
+        images: List<MultipartBody.Part>,
         reelName: RequestBody,
         date: RequestBody,
         description: RequestBody,
@@ -125,7 +122,7 @@ class RemoteDataSourceImpl @Inject constructor(
     ): Response<ResponseBody> {
 
         val apiResponse = meraDostApi.postReel(
-            image = image,
+            image = images,
             reelName = reelName,
             date = date,
             description = description,
@@ -183,6 +180,16 @@ class RemoteDataSourceImpl @Inject constructor(
     override suspend fun reelLikes(userId: Int): List<ReelLikeItemResDto> {
         val apiResponse = meraDostApi.reelLikes(userId.toString().toRequestBody(MultipartBody.FORM))
         return apiResponse
+    }
+
+    // FOLLOW
+    override suspend fun follow(followUserId: Int): String {
+        val apiResponse = meraDostApi.follow(followUserId)
+        return if (apiResponse.isSuccessful) {
+            apiResponse.body()?.string() ?: "Unknown error"
+        } else {
+            "Failed: ${apiResponse.errorBody()?.string()}"
+        }
     }
 
 }

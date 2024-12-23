@@ -1,5 +1,8 @@
 package com.meradost.libs.dataStore
 
+import kotlinx.coroutines.flow.Flow
+import java.lang.reflect.Type
+
 /**
  * Interface for managing data store preferences.
  *
@@ -39,4 +42,21 @@ interface DataStoreManager {
      * Clears all preferences.
      * */
     suspend fun clearPreferences()
+
+    /**
+     * Saves a POJO as a JSON string.
+     *
+     * @param key - The key of the preference to save.
+     * @param value - The POJO to save as JSON.
+     * */
+    suspend fun <T> savePojo(key: String, value: T)
+
+    /**
+     * Retrieves a POJO from a JSON string as a Flow.
+     *
+     * @param key - The key of the preference to retrieve.
+     * @param pojoClass - The class of the POJO to retrieve.
+     * @return A Flow emitting the POJO.
+     * */
+    fun <T> getPojoAsFlow(key: String, type:Type): Flow<T?>
 }

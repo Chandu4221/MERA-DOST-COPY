@@ -1,7 +1,6 @@
 package com.meradost.ui
 
 import android.os.Bundle
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import com.meradost.databinding.ActivityMainBinding
 import dagger.hilt.android.AndroidEntryPoint

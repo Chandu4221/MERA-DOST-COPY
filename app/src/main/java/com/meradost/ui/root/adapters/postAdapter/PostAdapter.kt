@@ -35,6 +35,7 @@ class PostAdapter(
     private val onViewAllCommentsClick: (PostItem) -> Unit = {}
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     private val TAG = this::class.java.simpleName
+
     companion object {
         // THIS IS USED FOR PARTIAL UPDATE OF THE POST ITEM IN THE RECYCLER VIEW
         private const val LIKE_UPDATE_PAYLOAD = "LIKE_UPDATE_PAYLOAD"
@@ -132,7 +133,7 @@ class PostAdapter(
         // SETUP POST DESCRIPTION
         holder.binding.postDescription.text = item.description
 
-        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${item.photo}"
+        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${item.userPhoto}"
         Log.d(TAG, "$imageUrl")
         imageLoader.loadImage(imageUrl, holder.binding.postAuthorImage)
 

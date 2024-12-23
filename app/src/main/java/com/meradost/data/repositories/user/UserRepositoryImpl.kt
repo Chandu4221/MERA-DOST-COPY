@@ -45,17 +45,6 @@ class UserRepositoryImpl @Inject constructor(
 
 
     // GET COMMENTS BY POST ID
-//    override suspend fun getCommentsByPostId(postId: String): Flow<NetworkResponse<List<CommentItemResDto>, String>> {
-//        return flow {
-//            emit(NetworkResponse.Loading())
-//            try {
-//                val apiResponse = remoteDataSource.getCommentsByPostId(postId)
-//                emit(NetworkResponse.Success(data = apiResponse))
-//            } catch (e: Exception) {
-//                emit(NetworkResponse.Error(error = e))
-//            }
-//        }
-//    }
     override suspend fun getCommentsByPostId(postId: String): Flow<NetworkResponse<List<CommentItemResDto>, String>> {
         return handleTokenRefresh(
             dataStoreManager = dataStoreManager,
@@ -65,17 +54,6 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     // GET REELS BY USER
-//    override suspend fun getReelsByUser(userId: Int): Flow<NetworkResponse<List<UserReelsItemResDto>, String>> {
-//        return flow {
-//            emit(NetworkResponse.Loading())
-//            try {
-//                val apiResponse = remoteDataSource.getReelsByUser(userId)
-//                emit(NetworkResponse.Success(data = apiResponse))
-//            } catch (e: Exception) {
-//                emit(NetworkResponse.Error(error = e))
-//            }
-//        }
-//    }
     override suspend fun getReelsByUser(
         userId: Int,
         reelOwnerId: Int
@@ -88,17 +66,6 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     // CREATE COMMENTS
-//    override suspend fun createComment(commentReqDto: CreateCommentReqDto): Flow<NetworkResponse<CommentItemResDto, String>> {
-//        return flow {
-//            emit(NetworkResponse.Loading())
-//            try {
-//                val apiResponse = remoteDataSource.createComment(commentReqDto)
-//                emit(NetworkResponse.Success(data = apiResponse))
-//            } catch (e: Exception) {
-//                emit(NetworkResponse.Error(error = e))
-//            }
-//        }
-//    }
     override suspend fun createComment(commentReqDto: CreateCommentReqDto): Flow<NetworkResponse<CommentItemResDto, String>> {
         return handleTokenRefresh(
             dataStoreManager = dataStoreManager,
@@ -106,19 +73,8 @@ class UserRepositoryImpl @Inject constructor(
             originalApiCall = { remoteDataSource.createComment(commentReqDto) }
         )
     }
-    // GET ALL REELS
-//    override suspend fun getReels(): Flow<NetworkResponse<List<ReelItemResDto>, String>> {
-//        return flow {
-//            emit(NetworkResponse.Loading())
-//            try {
-//                val apiResponse = remoteDataSource.getAllReels()
-//                emit(NetworkResponse.Success(data = apiResponse))
-//            } catch (e: Exception) {
-//                emit(NetworkResponse.Error(error = e))
-//            }
-//        }
-//    }
 
+    // GET ALL REELS
     override suspend fun getReels(): Flow<NetworkResponse<List<ReelItemResDto>, String>> {
         return handleTokenRefresh(
             dataStoreManager = dataStoreManager,
@@ -128,17 +84,6 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     // LIST ALL USERS
-//    override suspend fun listUsers(): Flow<NetworkResponse<List<UserResDto>, String>> {
-//        return flow {
-//            emit(NetworkResponse.Loading())
-//            try {
-//                val apiResponse = remoteDataSource.listUsers()
-//                emit(NetworkResponse.Success(data = apiResponse))
-//            } catch (e: Exception) {
-//                emit(NetworkResponse.Error(error = e))
-//            }
-//        }
-//    }
     override suspend fun listUsers(): Flow<NetworkResponse<List<UserResDto>, String>> {
         return handleTokenRefresh(
             dataStoreManager = dataStoreManager,
@@ -148,21 +93,6 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     // POST LIKE
-//    override suspend fun postLike(reelId: Int): Flow<NetworkResponse<PostLikeResDto, String>> {
-//        return flow {
-//            emit(NetworkResponse.Loading())
-//            try {
-//                val userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
-//                if (userId.isNullOrEmpty()) {
-//                    throw Exception("User is null")
-//                }
-//                val apiResponse = remoteDataSource.postLike(userId.toInt(), reelId)
-//                emit(NetworkResponse.Success(data = apiResponse))
-//            } catch (e: Exception) {
-//                emit(NetworkResponse.Error(error = e))
-//            }
-//        }
-//    }
     override suspend fun postLike(reelId: Int): Flow<NetworkResponse<PostLikeResDto, String>> {
         val userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
         if (userId.isNullOrEmpty()) {
@@ -182,7 +112,7 @@ class UserRepositoryImpl @Inject constructor(
 
     // POST REEL
     override suspend fun postReel(
-        image: List<MultipartBody.Part>?,
+        images: List<MultipartBody.Part>,
         reelName: RequestBody,
         date: RequestBody,
         description: RequestBody,
@@ -194,7 +124,7 @@ class UserRepositoryImpl @Inject constructor(
         emit(NetworkResponse.Loading())
         try {
             val response = remoteDataSource.postReel(
-                image = image,
+                images = images,
                 reelName = reelName,
                 date = date,
                 description = description,
@@ -231,17 +161,6 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     // SEARCH USER
-//    override suspend fun searchUser(searchUserReqDto: SearchUserReqDto): Flow<NetworkResponse<List<UserResDto>, String>> {
-//        return flow {
-//            emit(NetworkResponse.Loading())
-//            try {
-//                val apiResponse = remoteDataSource.searchUser(searchUserReqDto)
-//                emit(NetworkResponse.Success(apiResponse))
-//            } catch (e: Exception) {
-//                emit(NetworkResponse.Error(error = e))
-//            }
-//        }
-//    }
     override suspend fun searchUser(searchUserReqDto: SearchUserReqDto): Flow<NetworkResponse<List<UserResDto>, String>> {
         return handleTokenRefresh(
             dataStoreManager = dataStoreManager,
@@ -251,17 +170,6 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     // USER DETAILS
-//    override suspend fun userDetails(username: String): Flow<NetworkResponse<UserResDto, String>> {
-//        return flow {
-//            emit(NetworkResponse.Loading())
-//            try {
-//                val apiResponse = remoteDataSource.userDetails(username)
-//                emit(NetworkResponse.Success(apiResponse))
-//            } catch (e: Exception) {
-//                emit(NetworkResponse.Error(error = e))
-//            }
-//        }
-//    }
     override suspend fun userDetails(username: String): Flow<NetworkResponse<UserResDto, String>> {
         return handleTokenRefresh(
             dataStoreManager = dataStoreManager,
@@ -270,22 +178,29 @@ class UserRepositoryImpl @Inject constructor(
         )
     }
 
+    // GET CURRENT LOGGED IN USER DETAILS
+    override suspend fun getCurrentUserDetails(): Flow<NetworkResponse<UserResDto, String>> {
+        return handleTokenRefresh(
+            dataStoreManager = dataStoreManager,
+            remoteDataSource = remoteDataSource,
+            originalApiCall = {
+                val username = dataStoreManager.getStringPreferenceKey(AppConstants.USERNAME_KEY)
+                if (username.isNullOrEmpty()) {
+                    throw Exception("User is null")
+                }
+                val response = remoteDataSource.userDetails(username = username)
+                // STORE FOLLOWERS
+                val followers = gson.toJson(response.followersUserIds)
+                dataStoreManager.saveStringPreferenceKey(
+                    key = AppConstants.FOLLOWERS_IDS_KEY,
+                    value = followers
+                )
+                response
+            }
+        )
+    }
+
     // UNLIKE POST
-//    override suspend fun unlikePost(postId: Int): Flow<NetworkResponse<String, String>> {
-//        return flow {
-//            emit(NetworkResponse.Loading())
-//            try {
-//                val userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
-//                if (userId.isNullOrEmpty()) {
-//                    throw Exception("User is null")
-//                }
-//                val apiResponse = remoteDataSource.unlikePost(userId.toInt(), postId)
-//                emit(NetworkResponse.Success(data = apiResponse))
-//            } catch (e: Exception) {
-//                emit(NetworkResponse.Error(error = e))
-//            }
-//        }
-//    }
     override suspend fun unlikePost(postId: Int): Flow<NetworkResponse<String, String>> {
         val userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
         if (userId.isNullOrEmpty()) {
@@ -304,36 +219,6 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     // UPDATE USER
-//    override suspend fun userUpdate(
-//        photo: MultipartBody.Part,
-//        username: RequestBody,
-//        email: RequestBody,
-//        password: RequestBody,
-//        fullName: RequestBody,
-//        mobileNumber: RequestBody
-//    ): Flow<NetworkResponse<UserResDto, String>> {
-//        return flow {
-//            emit(NetworkResponse.Loading())
-//            try {
-//                val userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
-//                if (userId.isNullOrEmpty()) {
-//                    throw Exception("User is null")
-//                }
-//                val response = remoteDataSource.updateUser(
-//                    photo = photo,
-//                    username = username,
-//                    email = email,
-//                    password = password,
-//                    fullName = fullName,
-//                    mobileNumber = mobileNumber,
-//                    userId = userId.toRequestBody("text/plain".toMediaTypeOrNull())
-//                )
-//                emit(NetworkResponse.Success(data = response))
-//            } catch (e: Exception) {
-//                emit(NetworkResponse.Error(error = e))
-//            }
-//        }
-//    }
     override suspend fun userUpdate(
         photo: MultipartBody.Part?,
         username: RequestBody?,
@@ -372,6 +257,17 @@ class UserRepositoryImpl @Inject constructor(
             remoteDataSource = remoteDataSource,
             originalApiCall = {
                 remoteDataSource.reelLikes(userId.toInt())
+            }
+        )
+    }
+
+    // FOLLOW
+    override suspend fun follow(followUserId: Int): Flow<NetworkResponse<String, String>> {
+        return handleTokenRefresh(
+            dataStoreManager = dataStoreManager,
+            remoteDataSource = remoteDataSource,
+            originalApiCall = {
+                remoteDataSource.follow(followUserId)
             }
         )
     }

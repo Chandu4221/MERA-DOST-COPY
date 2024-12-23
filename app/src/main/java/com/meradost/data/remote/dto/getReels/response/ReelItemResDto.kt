@@ -37,6 +37,9 @@ data class ReelItemResDto(
 
     @SerializedName("userId")
     val userId: String,
+
+    @SerializedName("userPhoto")
+    val userPhoto: String?
 ) : Parcelable, Identifiable {
     override val id: String
         get() = reelId.toString()

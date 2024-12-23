@@ -23,6 +23,7 @@ import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.postGridAdapter.PostGridAdapter
 import com.meradost.ui.utils.SpaceItemDecoration
+import com.meradost.viewModels.auth.AuthViewModel
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -49,6 +50,9 @@ class UserProfileFragment : Fragment() {
     // USER VIEW MODEL
     private val userViewModel: UserViewModel by viewModels()
 
+    // AUTH VIEW MODEL
+    private val authViewModel: AuthViewModel by viewModels()
+
     @Inject
     lateinit var imageLoader: ImageLoader
 
@@ -67,7 +71,6 @@ class UserProfileFragment : Fragment() {
         loggedInUserId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
         setupAppBar()
         setupPostGrid()
-
 
         // VIEW MODEL OBSERVERS
         userViewModel.userDetailsResult.observe(viewLifecycleOwner) {
@@ -108,6 +111,24 @@ class UserProfileFragment : Fragment() {
             }
         }
 
+        userViewModel.followResult.observe(viewLifecycleOwner) {
+            when (it) {
+                is NetworkResponse.Error -> {}
+                is NetworkResponse.Loading -> {}
+                is NetworkResponse.Success -> {
+                    userViewModel.getCurrentUserDetails()
+                }
+
+                is NetworkResponse.Reset -> {}
+                else -> {}
+            }
+        }
+
+        // OBSERVE FOLLOWERS
+        authViewModel.followerIds.observe(viewLifecycleOwner) {
+            updateFollowButton(followerIds = it)
+        }
+
         // GET USER DETAILS API CALL
         username?.let {
             userViewModel.userDetails(it)
@@ -118,6 +139,13 @@ class UserProfileFragment : Fragment() {
                 userId = loggedInUserId!!.toInt(),
                 reelOwnerId = userId!!.toInt()
             )
+        }
+        // CLICK LISTENERS
+        // FOLLOW USER API
+        binding.myProfileTopSection.followUserBtn.setOnClickListener {
+            userId?.let {
+                userViewModel.follow(followUserId = it.toInt())
+            }
         }
     }
 
@@ -165,6 +193,21 @@ class UserProfileFragment : Fragment() {
         binding.myProfileTopSection.username.text = userDetails.username
         val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userDetails.photo}"
         imageLoader.loadImage(imageUrl, binding.myProfileTopSection.userImage)
+        // IF PASSED USERID IS IN THE `followersUserIds` LIST SHOW UNFOLLOW BTN
+        // ELSE SHOW FOLLOW BTN
+
     }
+
+    private fun updateFollowButton(followerIds: List<Int>?) {
+        val isFollowing = followerIds?.contains(userId?.toInt())
+        if (isFollowing == true) {
+            binding.myProfileTopSection.followUserBtn.visibility = View.GONE
+            binding.myProfileTopSection.followingUserBtn.visibility = View.VISIBLE
+        } else {
+            binding.myProfileTopSection.followingUserBtn.visibility = View.GONE
+            binding.myProfileTopSection.followUserBtn.visibility = View.VISIBLE
+        }
+    }
+
 
 }

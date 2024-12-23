@@ -33,7 +33,7 @@ import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
-import okhttp3.RequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.FileOutputStream
@@ -67,13 +67,13 @@ class PostFragment : Fragment() {
                 imageFiles = imageUris.mapNotNull { imageUri ->
                     val fileSize = getFileSizeFromUri(imageUri)
                     if (fileSize <= MAX_FILE_SIZE) {
-                        val resizedBitmap = getResizedBitmap(
-                            imageUri,
-                            requireContext(),
-                            1024,
-                            1024
-                        )
-                        binding.postImagePreview.setImageBitmap(resizedBitmap)
+//                        val resizedBitmap = getResizedBitmap(
+//                            imageUri,
+//                            requireContext(),
+//                            1024,
+//                            1024
+//                        )
+                        binding.postImagePreview.setImageURI(imageUri)
                         getFileFromUri(imageUri)
                     } else {
                         Toast.makeText(
@@ -131,6 +131,7 @@ class PostFragment : Fragment() {
                     binding.postTagsChipGroup.removeAllViews()
                     userViewModel.peopleTagSelectedUserIds.value?.clear()
                 }
+
                 is NetworkResponse.Reset -> {}
             }
         }
@@ -169,6 +170,7 @@ class PostFragment : Fragment() {
                         }
                     }
                 }
+
                 is NetworkResponse.Reset -> {}
             }
         }
@@ -222,7 +224,9 @@ class PostFragment : Fragment() {
         return when (item.itemId) {
             R.id.menu_post_create -> {
                 // HANDLE POST CREATE ACTION
-                uploadReel(imageFiles)
+                if (imageFiles?.size!! > 0) {
+                    uploadReel(imageFiles!!)
+                }
                 true
             }
 
@@ -234,6 +238,7 @@ class PostFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        userViewModel.resetPostReel()
         _binding = null
     }
 
@@ -281,12 +286,12 @@ class PostFragment : Fragment() {
         return name
     }
 
-    private fun uploadReel(imageFiles: List<File>?) {
-        val imageParts = imageFiles?.map { imageFile ->
+    private fun uploadReel(imageFiles: List<File>) {
+        val imageParts = imageFiles.map { imageFile ->
             MultipartBody.Part.createFormData(
-                "images",
+                "image",
                 imageFile.name,
-                RequestBody.create("image/*".toMediaTypeOrNull(), imageFile)
+                imageFile.asRequestBody("image/*".toMediaTypeOrNull())
             )
         }
         val reelName = binding.postCaption.editText?.text?.trim().toString()
@@ -303,7 +308,7 @@ class PostFragment : Fragment() {
         val userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY).toString()
         val userIdPart = userId.toRequestBody("text/plain".toMediaTypeOrNull())
         userViewModel.postReel(
-            image = imageParts,
+            images = imageParts,
             reelName = reelNamePart,
             date = datePart,
             description = descriptionPart,

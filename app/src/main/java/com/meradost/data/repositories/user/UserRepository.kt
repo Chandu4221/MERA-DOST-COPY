@@ -48,7 +48,7 @@ interface UserRepository {
 
     // POST REEL
     suspend fun postReel(
-        image: List<MultipartBody.Part>?,
+        images: List<MultipartBody.Part>,
         reelName: RequestBody,
         date: RequestBody,
         description: RequestBody,
@@ -64,6 +64,9 @@ interface UserRepository {
     // USER DETAILS
     suspend fun userDetails(username: String): Flow<NetworkResponse<UserResDto, String>>
 
+    // GET CURRENT LOGGED IN USER DETAILS
+    suspend fun getCurrentUserDetails(): Flow<NetworkResponse<UserResDto, String>>
+
     // UPDATE USER
     suspend fun userUpdate(
         photo: MultipartBody.Part?,
@@ -75,5 +78,8 @@ interface UserRepository {
 
     // REEL LIKE
     suspend fun reelLikes(): Flow<NetworkResponse<List<ReelLikeItemResDto>, String>>
+
+    // FOLLOW
+    suspend fun follow(followUserId: Int): Flow<NetworkResponse<String, String>>
 
 }

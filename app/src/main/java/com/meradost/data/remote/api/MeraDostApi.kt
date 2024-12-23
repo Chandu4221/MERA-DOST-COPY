@@ -1,6 +1,7 @@
 package com.meradost.data.remote.api
 
 import com.meradost.data.models.login.LoginResDto
+import com.meradost.data.models.register.RegisterResDto
 import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
@@ -20,6 +21,14 @@ import retrofit2.http.PUT
 import retrofit2.http.Part
 
 interface MeraDostApi {
+
+    // === F ===
+    @Multipart
+    @POST(ApiUrlConstants.FOLLOW)
+    suspend fun follow(
+        @Part("followUserId") followUserId: Int
+    ): Response<ResponseBody>
+
     // === G ===
     // GET COMMENTS
     @Multipart
@@ -79,7 +88,7 @@ interface MeraDostApi {
     @Multipart
     @POST(ApiUrlConstants.POST_REEL)
     suspend fun postReel(
-        @Part image: List<MultipartBody.Part>?,
+        @Part image: List<MultipartBody.Part>,
         @Part("reelName") reelName: RequestBody,
         @Part("date") date: RequestBody,
         @Part("description") description: RequestBody,
@@ -99,7 +108,7 @@ interface MeraDostApi {
         @Part("email") email: RequestBody,
         @Part("password") password: RequestBody,
         @Part("fullName") fullName: RequestBody
-    ): Response<ResponseBody>
+    ): RegisterResDto
 
     // === T ===
     // TOKEN

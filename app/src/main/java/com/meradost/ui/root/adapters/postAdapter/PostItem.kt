@@ -20,6 +20,7 @@ data class PostItem(
     val image: String?,
     val likeCount: Int,
     var isLiked: Boolean,
+    val userPhoto:String?,
     val content: List<PostContent>,
 ) : Identifiable {
     // TODO: RECHECK THIS - WE NEED TO PASS POST_ID HERE
@@ -52,7 +53,8 @@ data class PostItem(
                 userId = reelsResponseDtoItem.userId,
                 photo = reelsResponseDtoItem.photo,
                 date = reelsResponseDtoItem.date,
-                image = reelsResponseDtoItem.image
+                image = reelsResponseDtoItem.image,
+                userPhoto = reelsResponseDtoItem.userPhoto
             )
         }
     }

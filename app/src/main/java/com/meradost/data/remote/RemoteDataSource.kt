@@ -3,6 +3,7 @@ package com.meradost.data.remote
 import com.meradost.data.models.login.LoginReqDto
 import com.meradost.data.models.login.LoginResDto
 import com.meradost.data.models.register.RegisterReqDto
+import com.meradost.data.models.register.RegisterResDto
 import com.meradost.data.models.searchUser.SearchUserReqDto
 import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.dto.common.UserResDto
@@ -39,7 +40,7 @@ interface RemoteDataSource {
     suspend fun postLike(userId: Int, reelId: Int): PostLikeResDto
 
     // REGISTER
-    suspend fun register(registerReqDto: RegisterReqDto): String
+    suspend fun register(registerReqDto: RegisterReqDto): RegisterResDto
 
     // TOKEN
     suspend fun token(tokenReqDto: TokenReqDto): String
@@ -49,7 +50,7 @@ interface RemoteDataSource {
 
     // POST REEL
     suspend fun postReel(
-        image: List<MultipartBody.Part>?,
+        images: List<MultipartBody.Part>,
         reelName: RequestBody,
         date: RequestBody,
         description: RequestBody,
@@ -81,5 +82,9 @@ interface RemoteDataSource {
 
     // REEL LIKES
     suspend fun reelLikes(userId: Int): List<ReelLikeItemResDto>
+
+    // FOLLOW
+    suspend fun follow(followUserId: Int): String
+
 
 }

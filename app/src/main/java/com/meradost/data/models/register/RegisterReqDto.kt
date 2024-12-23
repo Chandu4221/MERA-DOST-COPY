@@ -6,15 +6,15 @@ data class RegisterReqDto(
     @SerializedName("username")
     val username: String,
 
-    @SerializedName("password")
-    val password: String,
-
     @SerializedName("email")
     val email: String,
 
-    @SerializedName("mobile")
-    val mobile: String,
+    @SerializedName("password")
+    val password: String,
 
     @SerializedName("fullName")
-    val fullName: String
+    val fullName: String,
+
+    @SerializedName("mobile")
+    val mobile: String,
 )

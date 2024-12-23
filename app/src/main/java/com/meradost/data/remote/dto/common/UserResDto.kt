@@ -30,4 +30,10 @@ data class UserResDto(
 
     @SerializedName("fullName")
     val fullName: String,
+
+    @SerializedName("follower")
+    val follower: List<Int>,
+
+    @SerializedName("followersUserIds")
+    val followersUserIds: List<Int>,
 ) : Parcelable

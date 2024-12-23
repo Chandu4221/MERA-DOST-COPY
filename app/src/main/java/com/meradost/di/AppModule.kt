@@ -9,6 +9,7 @@ import com.github.marlonlom.utilities.timeago.TimeAgoMessages
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.database.FirebaseDatabase
 import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 import com.meradost.di.qualifiers.TimeAgoFormatter
 import com.meradost.libs.base64Encoder.Base64Encoder
 import dagger.Module
@@ -68,7 +69,7 @@ object AppModule {
     @Provides
     @Singleton
     fun providesGson(): Gson {
-        return Gson()
+        return GsonBuilder().create()
     }
 
 

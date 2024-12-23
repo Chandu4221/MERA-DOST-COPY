@@ -3,13 +3,18 @@ package com.meradost.viewModels.auth
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
+import com.google.gson.reflect.TypeToken
+import com.meradost.config.AppConstants
 import com.meradost.data.models.login.LoginReqDto
 import com.meradost.data.models.login.LoginResDto
 import com.meradost.data.models.register.RegisterReqDto
+import com.meradost.data.models.register.RegisterResDto
 import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.data.repositories.auth.AuthRepository
+import com.meradost.libs.dataStore.DataStoreManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -17,7 +22,8 @@ import javax.inject.Inject
 
 @HiltViewModel
 class AuthViewModel @Inject constructor(
-    private val authRepository: AuthRepository
+    private val authRepository: AuthRepository,
+    private val dataStoreManager: DataStoreManager
 ) : ViewModel() {
 
     // CLASS NAME TAG USED FOR LOGGING PURPOSE
@@ -25,8 +31,8 @@ class AuthViewModel @Inject constructor(
 
     // ======= REGISTER ==========
     // REGISTER RESPONSE LIVE DATA
-    private val _registerResponse = MutableLiveData<NetworkResponse<String, String>>()
-    val registerResponse: LiveData<NetworkResponse<String, String>> get() = _registerResponse
+    private val _registerResponse = MutableLiveData<NetworkResponse<RegisterResDto, String>>()
+    val registerResponse: LiveData<NetworkResponse<RegisterResDto, String>> get() = _registerResponse
 
     // HANDLE REGISTER
     fun handleRegister(registerReqDto: RegisterReqDto) {
@@ -135,5 +141,12 @@ class AuthViewModel @Inject constructor(
     fun resetLogin() {
         _loginResponse.postValue(NetworkResponse.Reset())
     }
+
+    // OBSERVE THE FOLLOWERS FROM DATA STORE
+    val followerIds: LiveData<List<Int>?> = dataStoreManager.getPojoAsFlow<List<Int>>(
+        AppConstants.FOLLOWERS_IDS_KEY,
+        object : TypeToken<List<Int>>() {}.type
+    ).asLiveData()
+
 
 }

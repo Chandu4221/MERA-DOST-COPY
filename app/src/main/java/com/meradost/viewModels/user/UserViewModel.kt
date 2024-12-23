@@ -235,7 +235,7 @@ class UserViewModel @Inject constructor(
         MutableLiveData<NetworkResponse<ResponseBody, PostReelErrorResDto>>()
     val postReelResults: LiveData<NetworkResponse<ResponseBody, PostReelErrorResDto>> get() = _postReelResults
     fun postReel(
-        image: List<MultipartBody.Part>?,
+        images: List<MultipartBody.Part>,
         reelName: RequestBody,
         date: RequestBody,
         description: RequestBody,
@@ -246,7 +246,7 @@ class UserViewModel @Inject constructor(
     ) {
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.postReel(
-                image = image,
+                images = images,
                 reelName = reelName,
                 date = date,
                 description = description,
@@ -479,6 +479,39 @@ class UserViewModel @Inject constructor(
         _userDetailsResult.postValue(NetworkResponse.Reset())
     }
 
+    // ========== GET CURRENT LOGGED IN USER DETAILS ==========
+    private val _currentUserDetailsResult =
+        MutableLiveData<NetworkResponse<UserResDto, String>>()
+    val currentUserDetailsResult: LiveData<NetworkResponse<UserResDto, String>> get() = _currentUserDetailsResult
+    fun getCurrentUserDetails() {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.getCurrentUserDetails().collect {
+                when (it) {
+                    is NetworkResponse.Loading -> {
+                        _currentUserDetailsResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Success -> {
+                        _currentUserDetailsResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Error -> {
+                        _currentUserDetailsResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Reset -> {
+                        _currentUserDetailsResult.postValue(it)
+                    }
+                }
+            }
+        }
+    }
+
+    fun resetCurrentUser() {
+        _currentUserDetailsResult.postValue(NetworkResponse.Reset())
+    }
+
+
     // ========== UPDATE USER ==========
     private val _userUpdateResult = MutableLiveData<NetworkResponse<UserResDto, String>>()
     val userUpdateResult: LiveData<NetworkResponse<UserResDto, String>> get() = _userUpdateResult
@@ -556,6 +589,35 @@ class UserViewModel @Inject constructor(
 
     fun resetLikes() {
         _reelLikesResult.postValue(NetworkResponse.Reset())
+    }
+
+    // ========== FOLLOW ==========
+    private val _followResult = MutableLiveData<NetworkResponse<String, String>>()
+    val followResult: LiveData<NetworkResponse<String, String>> get() = _followResult
+    fun follow(followUserId: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.follow(followUserId).collect {
+                when (it) {
+                    is NetworkResponse.Loading -> {
+                        _followResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Success -> {
+                        _followResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Error -> {
+                        _followResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Reset -> {
+                        _followResult.postValue(it)
+                    }
+
+                    else -> {}
+                }
+            }
+        }
     }
 
 }
