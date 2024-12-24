@@ -21,5 +21,5 @@ data class LoginResDto(
     val email: String,
 
     @SerializedName("followersUserIds")
-    val followersUserIds: String,
+    val followersUserIds: List<Int>,
 )

@@ -17,6 +17,7 @@ import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
+import com.meradost.BuildConfig
 import com.meradost.R
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.utils.NetworkResponse
@@ -182,6 +183,11 @@ class PostDetailFragment : Fragment() {
         binding.postDetail.postLikeCount.text = "${postItem.likeCount} Likes"
         // POST DESCRIPTION
         binding.postDetail.postDescription.text = postItem.description
+        // POST AUTHOR IMAGE
+        postItem.userPhoto?.let {
+            val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${it}"
+            imageLoader.loadImage(imageUrl, binding.postDetail.postAuthorImage)
+        }
         // POSTED DATE
         binding.postDetail.postDate.text =
             formatTimeAgo(dateString = postItem.date, timeAgoFormatter = timeAgoFormatter)
