@@ -18,6 +18,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
@@ -130,6 +131,7 @@ class PostFragment : Fragment() {
                     // CLEAR THE TAGS ADAPTER
                     binding.postTagsChipGroup.removeAllViews()
                     userViewModel.peopleTagSelectedUserIds.value?.clear()
+                    navigateToHome()
                 }
 
                 is NetworkResponse.Reset -> {}
@@ -224,7 +226,7 @@ class PostFragment : Fragment() {
         return when (item.itemId) {
             R.id.menu_post_create -> {
                 // HANDLE POST CREATE ACTION
-                if (imageFiles?.size!! > 0) {
+                if (!imageFiles.isNullOrEmpty() && imageFiles?.size!! > 0) {
                     uploadReel(imageFiles!!)
                 }
                 true
@@ -363,6 +365,17 @@ class PostFragment : Fragment() {
         inputStreamResized?.close()
 
         return resizedBitmap
+    }
+
+    private fun navigateToHome() {
+        // NAVIGATE TO HOME CLEARING BACKSTACK
+        val navOptions = NavOptions.Builder()
+            .setPopUpTo(R.id.root_nav_graph, true) // Adjust this according to your nav graph ID
+            .build()
+        findNavController().navigate(
+            PostFragmentDirections.actionNavigationPostToNavigationHome(),
+            navOptions
+        )
     }
 
 

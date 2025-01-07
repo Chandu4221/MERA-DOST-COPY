@@ -6,7 +6,7 @@ package com.meradost.data.remote.api
  * */
 
 object ApiUrlConstants {
-    private const val API_V1 = "mera/api/v1"
+    private const val API_V1 = "api/v1"
 
     // === F ===
     const val FOLLOW = "${API_V1}/follow"

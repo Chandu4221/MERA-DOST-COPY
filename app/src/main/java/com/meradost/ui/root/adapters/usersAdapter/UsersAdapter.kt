@@ -7,9 +7,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.meradost.BuildConfig
 import com.meradost.databinding.UserSearchListItemBinding
 import com.meradost.libs.imageLoader.ImageLoader
+import com.meradost.ui.utils.createInitialsDrawable
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 
-class UsersAdapter(
+class  UsersAdapter(
     private var items: List<UserItem>,
     private val imageLoader: ImageLoader,
     private val onUserItemClick: (user: UserItem) -> Unit = {}
@@ -27,10 +28,22 @@ class UsersAdapter(
 
     override fun onBindViewHolder(holder: UserSearchViewHolder, position: Int) {
         val userItem = items[position]
+        // SET USERNAME
         holder.binding.userName.text = userItem.user.username
+        // SET FULL NAME
         holder.binding.userFullName.text = userItem.user.fullName
+        // SET USER IMAGE
         val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userItem.user.photo}"
-        imageLoader.loadImage(imageUrl, holder.binding.userImage)
+        // SET USER IMAGE
+        if(userItem.user.photo.isNullOrEmpty()){
+            val initials = userItem.user.username.first().uppercaseChar().toString()
+            val initialsDrawable = createInitialsDrawable(holder.binding.userImage.context, initials)
+            holder.binding.userImage.setImageDrawable(initialsDrawable)
+        }
+        else{
+            imageLoader.loadImage(imageUrl, holder.binding.userImage)
+        }
+
         // SET THE CLICK LISTENER FOR THE ITEM
         holder.binding.root.setOnClickListener { onUserItemClick(userItem) }
     }

@@ -23,6 +23,7 @@ import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.postGridAdapter.PostGridAdapter
 import com.meradost.ui.utils.SpaceItemDecoration
+import com.meradost.ui.utils.createInitialsDrawable
 import com.meradost.viewModels.auth.AuthViewModel
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -189,13 +190,20 @@ class UserProfileFragment : Fragment() {
     }
 
     private fun setupLayoutData(userDetails: UserResDto) {
+        // SETUP USERNAME
         binding.toolbar.title = userDetails.username
+        // SETUP FULL NAME
         binding.myProfileTopSection.username.text = userDetails.username
+        // SETUP USER IMAGE
         val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userDetails.photo}"
-        imageLoader.loadImage(imageUrl, binding.myProfileTopSection.userImage)
-        // IF PASSED USERID IS IN THE `followersUserIds` LIST SHOW UNFOLLOW BTN
-        // ELSE SHOW FOLLOW BTN
-
+        if (userDetails.photo.isNullOrEmpty()) {
+            val initials = userDetails.username.first().uppercaseChar().toString()
+            val initialsDrawable =
+                createInitialsDrawable(binding.myProfileTopSection.userImage.context, initials)
+            binding.myProfileTopSection.userImage.setImageDrawable(initialsDrawable)
+        } else {
+            imageLoader.loadImage(imageUrl, binding.myProfileTopSection.userImage)
+        }
     }
 
     private fun updateFollowButton(followerIds: List<Int>?) {

@@ -9,7 +9,7 @@ import kotlinx.parcelize.Parcelize
 @Parcelize
 data class ReelLikeItemResDto(
     @SerializedName("likeByUserPhoto")
-    val likeByUserPhoto: String,
+    val likeByUserPhoto: String?,
 
     @SerializedName("likeId")
     val likeId: Int,

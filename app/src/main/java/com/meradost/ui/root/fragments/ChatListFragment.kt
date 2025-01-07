@@ -83,7 +83,6 @@ class ChatListFragment : Fragment() {
         userViewModel.userListResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Loading -> {}
-
                 is NetworkResponse.Success -> {
                     it.data?.let { usersListRes ->
                         when (chatType) {
@@ -107,12 +106,10 @@ class ChatListFragment : Fragment() {
                         }
                     }
                 }
-
                 is NetworkResponse.Error -> {
                     Toast.makeText(requireContext(), "Could not load users", Toast.LENGTH_SHORT)
                         .show()
                 }
-
                 else -> {}
             }
         }

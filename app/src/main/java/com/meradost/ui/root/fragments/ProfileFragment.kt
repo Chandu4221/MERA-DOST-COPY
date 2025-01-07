@@ -26,6 +26,7 @@ import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.postGridAdapter.PostGridAdapter
 import com.meradost.ui.utils.SpaceItemDecoration
+import com.meradost.ui.utils.createInitialsDrawable
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -191,8 +192,17 @@ class ProfileFragment : Fragment() {
             // SET THE USERNAME
             binding.profileTopSection.username.text = it.username
             // SET THE FULL NAME
-            val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${it.photo}"
-            imageLoader.loadImage(imageUrl, binding.profileTopSection.userImage)
+            // SETUP USER IMAGE
+            val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${data.photo}"
+            if (data.photo.isNullOrEmpty()) {
+                val initials = data.username.first().uppercaseChar().toString()
+                val initialsDrawable =
+                    createInitialsDrawable(binding.profileTopSection.userImage.context, initials)
+                binding.profileTopSection.userImage.setImageDrawable(initialsDrawable)
+            } else {
+                imageLoader.loadImage(imageUrl, binding.profileTopSection.userImage)
+            }
+
         }
     }
 }

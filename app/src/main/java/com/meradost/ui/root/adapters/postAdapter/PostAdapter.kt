@@ -2,7 +2,6 @@ package com.meradost.ui.root.adapters.postAdapter
 
 import android.content.res.ColorStateList
 import android.graphics.Color
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -16,6 +15,7 @@ import com.meradost.databinding.PostLayoutBinding
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.root.adapters.postContentAdapter.PostContentAdapter
+import com.meradost.ui.utils.createInitialsDrawable
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 import com.meradost.ui.utils.formatTimeAgo
 import com.meradost.ui.utils.getMaterialColor
@@ -133,9 +133,16 @@ class PostAdapter(
         // SETUP POST DESCRIPTION
         holder.binding.postDescription.text = item.description
 
+        // SET USER IMAGE
         val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${item.userPhoto}"
-        Log.d(TAG, "$imageUrl")
-        imageLoader.loadImage(imageUrl, holder.binding.postAuthorImage)
+        if (item.userPhoto.isNullOrEmpty()) {
+            val initials = item.username.first().uppercaseChar().toString()
+            val initialsDrawable =
+                createInitialsDrawable(holder.binding.postAuthorImage.context, initials)
+            holder.binding.postAuthorImage.setImageDrawable(initialsDrawable)
+        } else {
+            imageLoader.loadImage(imageUrl, holder.binding.postAuthorImage)
+        }
 
         // POSTED DATE
         holder.binding.postDate.text =

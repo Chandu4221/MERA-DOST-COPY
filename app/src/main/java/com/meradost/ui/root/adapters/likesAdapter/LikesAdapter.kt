@@ -9,6 +9,7 @@ import com.meradost.BuildConfig
 import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
 import com.meradost.databinding.LikeListItemBinding
 import com.meradost.libs.imageLoader.ImageLoader
+import com.meradost.ui.utils.createInitialsDrawable
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 
 class LikesAdapter(
@@ -29,9 +30,19 @@ class LikesAdapter(
 
     override fun onBindViewHolder(holder: LikeViewHolder, position: Int) {
         val like = items[position]
+        // SET USER IMAGE
         val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${like.likeByUserPhoto}"
-        Log.d(TAG, "IMAGE_URL ${imageUrl}")
-        imageLoader.loadImage(imageUrl, holder.binding.userImage)
+        // SET USER IMAGE
+        if(like.likeByUserPhoto.isNullOrEmpty()){
+            val initials = like.likedByUserName.first().uppercaseChar().toString()
+            val initialsDrawable = createInitialsDrawable(holder.binding.userImage.context, initials)
+            holder.binding.userImage.setImageDrawable(initialsDrawable)
+        }
+        else{
+            imageLoader.loadImage(imageUrl, holder.binding.userImage)
+        }
+
+
         holder.binding.userName.text = like.likedByUserName
         holder.binding.userMsg.text = "${like.likedByUserName} Liked your post"
         holder.binding.postImage.setOnClickListener {

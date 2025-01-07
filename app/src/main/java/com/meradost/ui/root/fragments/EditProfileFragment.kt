@@ -149,6 +149,7 @@ class EditProfileFragment : Fragment() {
         binding.dateOfBirth.editText?.setOnClickListener {
             showDatePickerDialog()
         }
+
     }
 
 

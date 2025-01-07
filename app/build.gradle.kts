@@ -17,8 +17,8 @@ android {
         applicationId = "com.meradost"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 4 // VERSION UPDATED ON 1-JAN-25
+        versionName = "1.0.1" // VERSION UPDATED ON 1-JAN-25
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -32,13 +32,19 @@ android {
             )
 
             // TODO: REPLACE THIS URL
-            buildConfigField("String", "BASE_URL", "\"http://198.38.84.33:8080/\"")
-            buildConfigField("String", "IMAGE_BASE_URL", "\"http://198.38.84.33/\"")
+//            buildConfigField("String", "BASE_URL", "\"http://198.38.84.33:8080/meradost/\"")
+//            buildConfigField("String", "IMAGE_BASE_URL", "\"http://198.38.84.33/\"")
+            buildConfigField("String", "BASE_URL", "\"http://www.meradost.co/meradost/\"")
+            buildConfigField("String", "IMAGE_BASE_URL", "\"http://www.meradost.co/\"")
+
         }
         debug {
             // TODO: REPLACE THIS URL
-            buildConfigField("String", "BASE_URL", "\"http://198.38.84.33:8080/\"")
-            buildConfigField("String", "IMAGE_BASE_URL", "\"http://198.38.84.33/\"")
+//            buildConfigField("String", "BASE_URL", "\"http://198.38.84.33:8080/meradost/\"")
+//            buildConfigField("String", "IMAGE_BASE_URL", "\"http://198.38.84.33/\"")
+            buildConfigField("String", "BASE_URL", "\"http://www.meradost.co/meradost/\"")
+            buildConfigField("String", "IMAGE_BASE_URL", "\"http://www.meradost.co/\"")
+
         }
     }
     compileOptions {

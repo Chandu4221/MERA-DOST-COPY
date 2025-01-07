@@ -189,15 +189,4 @@ class ChatMessagesFragment : Fragment() {
             binding.chatMsgsRecyclerView.adapter = chatMsgsAdapter
         }
     }
-
-    // ADJUST RESIZE
-    private fun adjustResize() {
-        activity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-    }
-
-    // ADJUST PAN
-    private fun adjustPan() {
-        // ADJUST WINDOW_SOFT_INPUT_MODE TO ADJUST RESIZE
-        activity?.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
-    }
 }

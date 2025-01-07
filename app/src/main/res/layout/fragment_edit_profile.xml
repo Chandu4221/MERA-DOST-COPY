@@ -56,6 +56,26 @@
                     android:text="Change Profile Photo"
                     android:textColor="?attr/colorSurfaceDim" />
 
+                <!-- EMAIL -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/email"
+                    style="?attr/textInputFilledStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="Email"
+                    app:errorEnabled="true"
+                    app:hintEnabled="true">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@android:color/transparent"
+                        android:clickable="false"
+                        android:focusable="false"
+                        android:singleLine="true"
+                        android:textIsSelectable="false" />
+                </com.google.android.material.textfield.TextInputLayout>
+
                 <!-- NAME -->
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/fullName"
@@ -108,22 +128,7 @@
                         android:singleLine="true" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- EMAIL -->
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/email"
-                    style="?attr/textInputFilledStyle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Email"
-                    app:errorEnabled="true"
-                    app:hintEnabled="true">
 
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:background="@android:color/transparent"
-                        android:singleLine="true" />
-                </com.google.android.material.textfield.TextInputLayout>
                 <!-- GENDER -->
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/gender"

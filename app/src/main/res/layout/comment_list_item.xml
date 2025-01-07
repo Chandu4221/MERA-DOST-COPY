@@ -6,6 +6,7 @@
     android:paddingHorizontal="@dimen/_16dp">
 
     <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/user_image"
         android:layout_width="@dimen/_36dp"
         android:layout_height="@dimen/_36dp"
         android:layout_marginRight="@dimen/_8dp"
