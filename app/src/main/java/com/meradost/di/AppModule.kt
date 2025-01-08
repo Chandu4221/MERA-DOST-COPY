@@ -8,6 +8,7 @@ import com.github.marlonlom.utilities.timeago.TimeAgo
 import com.github.marlonlom.utilities.timeago.TimeAgoMessages
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.messaging.FirebaseMessaging
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.meradost.di.qualifiers.TimeAgoFormatter
@@ -57,6 +58,12 @@ object AppModule {
     @Singleton
     fun providesFirebaseCrashlytics(): FirebaseCrashlytics {
         return FirebaseCrashlytics.getInstance()
+    }
+
+    @Provides
+    @Singleton
+    fun providesFirebaseMessaging(): FirebaseMessaging {
+        return FirebaseMessaging.getInstance()
     }
 
     // PROVIDERS BASE64 ENCODER

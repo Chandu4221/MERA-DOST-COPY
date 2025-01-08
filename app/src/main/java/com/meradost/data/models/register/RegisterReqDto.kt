@@ -17,4 +17,8 @@ data class RegisterReqDto(
 
     @SerializedName("mobile")
     val mobile: String,
+
+    @SerializedName("token")
+    val fcmToken: String?
+
 )

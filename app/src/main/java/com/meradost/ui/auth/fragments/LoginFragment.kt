@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavOptions
@@ -24,6 +25,7 @@ import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.dataValidation.DataValidationManager
 import com.meradost.libs.loadingScreen.LoadingScreenManager
 import com.meradost.ui.utils.hideKeyboard
+import com.meradost.viewModels.AppViewModel
 import com.meradost.viewModels.auth.AuthViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +51,11 @@ class LoginFragment : Fragment() {
 
     // AUTH VIEW MODEL
     private val authViewModel: AuthViewModel by viewModels()
+
+    // APP VIEW MODEL
+    private val appViewModel: AppViewModel by activityViewModels()
+    private var fcmToken: String? = null
+
 
     // LOADING SCREEN DIALOG
     private lateinit var loadingScreenManager: LoadingScreenManager
@@ -101,6 +108,10 @@ class LoginFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // OBSERVE APP VIEWMODEL FOR FCM TOKEN
+        appViewModel.fcmToken.observe(viewLifecycleOwner) {
+            fcmToken = it
+        }
 
         // OBSERVE THE CHANGES IN LOGIN RESPONSE
         authViewModel.loginResponse.observe(viewLifecycleOwner) {
@@ -124,6 +135,7 @@ class LoginFragment : Fragment() {
                     Toast.makeText(requireContext(), "${it.errorData}", Toast.LENGTH_SHORT)
                         .show()
                 }
+
                 is NetworkResponse.Reset -> {}
             }
         }
@@ -155,7 +167,13 @@ class LoginFragment : Fragment() {
             requireContext().hideKeyboard(binding.root)
 
             // LOGIN API CALL
-            authViewModel.handleLogin(LoginReqDto(username = username, password = password))
+            authViewModel.handleLogin(
+                LoginReqDto(
+                    username = username,
+                    password = password,
+                    fcmToken = fcmToken
+                )
+            )
         }
         // FORGOT PASSWORD BUTTON CLICK
         binding.forgotPassBtn.setOnClickListener {

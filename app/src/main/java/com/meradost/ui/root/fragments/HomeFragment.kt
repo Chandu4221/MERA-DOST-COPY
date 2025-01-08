@@ -1,5 +1,8 @@
 package com.meradost.ui.root.fragments
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -8,6 +11,8 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -61,6 +66,20 @@ class HomeFragment : Fragment() {
     private var loggedInUserId: String? = null
 
     private lateinit var postAdapter: PostAdapter
+
+    private val requestNotificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
+            if (isGranted) {
+                // PERMISSION GRANTED
+            } else {
+                // PERMISSION DENIED SHOW MESSAGE
+                Toast.makeText(
+                    requireContext(),
+                    "Notification permission denied",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -236,5 +255,20 @@ class HomeFragment : Fragment() {
         )
     }
 
+    // NOTIFICATION PERMISSION
+    private fun checkNotificationPermission() {
+        if (ContextCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            // REQUEST THE PERMISSION
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        } else {
+            // PERMISSION ALREADY GRANTED
+        }
+    }
 
 }

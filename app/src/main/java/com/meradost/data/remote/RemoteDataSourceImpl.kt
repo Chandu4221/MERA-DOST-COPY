@@ -64,7 +64,12 @@ class RemoteDataSourceImpl @Inject constructor(
     override suspend fun login(loginReqDto: LoginReqDto): LoginResDto {
         val usernameBody = loginReqDto.username.toRequestBody(MultipartBody.FORM)
         val passwordBody = loginReqDto.password.toRequestBody(MultipartBody.FORM)
-        val apiResponse = meraDostApi.login(usernameBody, passwordBody);
+        val fcmTokenBody = loginReqDto.fcmToken?.toRequestBody(MultipartBody.FORM)
+        val apiResponse = meraDostApi.login(
+            username = usernameBody,
+            password = passwordBody,
+            fcmToken = fcmTokenBody
+        );
         return apiResponse;
     }
 
@@ -87,12 +92,16 @@ class RemoteDataSourceImpl @Inject constructor(
         val emailBody = registerReqDto.email.toRequestBody(MultipartBody.FORM)
         val passwordBody = registerReqDto.password.toRequestBody(MultipartBody.FORM)
         val fullNameBody = registerReqDto.fullName.toRequestBody(MultipartBody.FORM)
+        val mobileBody = registerReqDto.mobile.toRequestBody(MultipartBody.FORM)
+        val fcmTokenBody = registerReqDto.fcmToken?.toRequestBody(MultipartBody.FORM)
+
         Log.d(TAG, "REGISTER REQ: $registerReqDto")
         val apiResponse = meraDostApi.register(
             username = usernameBody,
             email = emailBody,
             password = passwordBody,
-            fullName = fullNameBody
+            fullName = fullNameBody,
+            fcmToken = fcmTokenBody
         )
         return apiResponse
     }

@@ -30,6 +30,7 @@
         android:layout_height="@dimen/_40dp"
         android:layout_marginStart="@dimen/_8dp"
         android:src="@drawable/meradostlogo"
+        android:visibility="gone"
         app:shapeAppearance="@style/ShapeAppearance.Material3.Corner.Full" />
 
 

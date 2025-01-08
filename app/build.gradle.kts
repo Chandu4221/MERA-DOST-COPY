@@ -17,7 +17,7 @@ android {
         applicationId = "com.meradost"
         minSdk = 24
         targetSdk = 34
-        versionCode = 4 // VERSION UPDATED ON 1-JAN-25
+        versionCode = 5 // VERSION UPDATED ON 8-JAN-25
         versionName = "1.0.1" // VERSION UPDATED ON 1-JAN-25
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -34,16 +34,16 @@ android {
             // TODO: REPLACE THIS URL
 //            buildConfigField("String", "BASE_URL", "\"http://198.38.84.33:8080/meradost/\"")
 //            buildConfigField("String", "IMAGE_BASE_URL", "\"http://198.38.84.33/\"")
-            buildConfigField("String", "BASE_URL", "\"http://www.meradost.co/meradost/\"")
-            buildConfigField("String", "IMAGE_BASE_URL", "\"http://www.meradost.co/\"")
+            buildConfigField("String", "BASE_URL", "\"https://www.meradost.co/meradost/\"")
+            buildConfigField("String", "IMAGE_BASE_URL", "\"https://www.meradost.co/\"")
 
         }
         debug {
             // TODO: REPLACE THIS URL
 //            buildConfigField("String", "BASE_URL", "\"http://198.38.84.33:8080/meradost/\"")
 //            buildConfigField("String", "IMAGE_BASE_URL", "\"http://198.38.84.33/\"")
-            buildConfigField("String", "BASE_URL", "\"http://www.meradost.co/meradost/\"")
-            buildConfigField("String", "IMAGE_BASE_URL", "\"http://www.meradost.co/\"")
+            buildConfigField("String", "BASE_URL", "\"https://www.meradost.co/meradost/\"")
+            buildConfigField("String", "IMAGE_BASE_URL", "\"https://www.meradost.co/\"")
 
         }
     }
@@ -91,9 +91,10 @@ dependencies {
 
     // === F ===
     // FIREBASE BOM
-    implementation(platform(libs.firebase.bom))
+    implementation(platform(libs.google.firebase.bom))
     implementation(libs.google.firebase.database)
-    implementation(libs.firebase.crashlytics)
+    implementation(libs.google.firebase.crashlytics)
+    implementation(libs.google.firebase.messaging)
 
 //    implementation(libs.firebase.database)
 
@@ -113,9 +114,16 @@ dependencies {
     // KOTLIN COROUTINES
     implementation(libs.kotlinx.coroutines.android)
 
+    implementation(libs.androidx.fragment.ktx)
+    implementation(libs.androidx.activity.ktx)
+
+
+
     // === L ===
     // LIVE DATA
     implementation(libs.androidx.lifecycle.livedata.ktx)
+    implementation(libs.androidx.lifecycle.viewmodel.savedstate)
+
 
     // === M ===
     // MATERIAL DESIGN (MANDATORY)

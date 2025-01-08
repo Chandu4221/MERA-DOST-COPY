@@ -7,5 +7,8 @@ data class LoginReqDto(
     val username: String,
 
     @SerializedName("password")
-    val password: String
+    val password: String,
+
+    @SerializedName("token")
+    val fcmToken: String?
 )

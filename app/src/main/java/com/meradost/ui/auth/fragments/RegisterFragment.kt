@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
@@ -20,6 +21,7 @@ import com.meradost.databinding.FragmentRegisterBinding
 import com.meradost.libs.dataValidation.DataValidationManager
 import com.meradost.libs.loadingScreen.LoadingScreenManager
 import com.meradost.ui.utils.hideKeyboard
+import com.meradost.viewModels.AppViewModel
 import com.meradost.viewModels.auth.AuthViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -42,6 +44,12 @@ class RegisterFragment : Fragment() {
     // AUTH VIEW MODEL
     private val authViewModel: AuthViewModel by viewModels()
 
+    // APP VIEW MODEL
+    private val appViewModel: AppViewModel by activityViewModels()
+    private var fcmToken: String? = null
+
+
+
     // LOADING SCREEN MANAGER
     private lateinit var loadingScreenManager: LoadingScreenManager
 
@@ -58,6 +66,12 @@ class RegisterFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        // OBSERVE APP VIEWMODEL FOR FCM TOKEN
+        appViewModel.fcmToken.observe(viewLifecycleOwner) {
+            fcmToken = it
+        }
+
         // SET THE EMAIL ID FROM NAVIGATION ARGS IN TEXT INPUT LAYOUT
         binding.email.editText?.setText(args.email);
 
@@ -214,7 +228,8 @@ class RegisterFragment : Fragment() {
                     password = password,
                     email = email,
                     mobile = mobile,
-                    fullName = fullName
+                    fullName = fullName,
+                    fcmToken = fcmToken
                 )
             )
         }

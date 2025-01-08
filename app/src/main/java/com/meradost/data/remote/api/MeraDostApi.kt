@@ -76,7 +76,8 @@ interface MeraDostApi {
     @POST(ApiUrlConstants.LOGIN)
     suspend fun login(
         @Part("username") username: RequestBody,
-        @Part("password") password: RequestBody
+        @Part("password") password: RequestBody,
+        @Part("token") fcmToken: RequestBody?
     ): LoginResDto
 
     // LIST USERS
@@ -107,7 +108,8 @@ interface MeraDostApi {
         @Part("username") username: RequestBody,
         @Part("email") email: RequestBody,
         @Part("password") password: RequestBody,
-        @Part("fullName") fullName: RequestBody
+        @Part("fullName") fullName: RequestBody,
+        @Part("token") fcmToken: RequestBody?
     ): RegisterResDto
 
     // === T ===

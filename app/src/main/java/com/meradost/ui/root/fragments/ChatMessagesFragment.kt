@@ -5,7 +5,6 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
@@ -20,11 +19,14 @@ import com.google.firebase.database.DatabaseError
 import com.google.firebase.database.DatabaseReference
 import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.database.ValueEventListener
+import com.meradost.BuildConfig
 import com.meradost.config.AppConstants
 import com.meradost.data.firebaseModels.ChatFB
 import com.meradost.databinding.FragmentChatMessagesBinding
 import com.meradost.libs.dataStore.DataStoreManager
+import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.chatMessageAdapter.ChatMessageAdapter
+import com.meradost.ui.utils.createInitialsDrawable
 import com.meradost.utils.SoftInputUtils
 import com.meradost.utils.generateUniqueChatId
 import dagger.hilt.android.AndroidEntryPoint
@@ -54,6 +56,9 @@ class ChatMessagesFragment : Fragment() {
     // DATA STORE MANAGER
     @Inject
     lateinit var dataStoreManager: DataStoreManager
+
+    @Inject
+    lateinit var imageLoader: ImageLoader
 
 
     // FIREBASE DATABASE
@@ -172,6 +177,18 @@ class ChatMessagesFragment : Fragment() {
         // SET THE RECEIVER NAME IN THE TOOLBAR
         Log.d(TAG, "USER_ITEM $userItem")
         binding.receiverFullName.text = userItem.user.username
+        // SET USER IMAGE
+        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userItem.user.photo}"
+
+        // SET USER IMAGE IN THE APP BAR
+        if (userItem.user.photo.isNullOrEmpty()) {
+            val initials = userItem.user.username.first().uppercaseChar().toString()
+            val initialsDrawable =
+                createInitialsDrawable(binding.receiverProfileImage.context, initials)
+            binding.receiverProfileImage.setImageDrawable(initialsDrawable)
+        } else {
+            imageLoader.loadImage(imageUrl, binding.receiverProfileImage)
+        }
 
     }
 

@@ -50,7 +50,8 @@
         <!-- POST CONTENT -->
         <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="300dp">
+            android:layout_height="wrap_content">
+            <!-- THIS IMAGE RECYCLER VIEW IS ADJUSTED BASED ON  IMAGE HEIGHT DISPLAYED , DO NOT MODIFY -->
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/post_content_recycler_view"
@@ -73,7 +74,6 @@
                 android:text="1/3"
                 android:textColor="@color/white" />
         </FrameLayout>
-
         <!-- POST ACTIONS -->
         <LinearLayout
             android:layout_width="match_parent"
