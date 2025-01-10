@@ -620,4 +620,32 @@ class UserViewModel @Inject constructor(
         }
     }
 
+    // ===== SYNC CONTACTS VERIFY =====
+    private val _syncContactsResult =
+        MutableLiveData<NetworkResponse<Map<String, String>, String>>()
+    val syncContactsResult: LiveData<NetworkResponse<Map<String, String>, String>> get() = _syncContactsResult
+    fun syncContacts(phoneNumbers: List<String>) {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.syncContacts(phoneNumbers = phoneNumbers).collect {
+                when (it) {
+                    is NetworkResponse.Error -> {
+                        _syncContactsResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Loading -> {
+                        _syncContactsResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Reset -> {
+                        _syncContactsResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Success -> {
+                        _syncContactsResult.postValue(it)
+                    }
+                }
+            }
+        }
+    }
+
 }

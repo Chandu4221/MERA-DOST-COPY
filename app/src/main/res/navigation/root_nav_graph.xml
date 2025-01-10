@@ -44,7 +44,11 @@
     <fragment
         android:id="@+id/navigation_likes"
         android:name="com.meradost.ui.root.fragments.LikesFragment"
-        tools:layout="@layout/fragment_likes" />
+        tools:layout="@layout/fragment_likes" >
+        <action
+            android:id="@+id/action_navigation_likes_to_navigation_user_profile"
+            app:destination="@id/navigation_user_profile" />
+    </fragment>
 
     <!-- NAVIGATION PROFILE FRAGMENT -->
     <fragment
@@ -98,6 +102,9 @@
         <action
             android:id="@+id/action_navigation_user_profile_to_navigation_post_detail"
             app:destination="@id/navigation_post_detail" />
+        <action
+            android:id="@+id/action_navigation_user_profile_to_navigation_chat_messages"
+            app:destination="@id/navigation_chat_messages" />
     </fragment>
 
     <!-- CHAT FRAGMENT -->

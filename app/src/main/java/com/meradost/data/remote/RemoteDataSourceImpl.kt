@@ -201,4 +201,10 @@ class RemoteDataSourceImpl @Inject constructor(
         }
     }
 
+    // VERIFY SYNC CONTACTS
+    override suspend fun syncContacts(phoneNumbers: List<String>): Map<String, String> {
+        val apiResponse = meraDostApi.verifySyncContacts(phoneNumbers = phoneNumbers)
+        return apiResponse
+    }
+
 }

@@ -8,11 +8,11 @@
     <include
         android:id="@+id/sync_contacts_layout"
         layout="@layout/sync_contacts_layout"
-        android:visibility="gone" />
+        android:visibility="visible" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/users_recycler_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        tools:listitem="@layout/user_search_list_item" />
+        tools:listitem="@layout/sync_contact_item" />
 </LinearLayout>

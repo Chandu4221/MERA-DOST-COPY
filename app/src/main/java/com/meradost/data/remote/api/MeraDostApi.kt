@@ -155,4 +155,10 @@ interface MeraDostApi {
         @Part("userId") userId: RequestBody
     ): List<ReelLikeItemResDto>
 
+    @POST(ApiUrlConstants.VERIFY_SYNC_CONTACTS)
+    suspend fun verifySyncContacts(
+        @Body phoneNumbers: List<String>
+    ): Map<String, String>
+
+
 }

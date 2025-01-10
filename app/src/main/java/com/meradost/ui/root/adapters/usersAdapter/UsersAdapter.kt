@@ -52,7 +52,7 @@ class  UsersAdapter(
         return items.size
     }
 
-    // UPDATE LIKES
+    // UPDATE
     fun update(newItems: List<UserItem>) {
         val diffCallback = AdapterDiffUtilCallback(items, newItems)
         val diffResult = DiffUtil.calculateDiff(diffCallback)

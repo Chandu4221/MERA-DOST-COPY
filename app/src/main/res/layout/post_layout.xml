@@ -39,11 +39,12 @@
                 android:textStyle="bold" />
             <!--  POST MORE ACTION -->
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/post_more_option"
-                style="?attr/materialIconButtonStyle"
+                android:id="@+id/follow_user_btn"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                app:icon="@drawable/outline_more_vert_24"
+                android:minWidth="@dimen/_0dp"
+                android:minHeight="@dimen/_0dp"
+                android:text="Follow"
                 app:iconSize="@dimen/_24dp"
                 app:iconTint="?attr/colorOnSurface" />
         </LinearLayout>

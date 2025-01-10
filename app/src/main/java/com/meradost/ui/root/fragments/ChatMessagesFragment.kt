@@ -1,5 +1,6 @@
 package com.meradost.ui.root.fragments
 
+import android.graphics.Rect
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -27,6 +28,7 @@ import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.chatMessageAdapter.ChatMessageAdapter
 import com.meradost.ui.utils.createInitialsDrawable
+import com.meradost.ui.utils.scrollToBottomWithOffset
 import com.meradost.utils.SoftInputUtils
 import com.meradost.utils.generateUniqueChatId
 import dagger.hilt.android.AndroidEntryPoint
@@ -116,6 +118,8 @@ class ChatMessagesFragment : Fragment() {
                     }
                     // UPDATE THE ADAPTER
                     chatMsgsAdapter.update(chatMessages)
+                    // SCROLL CHAT MESSAGE TO BOTTOM
+                    scrollToBottomWithOffset(binding.chatMsgsRecyclerView, chatMsgsAdapter, 100)
                 }
             }
 
@@ -155,7 +159,24 @@ class ChatMessagesFragment : Fragment() {
                     }
                 }
             }
+            // SCROLL CHAT MESSAGE TO BOTTOM
+            scrollToBottomWithOffset(binding.chatMsgsRecyclerView, chatMsgsAdapter, 100)
         }
+
+        // === SCROLL CHATS TO BOTTOM WHEN KEYBOARD IS UP ===
+        val rootView = view.rootView
+        rootView.viewTreeObserver.addOnGlobalLayoutListener {
+            val rect = Rect()
+            rootView.getWindowVisibleDisplayFrame(rect)
+            val screenHeight = rootView.height
+            val keypadHeight =
+                screenHeight - rect.bottom
+            if (keypadHeight > screenHeight * 0.15) { // Adjust the percentage as needed
+                scrollToBottomWithOffset(binding.chatMsgsRecyclerView, chatMsgsAdapter, 100)
+            }
+        }
+        // === SCROLL CHATS TO BOTTOM WHEN KEYBOARD IS UP ===
+
     }
 
     override fun onDestroyView() {
@@ -201,7 +222,8 @@ class ChatMessagesFragment : Fragment() {
             // INITIALIZE THE ADAPTER
             chatMsgsAdapter = ChatMessageAdapter(emptyList(), userId)
             // SETUP THE LAYOUT MANAGER
-            binding.chatMsgsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+            binding.chatMsgsRecyclerView.layoutManager =
+                LinearLayoutManager(requireContext())
             // SET THE ADAPTER
             binding.chatMsgsRecyclerView.adapter = chatMsgsAdapter
         }

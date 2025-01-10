@@ -136,12 +136,15 @@ class UserRepositoryImpl @Inject constructor(
             if (response.isSuccessful) {
                 emit(NetworkResponse.Success(data = response.body()!!))
             } else {
-                val errorBody = response.errorBody()?.string()
-                val errorResponse: PostReelErrorResDto =
-                    gson.fromJson(errorBody, PostReelErrorResDto::class.java)
-                emit(
-                    NetworkResponse.Error(errorData = errorResponse)
+                // val errorBody = response.errorBody()?.string()
+//                val errorResponse: PostReelErrorResDto =
+//                    gson.fromJson(errorBody, PostReelErrorResDto::class.java)
+                val errorData = PostReelErrorResDto(
+                    status = 0,
+                    message = "Something went wrong",
+                    timestamp = System.currentTimeMillis()
                 )
+                emit(NetworkResponse.Error(errorData = errorData))
             }
         } catch (e: IOException) {
             val errorData = PostReelErrorResDto(
@@ -268,6 +271,17 @@ class UserRepositoryImpl @Inject constructor(
             remoteDataSource = remoteDataSource,
             originalApiCall = {
                 remoteDataSource.follow(followUserId)
+            }
+        )
+    }
+
+    // SYNC CONTACTS VERIFY
+    override suspend fun syncContacts(phoneNumbers: List<String>): Flow<NetworkResponse<Map<String, String>, String>> {
+        return handleTokenRefresh(
+            dataStoreManager = dataStoreManager,
+            remoteDataSource = remoteDataSource,
+            originalApiCall = {
+                remoteDataSource.syncContacts(phoneNumbers = phoneNumbers)
             }
         )
     }

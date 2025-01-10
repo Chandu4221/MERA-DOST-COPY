@@ -1,6 +1,5 @@
 package com.meradost.ui.root.adapters.likesAdapter
 
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -15,7 +14,7 @@ import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 class LikesAdapter(
     private var items: List<ReelLikeItemResDto>,
     private val imageLoader: ImageLoader,
-    private val onItemClickListener: () -> Unit = {}
+    private val onItemClickListener: (like: ReelLikeItemResDto) -> Unit = {}
 ) : RecyclerView.Adapter<LikesAdapter.LikeViewHolder>() {
     private val TAG = this::class.java.simpleName
 
@@ -33,21 +32,25 @@ class LikesAdapter(
         // SET USER IMAGE
         val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${like.likeByUserPhoto}"
         // SET USER IMAGE
-        if(like.likeByUserPhoto.isNullOrEmpty()){
+        if (like.likeByUserPhoto.isNullOrEmpty()) {
             val initials = like.likedByUserName.first().uppercaseChar().toString()
-            val initialsDrawable = createInitialsDrawable(holder.binding.userImage.context, initials)
+            val initialsDrawable =
+                createInitialsDrawable(holder.binding.userImage.context, initials)
             holder.binding.userImage.setImageDrawable(initialsDrawable)
-        }
-        else{
+        } else {
             imageLoader.loadImage(imageUrl, holder.binding.userImage)
         }
 
 
         holder.binding.userName.text = like.likedByUserName
         holder.binding.userMsg.text = "${like.likedByUserName} Liked your post"
-        holder.binding.postImage.setOnClickListener {
-            onItemClickListener()
+        // LIKE IMAGE CLICK LISTENER
+        holder.binding.postImage.setOnClickListener {}
+        // LIKE LIST ITEM CLICK LISTENER
+        holder.binding.root.setOnClickListener {
+            onItemClickListener(like)
         }
+
     }
 
     override fun getItemCount(): Int {

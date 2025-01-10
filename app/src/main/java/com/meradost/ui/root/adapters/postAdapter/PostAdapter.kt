@@ -21,6 +21,7 @@ import com.meradost.ui.utils.formatTimeAgo
 import com.meradost.ui.utils.getMaterialColor
 
 class PostAdapter(
+    private var loggedInUserId: String?,
     private var items: List<PostItem>,
     private val imageLoader: ImageLoader,
     private val videoLoader: VideoLoader,
@@ -130,6 +131,13 @@ class PostAdapter(
         // SETUP LIKE COUNT
         holder.binding.postLikeCount.text = "${item.likeCount} Likes"
 
+        // HIDE FOLLOW BTN FOR ALL THE POSTS CREATED BY LOGGED IN USER
+        if (item.userId == loggedInUserId) {
+            holder.binding.followUserBtn.visibility = View.GONE
+        } else {
+            holder.binding.followUserBtn.visibility = View.VISIBLE
+        }
+
         // SETUP POST DESCRIPTION
         holder.binding.postDescription.text = item.description
 
@@ -171,7 +179,7 @@ class PostAdapter(
         // AUTHOR IMAGE CLICK
         holder.binding.postAuthorImage.setOnClickListener { onAuthorImageClick(items[position]) }
         // MORE OPTION CLICK
-        holder.binding.postMoreOption.setOnClickListener { onMoreClick(items[position]) }
+        holder.binding.followUserBtn.setOnClickListener { }
         // VIEW ALL COMMENTS CLICK
         holder.binding.postViewComments.setOnClickListener {
             onViewAllCommentsClick(items[position])

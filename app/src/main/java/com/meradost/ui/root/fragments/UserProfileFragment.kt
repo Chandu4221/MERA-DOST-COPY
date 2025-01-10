@@ -22,6 +22,7 @@ import com.meradost.databinding.FragmentUserProfileBinding
 import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.postGridAdapter.PostGridAdapter
+import com.meradost.ui.root.adapters.usersAdapter.UserItem
 import com.meradost.ui.utils.SpaceItemDecoration
 import com.meradost.ui.utils.createInitialsDrawable
 import com.meradost.viewModels.auth.AuthViewModel
@@ -54,6 +55,9 @@ class UserProfileFragment : Fragment() {
     // AUTH VIEW MODEL
     private val authViewModel: AuthViewModel by viewModels()
 
+    // POJO USED TO PASS THE USER ITEM TO THE CHAT FRAGMENT
+    private var userResDto: UserResDto? = null
+
     @Inject
     lateinit var imageLoader: ImageLoader
 
@@ -81,6 +85,7 @@ class UserProfileFragment : Fragment() {
                 is NetworkResponse.Success -> {
                     it.data?.let { userDetails ->
                         setupLayoutData(userDetails)
+
                     }
                 }
 
@@ -148,6 +153,19 @@ class UserProfileFragment : Fragment() {
                 userViewModel.follow(followUserId = it.toInt())
             }
         }
+        // MESSAGE BTN CLICK
+        binding.myProfileTopSection.messageUserBtn.setOnClickListener {
+            userResDto?.let {
+                findNavController().navigate(
+                    UserProfileFragmentDirections.actionNavigationUserProfileToNavigationChatMessages(
+                        userItem = UserItem(
+                            user = it
+                        )
+                    )
+                )
+            }
+
+        }
     }
 
 
@@ -190,6 +208,8 @@ class UserProfileFragment : Fragment() {
     }
 
     private fun setupLayoutData(userDetails: UserResDto) {
+        // SET THE USER DETAILS VAR
+        userResDto = userDetails
         // SETUP USERNAME
         binding.toolbar.title = userDetails.username
         // SETUP FULL NAME

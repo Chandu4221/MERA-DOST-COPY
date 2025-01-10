@@ -185,6 +185,7 @@ class HomeFragment : Fragment() {
     private fun setupPosts() {
         viewLifecycleOwner.lifecycleScope.launch {
             postAdapter = PostAdapter(
+                loggedInUserId = loggedInUserId,
                 items = emptyList(),
                 imageLoader = imageLoader,
                 videoLoader = videoLoader,

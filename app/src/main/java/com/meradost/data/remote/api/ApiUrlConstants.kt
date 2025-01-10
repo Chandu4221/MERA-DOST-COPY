@@ -36,9 +36,12 @@ object ApiUrlConstants {
     // === S ===
     const val SEARCH_USER = "$API_V1/user/search"
 
+
     // === U ===
     const val USER_DETAILS = "$API_V1/getUserDetails"
     const val UNLIKE_POST = "${API_V1}/posts/unlike"
     const val USER_UPDATE = "${API_V1}/user/update"
 
+    // === V ===
+    const val VERIFY_SYNC_CONTACTS = "${API_V1}/verify"
 }

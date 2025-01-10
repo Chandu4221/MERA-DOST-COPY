@@ -58,10 +58,12 @@ class LikesFragment : Fragment() {
                 is NetworkResponse.Error -> {
                     Log.d(TAG, "ERROR ${it.error}")
                 }
+
                 is NetworkResponse.Loading -> {}
                 is NetworkResponse.Success -> {
                     it.data?.let { reelLikesData -> likesAdapter.update(reelLikesData) }
                 }
+
                 is NetworkResponse.Reset -> {}
             }
         }
@@ -89,7 +91,15 @@ class LikesFragment : Fragment() {
 
     private fun setupLikes() {
         viewLifecycleOwner.lifecycleScope.launch {
-            likesAdapter = LikesAdapter(emptyList(), imageLoader)
+            likesAdapter =
+                LikesAdapter(items = emptyList(), imageLoader = imageLoader, onItemClickListener = {
+                    findNavController().navigate(
+                        LikesFragmentDirections.actionNavigationLikesToNavigationUserProfile(
+                            username = it.likedByUserName,
+                            userId = it.likedByUserId.toString()
+                        )
+                    )
+                })
             // SET THE LAYOUT MANAGER
             binding.likesRecyclerView.layoutManager = LinearLayoutManager(requireContext())
             // SET THE ADAPTER

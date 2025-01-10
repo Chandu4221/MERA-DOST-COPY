@@ -8,6 +8,7 @@ import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
 import com.meradost.data.remote.dto.postReel.PostReelErrorResDto
 import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
+import com.meradost.data.remote.dto.syncContacts.SyncContactsReqDto
 import com.meradost.data.remote.utils.NetworkResponse
 import kotlinx.coroutines.flow.Flow
 import okhttp3.MultipartBody
@@ -81,5 +82,9 @@ interface UserRepository {
 
     // FOLLOW
     suspend fun follow(followUserId: Int): Flow<NetworkResponse<String, String>>
+
+    // SYNC VERIFY CONTACTS
+    suspend fun syncContacts(phoneNumbers: List<String>): Flow<NetworkResponse<Map<String, String>, String>>
+
 
 }

@@ -14,15 +14,15 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.gson.Gson
 import com.meradost.config.AppConstants
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentChatFriendsListBinding
 import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
-import com.meradost.ui.root.adapters.usersAdapter.UserItem
-import com.meradost.ui.root.adapters.usersAdapter.UsersAdapter
+import com.meradost.ui.root.adapters.syncContactsAdapter.SyncContactItem
+import com.meradost.ui.root.adapters.syncContactsAdapter.SyncContactsAdapter
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -40,10 +40,14 @@ class ChatFriendsListFragment : Fragment() {
     private var _binding: FragmentChatFriendsListBinding? = null
     private val binding get() = _binding!!
 
-    private lateinit var usersAdapter: UsersAdapter
+    // private lateinit var usersAdapter: UsersAdapter
+    private lateinit var syncContactsAdapter: SyncContactsAdapter
 
     @Inject
     lateinit var imageLoader: ImageLoader
+
+    @Inject
+    lateinit var gson: Gson
 
     @Inject
     lateinit var dataStoreManager: DataStoreManager
@@ -81,29 +85,54 @@ class ChatFriendsListFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         // SETUP THE CHAT LIST ADAPTER
-        setupChatList()
+        // setupChatList()
+        // SETUP SYNC CONTACTS ADAPTER
+        setupSyncContactsAdapter()
         // CURRENT LOGGED IN USER ID
         currentLoggedInUserId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
         // VIEW MODEL OBSERVERS
-        userViewModel.userListResult.observe(viewLifecycleOwner) {
+//        userViewModel.userListResult.observe(viewLifecycleOwner) {
+//            when (it) {
+//                is NetworkResponse.Loading -> {}
+//                is NetworkResponse.Success -> {
+//                    it.data?.let { usersListRes ->
+//
+//                        if (currentLoggedInUserId == null) {
+//                            return@observe
+//                        }
+//                        // UPDATE THE USERS ADAPTER
+//                        usersAdapter.update(usersListRes.filter { user ->
+//                            // FILTER CURRENT LOGGED IN USER FROM OTHER USERS
+//                            user.id != currentLoggedInUserId!!.toInt()
+//                        }.map { UserItem.from(it) })
+//                    }
+//                }
+//
+//                is NetworkResponse.Error -> {
+//                    Toast.makeText(requireContext(), "Could not load users", Toast.LENGTH_SHORT)
+//                        .show()
+//                }
+//
+//                else -> {}
+//            }
+//        }
+        // SYNC CONTACTS RESULTS
+        userViewModel.syncContactsResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Loading -> {}
                 is NetworkResponse.Success -> {
-                    it.data?.let { usersListRes ->
-
-                        if (currentLoggedInUserId == null) {
-                            return@observe
-                        }
-                        // UPDATE THE USERS ADAPTER
-                        usersAdapter.update(usersListRes.filter { user ->
-                            // FILTER CURRENT LOGGED IN USER FROM OTHER USERS
-                            user.id != currentLoggedInUserId!!.toInt()
-                        }.map { UserItem.from(it) })
+                    Log.d(TAG, "${it.data}")
+                    // CONVERT TO THE POJO
+                    it.data?.let { mapData ->
+                        val contactsList = mapData.map { SyncContactItem(it.key, it.value) }
+                        Log.d(TAG, "CONTACTS_LIST $contactsList")
+                        // UPDATE THE SYNC CONTACTS ADAPTER
+                        syncContactsAdapter.update(contactsList)
                     }
                 }
 
                 is NetworkResponse.Error -> {
-                    Toast.makeText(requireContext(), "Could not load users", Toast.LENGTH_SHORT)
+                    Toast.makeText(requireContext(), "Could not sync contacts", Toast.LENGTH_SHORT)
                         .show()
                 }
 
@@ -120,26 +149,31 @@ class ChatFriendsListFragment : Fragment() {
 
     }
 
-    private fun setupChatList() {
-        usersAdapter = UsersAdapter(
-            items = emptyList(),
-            imageLoader = imageLoader,
-            onUserItemClick = {
-                // NAVIGATE TO CHAT MESSAGES FRAGMENT
-                findNavController().navigate(
-                    ChatFragmentDirections.actionNavigationChatToChatMessagesFragment(
-                        it
-                    )
-                )
-            },
+    private fun setupSyncContactsAdapter() {
+        syncContactsAdapter = SyncContactsAdapter(
+            items = emptyList()
         )
-        binding.usersRecyclerView.adapter = usersAdapter
+        binding.usersRecyclerView.adapter = syncContactsAdapter
         binding.usersRecyclerView.layoutManager = LinearLayoutManager(requireContext())
     }
 
-    private fun syncContactsSetup() {
+//    private fun setupChatList() {
+//        usersAdapter = UsersAdapter(
+//            items = emptyList(),
+//            imageLoader = imageLoader,
+//            onUserItemClick = {
+//                // NAVIGATE TO CHAT MESSAGES FRAGMENT
+//                findNavController().navigate(
+//                    ChatFragmentDirections.actionNavigationChatToChatMessagesFragment(
+//                        it
+//                    )
+//                )
+//            },
+//        )
+//        binding.usersRecyclerView.adapter = usersAdapter
+//        binding.usersRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+//    }
 
-    }
 
     private fun requestContactsPermission() {
         when {
@@ -203,6 +237,13 @@ class ChatFriendsListFragment : Fragment() {
         }
         // UPLOAD CONTACTS TO SERVER
         Log.d(TAG, "CONTACTS $contacts")
+        syncContactsVerify(contacts)
+    }
+
+    private fun syncContactsVerify(contacts: MutableList<Contact>) {
+        val phoneNumbers = contacts.flatMap { it.phoneNumbers }.distinct()
+        // VERIFY SYNC CONTACTS API CALL
+        userViewModel.syncContacts(phoneNumbers = phoneNumbers)
     }
 
     private fun getContactPhoneNumbers(contactId: String): List<String> {
