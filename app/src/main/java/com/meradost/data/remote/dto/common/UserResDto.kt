@@ -11,29 +11,29 @@ data class UserResDto(
     val id: Int,
 
     @SerializedName("role")
-    val role: String?,
+    val role: String? = null,
 
     @SerializedName("username")
     val username: String,
 
     @SerializedName("password")
-    val password: String,
+    val password: String? = null,
 
     @SerializedName("email")
     val email: String,
 
     @SerializedName("photo")
-    val photo: String?,
+    val photo: String? = null,
 
     @SerializedName("mobile")
-    val mobile: String?,
+    val mobile: String? = null,
 
     @SerializedName("fullName")
-    val fullName: String,
+    val fullName: String? = null,
 
     @SerializedName("follower")
-    val follower: List<Int>,
+    val follower: List<Int> = emptyList(),
 
     @SerializedName("followersUserIds")
-    val followersUserIds: List<Int>,
+    val followersUserIds: List<Int> = emptyList(),
 ) : Parcelable

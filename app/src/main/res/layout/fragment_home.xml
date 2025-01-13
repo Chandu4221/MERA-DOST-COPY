@@ -19,9 +19,16 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="?attr/colorSurface"
+            android:paddingEnd="@dimen/_8dp"
+            app:menu="@menu/home_screen_menu"
             app:title="Mera Dost"
             app:titleCentered="true"
             app:titleTextColor="#FF0101" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/_1dp"
+            android:background="?attr/colorSurfaceContainerLow" />
     </com.google.android.material.appbar.AppBarLayout>
     <!-- MAIN CONTENT -->
 

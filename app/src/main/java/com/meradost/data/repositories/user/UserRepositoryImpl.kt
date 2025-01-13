@@ -8,12 +8,15 @@ import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
+import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
 import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
 import com.meradost.data.remote.dto.postReel.PostReelErrorResDto
 import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.libs.dataStore.DataStoreManager
+import com.meradost.libs.localStore.LocalStoreManager
 import com.meradost.libs.logger.LoggerManager
+import com.meradost.ui.root.adapters.syncContactsAdapter.SyncContactItem
 import handleTokenRefresh
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -29,6 +32,7 @@ import javax.inject.Inject
 class UserRepositoryImpl @Inject constructor(
     private val remoteDataSource: RemoteDataSource,
     private val dataStoreManager: DataStoreManager,
+    private val localStoreManager: LocalStoreManager,
     private val gson: Gson,
     private val loggerManager: LoggerManager
 ) : UserRepository {
@@ -173,7 +177,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     // USER DETAILS
-    override suspend fun userDetails(username: String): Flow<NetworkResponse<UserResDto, String>> {
+    override suspend fun userDetails(username: String): Flow<NetworkResponse<GetUserDetailsResDto, String>> {
         return handleTokenRefresh(
             dataStoreManager = dataStoreManager,
             remoteDataSource = remoteDataSource,
@@ -182,7 +186,7 @@ class UserRepositoryImpl @Inject constructor(
     }
 
     // GET CURRENT LOGGED IN USER DETAILS
-    override suspend fun getCurrentUserDetails(): Flow<NetworkResponse<UserResDto, String>> {
+    override suspend fun getCurrentUserDetails(): Flow<NetworkResponse<GetUserDetailsResDto, String>> {
         return handleTokenRefresh(
             dataStoreManager = dataStoreManager,
             remoteDataSource = remoteDataSource,
@@ -281,8 +285,24 @@ class UserRepositoryImpl @Inject constructor(
             dataStoreManager = dataStoreManager,
             remoteDataSource = remoteDataSource,
             originalApiCall = {
-                remoteDataSource.syncContacts(phoneNumbers = phoneNumbers)
+                val result = remoteDataSource.syncContacts(phoneNumbers = phoneNumbers)
+                val contactsList = result.map {
+                    val contactListItem = it.key.split(":")
+                    SyncContactItem(
+                        name = contactListItem[0],
+                        phoneNumber = contactListItem[1],
+                        inviteStatus = it.value
+                    )
+                }
+                localStoreManager.updateAllSyncContacts(syncContactItems = contactsList)
+                result
             }
         )
     }
+
+    // READ ALL SYNC CONTACTS FROM LOCAL DATABASE
+    override suspend fun readAllContactsAsFlow(): Flow<List<SyncContactItem>> {
+        return localStoreManager.getAllSyncContactsAsFlow()
+    }
+
 }

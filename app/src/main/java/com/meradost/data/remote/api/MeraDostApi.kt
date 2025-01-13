@@ -7,6 +7,7 @@ import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
+import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
 import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
 import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
 import okhttp3.MultipartBody
@@ -80,9 +81,6 @@ interface MeraDostApi {
         @Part("token") fcmToken: RequestBody?
     ): LoginResDto
 
-    // LIST USERS
-    @GET(ApiUrlConstants.LIST_USERS)
-    suspend fun listUsers(): List<UserResDto>
 
     // === P ===
     // POST REEL
@@ -120,18 +118,36 @@ interface MeraDostApi {
     ): String
 
     // === U ===
+
+
+    @Multipart
+    @POST(ApiUrlConstants.USER_DETAILS)
+    suspend fun userDetails(
+        @Part("username") username: RequestBody
+    ): GetUserDetailsResDto
+
+    /**
+     * ==========================================================
+     * ========= SAME RESPONSE POJOS FOR ALL THESE API CALLS
+     * 1. USER_LIST
+     * 2. UPDATE_USER
+     * 3. SEARCH_USER
+     * */
+    // SEARCH USER
     @POST(ApiUrlConstants.SEARCH_USER)
     @Multipart
     suspend fun searchUser(
         @Part("keyword") keyword: RequestBody
     ): List<UserResDto>
 
-    @Multipart
-    @POST(ApiUrlConstants.USER_DETAILS)
-    suspend fun userDetails(
-        @Part("username") username: RequestBody
-    ): UserResDto
 
+    // USER LIST
+    // LIST USERS
+    @GET(ApiUrlConstants.LIST_USERS)
+    suspend fun listUsers(): List<UserResDto>
+
+
+    // USER UPDATE
     @Multipart
     @PUT(ApiUrlConstants.USER_UPDATE)
     suspend fun userUpdate(
@@ -142,6 +158,10 @@ interface MeraDostApi {
         @Part("fullName") fullName: RequestBody?,
         @Part("mobileNumber") mobile: RequestBody?,
     ): UserResDto
+
+    /**
+     * ==========================================================
+     * */
 
     @Multipart
     @POST(ApiUrlConstants.REFRESH_TOKEN)

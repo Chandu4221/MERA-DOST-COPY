@@ -12,6 +12,7 @@ import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
+import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
 import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
 import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
 import okhttp3.MultipartBody
@@ -143,7 +144,7 @@ class RemoteDataSourceImpl @Inject constructor(
         return apiResponse
     }
 
-    override suspend fun userDetails(username: String): UserResDto {
+    override suspend fun userDetails(username: String): GetUserDetailsResDto {
         val apiResponse =
             meraDostApi.userDetails(username = username.toRequestBody(MultipartBody.FORM))
         return apiResponse

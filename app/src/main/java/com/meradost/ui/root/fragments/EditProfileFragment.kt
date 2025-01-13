@@ -25,6 +25,7 @@ import com.meradost.BuildConfig
 import com.meradost.R
 import com.meradost.config.AppConstants
 import com.meradost.data.remote.dto.common.UserResDto
+import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentEditProfileBinding
 import com.meradost.libs.dataStore.DataStoreManager
@@ -92,26 +93,27 @@ class EditProfileFragment : Fragment() {
         setupAppBar()
         // GET USER NAME FROM DATA STORE MANAGER
         userName = dataStoreManager.getStringPreferenceKey(AppConstants.USERNAME_KEY)
-        // VIEW MODEL OBSERVERS
-        userViewModel.userDetailsResult.observe(viewLifecycleOwner) {
+
+        // CURRENT USER DETAILS OBSERVER
+        userViewModel.currentUserDetailsResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {
-                    // SHOW ERROR
                     loadingScreenManager.hideLoadingScreen()
                 }
 
                 is NetworkResponse.Loading -> {
-                    // SHOW LOADING
                     loadingScreenManager.showLoadingScreen()
                 }
 
                 is NetworkResponse.Success -> {
                     loadingScreenManager.hideLoadingScreen()
-                    setupUserInfo(it.data)
+                    setCurrentUserDetails(it.data)
                 }
-                is NetworkResponse.Reset -> {}
+
+                else -> {}
             }
         }
+
         // UPDATE USER OBSERVERS
         userViewModel.userUpdateResult.observe(viewLifecycleOwner) {
             when (it) {
@@ -135,20 +137,24 @@ class EditProfileFragment : Fragment() {
                     ).show()
                     setupUserInfo(it.data)
                 }
+
                 is NetworkResponse.Reset -> {}
             }
         }
-        //  CALL USER DETAILS API
-        userName?.let {
-            userViewModel.userDetails(it)
-        }
+
         // CLICK LISTENERS
+        // PROFILE IMAGE PICKER
         binding.changeProfileImageBtn.setOnClickListener {
             pickMedia.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
+        // DATE PICKER
         binding.dateOfBirth.editText?.setOnClickListener {
             showDatePickerDialog()
         }
+
+        // GET CURRENT USER DETAILS
+        userViewModel.getCurrentUserDetails()
+
 
     }
 
@@ -176,6 +182,7 @@ class EditProfileFragment : Fragment() {
         _binding = null
     }
 
+    // SETUP GENDER DROPDOWN
     private fun setupGender() {
         // dynamic gender items
         val genderItems = listOf("Male", "Female", "Other")
@@ -183,7 +190,6 @@ class EditProfileFragment : Fragment() {
             ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, genderItems)
         binding.genderAutocomplete.setAdapter(adapter)
     }
-
 
     // SET UP APP BAR
     private fun setupAppBar() {
@@ -195,6 +201,7 @@ class EditProfileFragment : Fragment() {
         binding.toolbar.setupWithNavController(navController, appBarConfiguration)
     }
 
+    // SETUP USER INFO AFTER UPDATE PROFILE
     private fun setupUserInfo(userInfo: UserResDto?) {
         userInfo?.let {
             // LOAD PROFILE IMAGE
@@ -221,6 +228,42 @@ class EditProfileFragment : Fragment() {
             binding.emailTv.text = it.email
             // LOAD MOBILE NUMBER
             binding.mobileTv.text = it.mobile
+        }
+    }
+
+    // SETUP USER DETAILS, PRELOAD THE DATA WITH RESPONSE
+    private fun setCurrentUserDetails(userDetails: GetUserDetailsResDto?) {
+        Log.d(TAG, "setCurrentUserDetails: $userDetails")
+        userDetails?.let {
+            // LOAD PROFILE IMAGE
+            // FIXME
+//            it.photo?.let { photo ->
+//                val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${photo}"
+//                Log.d(TAG, "IMAGE_URL $imageUrl")
+//                imageLoader.loadImage(imageUrl, binding.profileImage)
+//            }
+            // FIXME
+            // LOAD FULL NAME
+            // binding.fullName.editText?.setText(it.fullName)
+            // LOAD USERNAME
+            binding.username.editText?.setText(it.username)
+            // LOAD MOBILE
+            // FIXME
+            // binding.mobile.editText?.setText(it.mobile)
+            // LOAD EMAIL
+            binding.email.editText?.setText(it.email)
+
+            //=== LOAD DETAILS INTO TEXT VIEWS ===
+            // LOAD USERNAME
+            binding.usernameTv.text = it.username
+            // LOAD FULL NAME
+            // FIXME
+            // binding.fullNameTv.text = it.fullName
+            // LOAD EMAIL
+            binding.emailTv.text = it.email
+            // LOAD MOBILE NUMBER
+            // FIXME
+            // binding.mobileTv.text = it.mobile
 
         }
     }

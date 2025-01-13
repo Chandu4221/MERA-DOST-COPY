@@ -10,6 +10,7 @@ import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
+import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
 import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
 import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
 import okhttp3.MultipartBody
@@ -65,7 +66,7 @@ interface RemoteDataSource {
 
 
     // USER DETAILS
-    suspend fun userDetails(username: String): UserResDto
+    suspend fun userDetails(username: String): GetUserDetailsResDto
 
     // UPDATE USER
     suspend fun updateUser(

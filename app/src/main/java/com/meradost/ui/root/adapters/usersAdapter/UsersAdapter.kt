@@ -29,14 +29,14 @@ class  UsersAdapter(
     override fun onBindViewHolder(holder: UserSearchViewHolder, position: Int) {
         val userItem = items[position]
         // SET USERNAME
-        holder.binding.userName.text = userItem.user.username
+        holder.binding.userName.text = userItem.username
         // SET FULL NAME
-        holder.binding.userFullName.text = userItem.user.fullName
+        holder.binding.userFullName.text = userItem.fullName
         // SET USER IMAGE
-        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userItem.user.photo}"
+        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userItem.photo}"
         // SET USER IMAGE
-        if(userItem.user.photo.isNullOrEmpty()){
-            val initials = userItem.user.username.first().uppercaseChar().toString()
+        if(userItem.photo.isNullOrEmpty()){
+            val initials = userItem.username.first().uppercaseChar().toString()
             val initialsDrawable = createInitialsDrawable(holder.binding.userImage.context, initials)
             holder.binding.userImage.setImageDrawable(initialsDrawable)
         }

@@ -1,6 +1,7 @@
 package com.meradost.ui.root.fragments
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.provider.ContactsContract
@@ -21,10 +22,17 @@ import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentChatFriendsListBinding
 import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
-import com.meradost.ui.root.adapters.syncContactsAdapter.SyncContactItem
+import com.meradost.libs.loadingScreen.LoadingScreenManager
 import com.meradost.ui.root.adapters.syncContactsAdapter.SyncContactsAdapter
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -51,6 +59,8 @@ class ChatFriendsListFragment : Fragment() {
 
     @Inject
     lateinit var dataStoreManager: DataStoreManager
+
+    private lateinit var loadingScreenManager: LoadingScreenManager
 
     private var currentLoggedInUserId: String? = null
 
@@ -84,6 +94,7 @@ class ChatFriendsListFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        loadingScreenManager = LoadingScreenManager(parentFragmentManager)
         // SETUP THE CHAT LIST ADAPTER
         // setupChatList()
         // SETUP SYNC CONTACTS ADAPTER
@@ -91,47 +102,24 @@ class ChatFriendsListFragment : Fragment() {
         // CURRENT LOGGED IN USER ID
         currentLoggedInUserId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
         // VIEW MODEL OBSERVERS
-//        userViewModel.userListResult.observe(viewLifecycleOwner) {
-//            when (it) {
-//                is NetworkResponse.Loading -> {}
-//                is NetworkResponse.Success -> {
-//                    it.data?.let { usersListRes ->
-//
-//                        if (currentLoggedInUserId == null) {
-//                            return@observe
-//                        }
-//                        // UPDATE THE USERS ADAPTER
-//                        usersAdapter.update(usersListRes.filter { user ->
-//                            // FILTER CURRENT LOGGED IN USER FROM OTHER USERS
-//                            user.id != currentLoggedInUserId!!.toInt()
-//                        }.map { UserItem.from(it) })
-//                    }
-//                }
-//
-//                is NetworkResponse.Error -> {
-//                    Toast.makeText(requireContext(), "Could not load users", Toast.LENGTH_SHORT)
-//                        .show()
-//                }
-//
-//                else -> {}
-//            }
-//        }
+        userViewModel.readAllContactsAsFlowResult.observe(viewLifecycleOwner) {
+            syncContactsAdapter.update(it)
+        }
+
         // SYNC CONTACTS RESULTS
         userViewModel.syncContactsResult.observe(viewLifecycleOwner) {
             when (it) {
-                is NetworkResponse.Loading -> {}
+                is NetworkResponse.Loading -> {
+                    loadingScreenManager.showLoadingScreen()
+                }
+
                 is NetworkResponse.Success -> {
+                    loadingScreenManager.hideLoadingScreen()
                     Log.d(TAG, "${it.data}")
-                    // CONVERT TO THE POJO
-                    it.data?.let { mapData ->
-                        val contactsList = mapData.map { SyncContactItem(it.key, it.value) }
-                        Log.d(TAG, "CONTACTS_LIST $contactsList")
-                        // UPDATE THE SYNC CONTACTS ADAPTER
-                        syncContactsAdapter.update(contactsList)
-                    }
                 }
 
                 is NetworkResponse.Error -> {
+                    loadingScreenManager.hideLoadingScreen()
                     Toast.makeText(requireContext(), "Could not sync contacts", Toast.LENGTH_SHORT)
                         .show()
                 }
@@ -140,41 +128,43 @@ class ChatFriendsListFragment : Fragment() {
             }
         }
         // GET THE USERS LIST FROM API
-        userViewModel.listUser()
+        // userViewModel.listUser()
 
         // CLICK LISTENERS
         binding.syncContactsLayout.syncContactsBtn.setOnClickListener {
             requestContactsPermission()
         }
 
+        // READ ALL SYNC CONTACTS FROM LOCAL DATABASE
+        userViewModel.readAllContactsAsFlow()
+
     }
 
     private fun setupSyncContactsAdapter() {
         syncContactsAdapter = SyncContactsAdapter(
-            items = emptyList()
+            items = emptyList(),
+            onInviteClick = { syncContactItem ->
+                val packageName =
+                    requireContext().packageName // Get the package name programmatically
+                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(
+                        Intent.EXTRA_SUBJECT,
+                        "Invite to My App"
+                    )
+                    putExtra(
+                        Intent.EXTRA_TEXT,
+                        "Hey! Check out this app on the Play Store: https://play.google.com/store/apps/details?id=$packageName"
+                    )
+                }
+                startActivity(Intent.createChooser(shareIntent, "Share link using"))
+            }
         )
         binding.usersRecyclerView.adapter = syncContactsAdapter
         binding.usersRecyclerView.layoutManager = LinearLayoutManager(requireContext())
     }
 
-//    private fun setupChatList() {
-//        usersAdapter = UsersAdapter(
-//            items = emptyList(),
-//            imageLoader = imageLoader,
-//            onUserItemClick = {
-//                // NAVIGATE TO CHAT MESSAGES FRAGMENT
-//                findNavController().navigate(
-//                    ChatFragmentDirections.actionNavigationChatToChatMessagesFragment(
-//                        it
-//                    )
-//                )
-//            },
-//        )
-//        binding.usersRecyclerView.adapter = usersAdapter
-//        binding.usersRecyclerView.layoutManager = LinearLayoutManager(requireContext())
-//    }
-
-
+    // ========= CONTACTS PERMISSION =======
     private fun requestContactsPermission() {
         when {
             ContextCompat.checkSelfPermission(
@@ -209,57 +199,63 @@ class ChatFriendsListFragment : Fragment() {
             .setNegativeButton("Cancel") { dialog, _ -> }
             .show()
     }
+    // ========= CONTACTS PERMISSION =======
 
+    // ===== FETCHING CONTACTS FROM DEVICE ======
     private fun fetchContacts() {
-        val contacts = mutableListOf<Contact>()
-        val projection = arrayOf(
-            ContactsContract.Contacts._ID,
-            ContactsContract.Contacts.DISPLAY_NAME_PRIMARY
-        )
-        val cursor = requireContext().contentResolver.query(
-            ContactsContract.Contacts.CONTENT_URI,
-            projection,
-            null,
-            null,
-            null
-        )
+        CoroutineScope(Dispatchers.IO).launch {
+            val contacts = mutableListOf<Contact>()
+            val projectionContacts = arrayOf(
+                ContactsContract.Contacts._ID,
+                ContactsContract.Contacts.DISPLAY_NAME_PRIMARY
+            )
+            val cursorContacts = requireContext().contentResolver.query(
+                ContactsContract.Contacts.CONTENT_URI,
+                projectionContacts,
+                null,
+                null,
+                null
+            )
 
-        cursor?.use {
-            val idIndex = it.getColumnIndex(ContactsContract.Contacts._ID)
-            val nameIndex = it.getColumnIndex(ContactsContract.Contacts.DISPLAY_NAME_PRIMARY)
+            cursorContacts?.use {
+                val idIndex = it.getColumnIndex(ContactsContract.Contacts._ID)
+                val nameIndex = it.getColumnIndex(ContactsContract.Contacts.DISPLAY_NAME_PRIMARY)
+                val deferredContacts = mutableListOf<Deferred<Contact>>()
 
-            while (it.moveToNext()) {
-                val contactId = it.getString(idIndex)
-                val displayName = it.getString(nameIndex)
-                val phoneNumbers = getContactPhoneNumbers(contactId)
-                contacts.add(Contact(displayName, phoneNumbers))
+                while (it.moveToNext()) {
+                    val contactId = it.getString(idIndex)
+                    val displayName = it.getString(nameIndex)
+                    val deferredContact = async {
+                        val phoneNumbers = getContactPhoneNumbers(contactId)
+                        Contact(id = contactId, name = displayName, phoneNumbers = phoneNumbers)
+                    }
+                    deferredContacts.add(deferredContact)
+                }
+                contacts.addAll(deferredContacts.awaitAll())
+            }
+
+            withContext(Dispatchers.Main) {
+                Log.d(TAG, "fetchContacts: $contacts")
+                syncContactsVerify(contacts)
             }
         }
-        // UPLOAD CONTACTS TO SERVER
-        Log.d(TAG, "CONTACTS $contacts")
-        syncContactsVerify(contacts)
-    }
-
-    private fun syncContactsVerify(contacts: MutableList<Contact>) {
-        val phoneNumbers = contacts.flatMap { it.phoneNumbers }.distinct()
-        // VERIFY SYNC CONTACTS API CALL
-        userViewModel.syncContacts(phoneNumbers = phoneNumbers)
     }
 
     private fun getContactPhoneNumbers(contactId: String): List<String> {
         val phoneNumbers = mutableListOf<String>()
-        val projection = arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER)
+        val projectionPhones = arrayOf(
+            ContactsContract.CommonDataKinds.Phone.NUMBER
+        )
         val selection = "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?"
         val selectionArgs = arrayOf(contactId)
-        val cursor = requireContext().contentResolver.query(
+        val cursorPhones = requireContext().contentResolver.query(
             ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-            projection,
+            projectionPhones,
             selection,
             selectionArgs,
             null
         )
-
-        cursor?.use {
+        cursorPhones?.use {
             val numberIndex = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
             while (it.moveToNext()) {
                 val phoneNumber = it.getString(numberIndex)
@@ -268,9 +264,19 @@ class ChatFriendsListFragment : Fragment() {
         }
         return phoneNumbers
     }
+    // ===== FETCHING CONTACTS FROM DEVICE ======
+
+    private fun syncContactsVerify(contacts: MutableList<Contact>) {
+        val phoneNumbers = contacts.flatMap { c ->
+            c.phoneNumbers.map { ph ->
+                "${c.name}:$ph"
+            }
+        }.distinct()
+        // VERIFY SYNC CONTACTS API CALL
+        userViewModel.syncContacts(phoneNumbers = phoneNumbers)
+    }
+
 
     // POJO CLASS FOR CONTACT
-    data class Contact(val name: String, val phoneNumbers: List<String>)
-
-
+    data class Contact(val id: String, val name: String, val phoneNumbers: List<String>)
 }

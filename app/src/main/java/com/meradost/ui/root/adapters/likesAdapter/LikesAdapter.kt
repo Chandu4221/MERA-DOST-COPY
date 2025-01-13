@@ -30,16 +30,24 @@ class LikesAdapter(
     override fun onBindViewHolder(holder: LikeViewHolder, position: Int) {
         val like = items[position]
         // SET USER IMAGE
-        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${like.likeByUserPhoto}"
-        // SET USER IMAGE
         if (like.likeByUserPhoto.isNullOrEmpty()) {
             val initials = like.likedByUserName.first().uppercaseChar().toString()
             val initialsDrawable =
                 createInitialsDrawable(holder.binding.userImage.context, initials)
             holder.binding.userImage.setImageDrawable(initialsDrawable)
         } else {
+            // SET USER IMAGE
+            val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${like.likeByUserPhoto}"
             imageLoader.loadImage(imageUrl, holder.binding.userImage)
         }
+
+        // SET LIKED IMAGE
+        val likedReelImage = like.likedReelImage
+        if (likedReelImage.isNotEmpty()) {
+            val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${likedReelImage[0]}"
+            imageLoader.loadImage(imageUrl, holder.binding.postImage)
+        }
+
 
 
         holder.binding.userName.text = like.likedByUserName

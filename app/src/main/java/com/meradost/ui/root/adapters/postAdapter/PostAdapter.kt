@@ -30,7 +30,7 @@ class PostAdapter(
     private val onCommentClick: (PostItem) -> Unit = {},
     private val onShareClick: (PostItem) -> Unit = {},
     private val onBookmarkClick: (PostItem) -> Unit = {},
-    private val onMoreClick: (PostItem) -> Unit = {},
+    private val onFollowClick: (PostItem) -> Unit = {},
     private val onAuthorNameClick: (PostItem) -> Unit = {},
     private val onAuthorImageClick: (PostItem) -> Unit = {},
     private val onViewAllCommentsClick: (PostItem) -> Unit = {}
@@ -40,6 +40,7 @@ class PostAdapter(
     companion object {
         // THIS IS USED FOR PARTIAL UPDATE OF THE POST ITEM IN THE RECYCLER VIEW
         private const val LIKE_UPDATE_PAYLOAD = "LIKE_UPDATE_PAYLOAD"
+        private const val FOLLOW_UPDATE_PAYLOAD = "FOLLOW_UPDATE_PAYLOAD"
     }
 
     inner class PostViewHolder(val binding: PostLayoutBinding) :
@@ -112,10 +113,17 @@ class PostAdapter(
         } else {
             // HANDLE PARTIAL UPDATES
             val payload = payloads[0] as? String
-            if (payload == LIKE_UPDATE_PAYLOAD) {
-                // UPDATE ONLY LIKE ICON AND LIKES COUNT
-                updateLikeIcon(holder, items[position])
-                holder.binding.postLikeCount.text = "${items[position].likeCount} Likes"
+            when (payload) {
+                FOLLOW_UPDATE_PAYLOAD -> {
+                    // UPDATE ONLY FOLLOW BUTTON
+                    updateFollowButton(holder, items[position])
+                }
+
+                LIKE_UPDATE_PAYLOAD -> {
+                    // UPDATE ONLY LIKE ICON AND LIKES COUNT
+                    updateLikeIcon(holder, items[position])
+                    holder.binding.postLikeCount.text = "${items[position].likeCount} Likes"
+                }
             }
         }
     }
@@ -165,7 +173,7 @@ class PostAdapter(
                 isLiked = !postItem.isLiked,
                 likeCount = if (postItem.isLiked) postItem.likeCount - 1 else postItem.likeCount + 1
             )
-            updatePostItem(updatedItem)
+            updatePostItem(updatedItem, LIKE_UPDATE_PAYLOAD)
             onLikeClick(items[position])
         }
         // COMMENT CLICK
@@ -184,6 +192,17 @@ class PostAdapter(
         holder.binding.postViewComments.setOnClickListener {
             onViewAllCommentsClick(items[position])
         }
+        // IS FOLLOWING STATUS
+        holder.binding.followUserBtn.text = if (item.isFollowing) "Following" else "Follow"
+        // FOLLOW CLICK LISTENER
+        holder.binding.followUserBtn.setOnClickListener {
+            val updatedItem = item.copy(isFollowing = !item.isFollowing)
+            updatePostItem(updatedItem, FOLLOW_UPDATE_PAYLOAD)
+
+            onFollowClick(items[position])
+        }
+
+
     }
 
     // GET ITEM COUNT
@@ -214,13 +233,18 @@ class PostAdapter(
     }
 
     // UPDATE POST ITEM
-    private fun updatePostItem(updatedItem: PostItem) {
+    private fun updatePostItem(updatedItem: PostItem, payload: String) {
         val index = items.indexOfFirst { it.reelId == updatedItem.reelId }
         if (index != -1) {
             items = items.toMutableList().apply { set(index, updatedItem) }
-            notifyItemChanged(index, LIKE_UPDATE_PAYLOAD)
+            notifyItemChanged(index, payload)
         }
     }
+
+    private fun updateFollowButton(holder: PostViewHolder, postItem: PostItem) {
+        holder.binding.followUserBtn.text = if (postItem.isFollowing) "Following" else "Follow"
+    }
+
 
     // UPDATE LIKE ICON
     private fun updateLikeIcon(holder: PostAdapter.PostViewHolder, postItem: PostItem) {

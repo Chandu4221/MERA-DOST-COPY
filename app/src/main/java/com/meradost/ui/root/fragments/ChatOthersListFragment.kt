@@ -68,7 +68,7 @@ class ChatOthersListFragment : Fragment() {
                 is NetworkResponse.Success -> {
                     it.data?.let { usersListRes ->
                         // UPDATE THE USERS ADAPTER
-                        usersAdapter.update(usersListRes.map { UserItem.from(it) })
+                        usersAdapter.update(usersListRes.map { UserItem.fromUserResToUserItem(it) })
                     }
                 }
 

@@ -212,6 +212,9 @@ class HomeFragment : Fragment() {
                         userViewModel.unlikePost(postId = postItem.reelId)
                     }
                 },
+                onFollowClick = {
+                    userViewModel.follow(followUserId = it.userId.toInt())
+                }
             )
             // SETUP THE LAYOUT MANAGER
             binding.postsRecyclerView.layoutManager = LinearLayoutManager(requireContext())

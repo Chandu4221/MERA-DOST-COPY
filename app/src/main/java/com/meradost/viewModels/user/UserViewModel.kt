@@ -10,12 +10,14 @@ import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
+import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
 import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
 import com.meradost.data.remote.dto.postReel.PostReelErrorResDto
 import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.data.repositories.user.UserRepository
 import com.meradost.libs.dataStore.DataStoreManager
+import com.meradost.ui.root.adapters.syncContactsAdapter.SyncContactItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -446,8 +448,9 @@ class UserViewModel @Inject constructor(
     }
 
     // ========== USER DETAILS ==========
-    private val _userDetailsResult = MutableLiveData<NetworkResponse<UserResDto, String>>()
-    val userDetailsResult: LiveData<NetworkResponse<UserResDto, String>> get() = _userDetailsResult
+    private val _userDetailsResult =
+        MutableLiveData<NetworkResponse<GetUserDetailsResDto, String>>()
+    val userDetailsResult: LiveData<NetworkResponse<GetUserDetailsResDto, String>> get() = _userDetailsResult
     fun userDetails(username: String) {
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.userDetails(username).collect {
@@ -481,8 +484,8 @@ class UserViewModel @Inject constructor(
 
     // ========== GET CURRENT LOGGED IN USER DETAILS ==========
     private val _currentUserDetailsResult =
-        MutableLiveData<NetworkResponse<UserResDto, String>>()
-    val currentUserDetailsResult: LiveData<NetworkResponse<UserResDto, String>> get() = _currentUserDetailsResult
+        MutableLiveData<NetworkResponse<GetUserDetailsResDto, String>>()
+    val currentUserDetailsResult: LiveData<NetworkResponse<GetUserDetailsResDto, String>> get() = _currentUserDetailsResult
     fun getCurrentUserDetails() {
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.getCurrentUserDetails().collect {
@@ -643,7 +646,21 @@ class UserViewModel @Inject constructor(
                     is NetworkResponse.Success -> {
                         _syncContactsResult.postValue(it)
                     }
+
+                    else -> {}
                 }
+            }
+        }
+    }
+
+    // ==== READ ALL SYNC CONTACTS FROM LOCAL DATABASE AS FLOW ====
+    private val _readAllContactsAsFlowResult =
+        MutableLiveData<List<SyncContactItem>>()
+    val readAllContactsAsFlowResult: LiveData<List<SyncContactItem>> get() = _readAllContactsAsFlowResult
+    fun readAllContactsAsFlow() {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.readAllContactsAsFlow().collect {
+                _readAllContactsAsFlowResult.postValue(it)
             }
         }
     }

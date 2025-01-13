@@ -20,6 +20,7 @@ import com.meradost.BuildConfig
 import com.meradost.R
 import com.meradost.config.AppConstants
 import com.meradost.data.remote.dto.common.UserResDto
+import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentProfileBinding
 import com.meradost.libs.dataStore.DataStoreManager
@@ -187,21 +188,36 @@ class ProfileFragment : Fragment() {
         }
     }
 
-    private fun setupUserDetails(data: UserResDto?) {
+    private fun setupUserDetails(data: GetUserDetailsResDto?) {
         data?.let {
             // SET THE USERNAME
             binding.profileTopSection.username.text = it.username
             // SET THE FULL NAME
+            // SET FOLLOWERS COUNT
+            binding.profileTopSection.followersCount.text = it.user.followerscount.toString()
+            // SET FOLLOWING COUNT
+            binding.profileTopSection.followingCount.text = it.user.followingcount.toString()
+            // SET POST COUNT
+            binding.profileTopSection.postCount.text = it.postCount.toString()
+
+
+            // ========== REMOVE THIS WHEN POJO HAS PHOTO =======
+            val initials = data.username.first().uppercaseChar().toString()
+            val initialsDrawable =
+                createInitialsDrawable(binding.profileTopSection.userImage.context, initials)
+            binding.profileTopSection.userImage.setImageDrawable(initialsDrawable)
+
+            // ========== REMOVE THIS WHEN POJO HAS PHOTO =======
             // SETUP USER IMAGE
-            val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${data.photo}"
-            if (data.photo.isNullOrEmpty()) {
-                val initials = data.username.first().uppercaseChar().toString()
-                val initialsDrawable =
-                    createInitialsDrawable(binding.profileTopSection.userImage.context, initials)
-                binding.profileTopSection.userImage.setImageDrawable(initialsDrawable)
-            } else {
-                imageLoader.loadImage(imageUrl, binding.profileTopSection.userImage)
-            }
+//            val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${data.photo}"
+//            if (data.photo.isNullOrEmpty()) {
+//                val initials = data.username.first().uppercaseChar().toString()
+//                val initialsDrawable =
+//                    createInitialsDrawable(binding.profileTopSection.userImage.context, initials)
+//                binding.profileTopSection.userImage.setImageDrawable(initialsDrawable)
+//            } else {
+//                imageLoader.loadImage(imageUrl, binding.profileTopSection.userImage)
+//            }
 
         }
     }

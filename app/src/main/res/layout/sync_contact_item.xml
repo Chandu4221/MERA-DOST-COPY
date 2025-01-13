@@ -37,17 +37,33 @@
                 style="@style/TextAppearance.MaterialComponents.Body2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:singleLine="true"
                 android:text="User Name"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/invite_status"
+                android:id="@+id/phone_number"
                 style="@style/TextAppearance.MaterialComponents.Body2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text=""
                 android:textColor="?attr/colorSurfaceDim" />
         </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/invite_status"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingHorizontal="@dimen/_12dp"
+            android:paddingVertical="@dimen/_4dp"
+            android:text="Status"
+            android:textColor="?attr/colorOnSurface"
+            app:strokeColor="?attr/colorOnSurface"
+            app:strokeWidth="0dp" />
 
     </LinearLayout>
 

@@ -14,9 +14,9 @@ import androidx.navigation.fragment.navArgs
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.GridLayoutManager
-import com.meradost.BuildConfig
 import com.meradost.config.AppConstants
 import com.meradost.data.remote.dto.common.UserResDto
+import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentUserProfileBinding
 import com.meradost.libs.dataStore.DataStoreManager
@@ -85,7 +85,6 @@ class UserProfileFragment : Fragment() {
                 is NetworkResponse.Success -> {
                     it.data?.let { userDetails ->
                         setupLayoutData(userDetails)
-
                     }
                 }
 
@@ -158,9 +157,7 @@ class UserProfileFragment : Fragment() {
             userResDto?.let {
                 findNavController().navigate(
                     UserProfileFragmentDirections.actionNavigationUserProfileToNavigationChatMessages(
-                        userItem = UserItem(
-                            user = it
-                        )
+                        userItem = UserItem.fromUserResToUserItem(it)
                     )
                 )
             }
@@ -187,7 +184,6 @@ class UserProfileFragment : Fragment() {
 
     private fun setupPostGrid() {
         viewLifecycleOwner.lifecycleScope.launch {
-
             postGridAdapter = PostGridAdapter(emptyList(), imageLoader,
                 onPostClick = {
                     findNavController().navigate(
@@ -207,23 +203,43 @@ class UserProfileFragment : Fragment() {
         }
     }
 
-    private fun setupLayoutData(userDetails: UserResDto) {
-        // SET THE USER DETAILS VAR
-        userResDto = userDetails
+    private fun setupLayoutData(userDetails: GetUserDetailsResDto) {
+        userResDto = UserResDto(
+            id = userDetails.userId.toInt(),
+            email = userDetails.email,
+            username = userDetails.username,
+            followersUserIds = userDetails.followersUserIds,
+        )
+
         // SETUP USERNAME
         binding.toolbar.title = userDetails.username
         // SETUP FULL NAME
         binding.myProfileTopSection.username.text = userDetails.username
+        // SETUP POST COUNT
+        binding.myProfileTopSection.postCount.text = userDetails.postCount.toString()
+        // SETUP FOLLOWERS COUNT
+        binding.myProfileTopSection.followersCount.text = userDetails.user.followerscount.toString()
+        // SETUP FOLLOWING COUNT
+        binding.myProfileTopSection.followingCount.text = userDetails.user.followingcount.toString()
+
+        // ==== REMOVE THIS CODE ONCE PHOTO IS PRESENT IN POJO ====
+        val initials = userDetails.username.first().uppercaseChar().toString()
+        val initialsDrawable =
+            createInitialsDrawable(binding.myProfileTopSection.userImage.context, initials)
+        binding.myProfileTopSection.userImage.setImageDrawable(initialsDrawable)
+
+        // ==== REMOVE THIS CODE ONCE PHOTO IS PRESENT IN POJO ====
+
         // SETUP USER IMAGE
-        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userDetails.photo}"
-        if (userDetails.photo.isNullOrEmpty()) {
-            val initials = userDetails.username.first().uppercaseChar().toString()
-            val initialsDrawable =
-                createInitialsDrawable(binding.myProfileTopSection.userImage.context, initials)
-            binding.myProfileTopSection.userImage.setImageDrawable(initialsDrawable)
-        } else {
-            imageLoader.loadImage(imageUrl, binding.myProfileTopSection.userImage)
-        }
+//        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userDetails.photo}"
+//        if (userDetails.photo.isNullOrEmpty()) {
+//            val initials = userDetails.username.first().uppercaseChar().toString()
+//            val initialsDrawable =
+//                createInitialsDrawable(binding.myProfileTopSection.userImage.context, initials)
+//            binding.myProfileTopSection.userImage.setImageDrawable(initialsDrawable)
+//        } else {
+//            imageLoader.loadImage(imageUrl, binding.myProfileTopSection.userImage)
+//        }
     }
 
     private fun updateFollowButton(followerIds: List<Int>?) {

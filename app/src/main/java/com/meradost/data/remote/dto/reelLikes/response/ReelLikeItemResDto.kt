@@ -11,6 +11,9 @@ data class ReelLikeItemResDto(
     @SerializedName("likeByUserPhoto")
     val likeByUserPhoto: String?,
 
+    @SerializedName("likedreelimage")
+    val likedReelImage: List<String> = emptyList(),
+
     @SerializedName("likeId")
     val likeId: Int,
 

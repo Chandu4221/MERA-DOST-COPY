@@ -95,7 +95,7 @@ class SearchFragment : Fragment() {
                     // UPDATE THE USERS ADAPTER WITH NEW CONTENT
                     response.data?.let { newList ->
                         val filteredList = newList.filter { it.id != loggedInUserId?.toInt() }
-                        usersAdapter.update(newItems = filteredList.map { UserItem.from(it) })
+                        usersAdapter.update(newItems = filteredList.map { UserItem.fromUserResToUserItem(it) })
                     }
                 }
 
@@ -121,8 +121,8 @@ class SearchFragment : Fragment() {
             onUserItemClick = {
                 findNavController().navigate(
                     SearchFragmentDirections.actionNavigationSearchToNavigationUserProfile(
-                        username = it.user.username,
-                        userId = it.user.id.toString()
+                        username = it.username,
+                        userId = it.id
                     )
                 )
             }

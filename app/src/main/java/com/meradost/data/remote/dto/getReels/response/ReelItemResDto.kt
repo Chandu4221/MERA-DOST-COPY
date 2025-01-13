@@ -8,6 +8,10 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class ReelItemResDto(
+
+    @SerializedName("isFollowing")
+    val isFollowing:Boolean,
+
     @SerializedName("date")
     val date: String,
 

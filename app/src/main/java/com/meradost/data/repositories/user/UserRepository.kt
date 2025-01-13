@@ -5,11 +5,12 @@ import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
+import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
 import com.meradost.data.remote.dto.postLike.response.PostLikeResDto
 import com.meradost.data.remote.dto.postReel.PostReelErrorResDto
 import com.meradost.data.remote.dto.reelLikes.response.ReelLikeItemResDto
-import com.meradost.data.remote.dto.syncContacts.SyncContactsReqDto
 import com.meradost.data.remote.utils.NetworkResponse
+import com.meradost.ui.root.adapters.syncContactsAdapter.SyncContactItem
 import kotlinx.coroutines.flow.Flow
 import okhttp3.MultipartBody
 import okhttp3.RequestBody
@@ -63,10 +64,10 @@ interface UserRepository {
     suspend fun searchUser(searchUserReqDto: SearchUserReqDto): Flow<NetworkResponse<List<UserResDto>, String>>
 
     // USER DETAILS
-    suspend fun userDetails(username: String): Flow<NetworkResponse<UserResDto, String>>
+    suspend fun userDetails(username: String): Flow<NetworkResponse<GetUserDetailsResDto, String>>
 
     // GET CURRENT LOGGED IN USER DETAILS
-    suspend fun getCurrentUserDetails(): Flow<NetworkResponse<UserResDto, String>>
+    suspend fun getCurrentUserDetails(): Flow<NetworkResponse<GetUserDetailsResDto, String>>
 
     // UPDATE USER
     suspend fun userUpdate(
@@ -86,5 +87,7 @@ interface UserRepository {
     // SYNC VERIFY CONTACTS
     suspend fun syncContacts(phoneNumbers: List<String>): Flow<NetworkResponse<Map<String, String>, String>>
 
+    // READ ALL CONTACTS AS FLOW FROM LOCAL DATABASE
+    suspend fun readAllContactsAsFlow(): Flow<List<SyncContactItem>>
 
 }

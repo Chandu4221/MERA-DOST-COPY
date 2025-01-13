@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
     <item
         android:id="@+id/menu_chats"
-        android:icon="@drawable/outline_chat_bubble_outline_24"
+        android:icon="@drawable/forum_outline"
         android:title="Chats"
         android:tint="?attr/colorOnSurface"
         app:showAsAction="always" />

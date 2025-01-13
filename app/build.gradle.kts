@@ -118,7 +118,6 @@ dependencies {
     implementation(libs.androidx.activity.ktx)
 
 
-
     // === L ===
     // LIVE DATA
     implementation(libs.androidx.lifecycle.livedata.ktx)
@@ -152,6 +151,11 @@ dependencies {
     implementation(libs.retrofit)
     // === RECYCLERVIEW ===
     implementation(libs.androidx.recyclerview)
+    // === ROOM DATABASE ===
+    val room_version = "2.6.1"
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    kapt("androidx.room:room-compiler:$room_version")
 
     // === S ===
     // SPLASH SCREEN

@@ -96,7 +96,7 @@ class ChatMessagesFragment : Fragment() {
         // NEW CHATS ARE APPENDED TO THIS UNIQUE ID
         val uniqueId = generateUniqueChatId(
             loggedInUserId.toString(),
-            userItem.user.id.toString()
+            userItem.id
         )
         chatsDBRef = firebaseDatabase.getReference("Chats").child(uniqueId)
         // SETUP APP BAR
@@ -104,7 +104,7 @@ class ChatMessagesFragment : Fragment() {
         // SET UP CHAT MESSAGES ADAPTER
         setupChatMessagesAdapter()
         // FIREBASE LISTENERS
-        chatsDBRef.addValueEventListener(object : ValueEventListener {
+        chatsDBRef.addValueEventListener(object : ValueEventListener {;
             override fun onDataChange(snapshot: DataSnapshot) {
                 // WHEN VALUE CHANGED
                 if (snapshot.exists()) {
@@ -143,7 +143,7 @@ class ChatMessagesFragment : Fragment() {
                             isseen = false,
                             message = message,
                             sender = loggedInUserId.toString(),
-                            receiver = userItem.user.id.toString()
+                            receiver = userItem.id
                         )
                     ).addOnSuccessListener {
                         // CLEAR THE FIELD INPUT
@@ -197,13 +197,13 @@ class ChatMessagesFragment : Fragment() {
         // TODO: SET THE PROFILE IMAGE OF THE RECEIVER LATER
         // SET THE RECEIVER NAME IN THE TOOLBAR
         Log.d(TAG, "USER_ITEM $userItem")
-        binding.receiverFullName.text = userItem.user.username
+        binding.receiverFullName.text = userItem.username
         // SET USER IMAGE
-        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userItem.user.photo}"
+        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userItem.photo}"
 
         // SET USER IMAGE IN THE APP BAR
-        if (userItem.user.photo.isNullOrEmpty()) {
-            val initials = userItem.user.username.first().uppercaseChar().toString()
+        if (userItem.photo.isNullOrEmpty()) {
+            val initials = userItem.username.first().uppercaseChar().toString()
             val initialsDrawable =
                 createInitialsDrawable(binding.receiverProfileImage.context, initials)
             binding.receiverProfileImage.setImageDrawable(initialsDrawable)
