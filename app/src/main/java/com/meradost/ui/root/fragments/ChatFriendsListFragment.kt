@@ -95,15 +95,20 @@ class ChatFriendsListFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         loadingScreenManager = LoadingScreenManager(parentFragmentManager)
-        // SETUP THE CHAT LIST ADAPTER
-        // setupChatList()
+
         // SETUP SYNC CONTACTS ADAPTER
         setupSyncContactsAdapter()
+
         // CURRENT LOGGED IN USER ID
         currentLoggedInUserId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
+
         // VIEW MODEL OBSERVERS
         userViewModel.readAllContactsAsFlowResult.observe(viewLifecycleOwner) {
             syncContactsAdapter.update(it)
+            // IF CONTACTS PRESENT SHOW BUTTON TEXT AS RECYNC
+            if (it.isNotEmpty()) {
+                binding.syncContactsLayout.syncContactsBtn.text = "ReSync"
+            }
         }
 
         // SYNC CONTACTS RESULTS
@@ -127,8 +132,6 @@ class ChatFriendsListFragment : Fragment() {
                 else -> {}
             }
         }
-        // GET THE USERS LIST FROM API
-        // userViewModel.listUser()
 
         // CLICK LISTENERS
         binding.syncContactsLayout.syncContactsBtn.setOnClickListener {
@@ -275,7 +278,6 @@ class ChatFriendsListFragment : Fragment() {
         // VERIFY SYNC CONTACTS API CALL
         userViewModel.syncContacts(phoneNumbers = phoneNumbers)
     }
-
 
     // POJO CLASS FOR CONTACT
     data class Contact(val id: String, val name: String, val phoneNumbers: List<String>)

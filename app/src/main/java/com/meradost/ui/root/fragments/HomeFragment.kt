@@ -1,6 +1,7 @@
 package com.meradost.ui.root.fragments
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -23,6 +24,7 @@ import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.meradost.BuildConfig
 import com.meradost.R
 import com.meradost.config.AppConstants
 import com.meradost.data.remote.utils.NetworkResponse
@@ -36,7 +38,10 @@ import com.meradost.ui.root.adapters.postAdapter.PostItem
 import com.meradost.ui.utils.getMaterialColor
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -81,12 +86,27 @@ class HomeFragment : Fragment() {
             }
         }
 
+    private val requestImageReadPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            // Permission granted, proceed with your logic
+        } else {
+            // Permission denied, handle accordingly
+        }
+    }
+
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         // INITIALIZE VIEW BINDING
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
+
+        // REQUEST READ IMAGES PERMISSION
+        requestReadImagesPermissions()
+
         return binding.root
     }
 
@@ -214,6 +234,34 @@ class HomeFragment : Fragment() {
                 },
                 onFollowClick = {
                     userViewModel.follow(followUserId = it.userId.toInt())
+                },
+                onShareClick = { postItem ->
+                    Log.d(TAG, "setupPosts: $postItem")
+                    // SHARE IMAGE AS WELL AS THE PLAYSTORE LINK
+                    val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${postItem.image}"
+                    Log.d(TAG, "Image URL: $imageUrl")
+                    CoroutineScope(Dispatchers.IO).launch {
+                        try {
+                            val imageUri =
+                                imageLoader.getImageUriForSharing(requireContext(), imageUrl)
+                            Log.d(TAG, "Image URI: $imageUri")
+                            withContext(Dispatchers.Main) {
+                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "image/*"
+                                    putExtra(Intent.EXTRA_SUBJECT, "Invite to My App")
+                                    putExtra(
+                                        Intent.EXTRA_TEXT,
+                                        "Hey! Check out this app on the Play Store: https://play.google.com/store/apps/details?id=${requireContext().packageName}"
+                                    )
+                                    putExtra(Intent.EXTRA_STREAM, imageUri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                startActivity(Intent.createChooser(shareIntent, "Share link using"))
+                            }
+                        } catch (e: Exception) {
+                            Log.d(TAG, "setupPosts: ${e.message}")
+                        }
+                    }
                 }
             )
             // SETUP THE LAYOUT MANAGER
@@ -274,5 +322,13 @@ class HomeFragment : Fragment() {
             // PERMISSION ALREADY GRANTED
         }
     }
+
+    // REQUEST READ PERMISSION
+    private fun requestReadImagesPermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            requestImageReadPermissionLauncher.launch(Manifest.permission.READ_MEDIA_IMAGES)
+        }
+    }
+
 
 }

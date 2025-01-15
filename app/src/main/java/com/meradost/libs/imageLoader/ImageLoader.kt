@@ -1,5 +1,7 @@
 package com.meradost.libs.imageLoader
 
+import android.content.Context
+import android.net.Uri
 import android.widget.ImageView
 
 /**
@@ -21,4 +23,9 @@ interface ImageLoader {
      * @param imageView - ImageView to load the image into
      * */
     fun loadImage(resourceId: Int, imageView: ImageView)
+
+    /***
+     * Function for sharing image
+     */
+    suspend fun getImageUriForSharing(context: Context, imageUrl: String): Uri?
 }

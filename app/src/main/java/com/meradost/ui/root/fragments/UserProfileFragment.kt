@@ -14,6 +14,7 @@ import androidx.navigation.fragment.navArgs
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.GridLayoutManager
+import com.meradost.BuildConfig
 import com.meradost.config.AppConstants
 import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
@@ -222,24 +223,16 @@ class UserProfileFragment : Fragment() {
         // SETUP FOLLOWING COUNT
         binding.myProfileTopSection.followingCount.text = userDetails.user.followingcount.toString()
 
-        // ==== REMOVE THIS CODE ONCE PHOTO IS PRESENT IN POJO ====
-        val initials = userDetails.username.first().uppercaseChar().toString()
-        val initialsDrawable =
-            createInitialsDrawable(binding.myProfileTopSection.userImage.context, initials)
-        binding.myProfileTopSection.userImage.setImageDrawable(initialsDrawable)
-
-        // ==== REMOVE THIS CODE ONCE PHOTO IS PRESENT IN POJO ====
-
         // SETUP USER IMAGE
-//        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userDetails.photo}"
-//        if (userDetails.photo.isNullOrEmpty()) {
-//            val initials = userDetails.username.first().uppercaseChar().toString()
-//            val initialsDrawable =
-//                createInitialsDrawable(binding.myProfileTopSection.userImage.context, initials)
-//            binding.myProfileTopSection.userImage.setImageDrawable(initialsDrawable)
-//        } else {
-//            imageLoader.loadImage(imageUrl, binding.myProfileTopSection.userImage)
-//        }
+        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userDetails.photo}"
+        if (userDetails.photo.isNullOrEmpty()) {
+            val initials = userDetails.username.first().uppercaseChar().toString()
+            val initialsDrawable =
+                createInitialsDrawable(binding.myProfileTopSection.userImage.context, initials)
+            binding.myProfileTopSection.userImage.setImageDrawable(initialsDrawable)
+        } else {
+            imageLoader.loadImage(imageUrl, binding.myProfileTopSection.userImage)
+        }
     }
 
     private fun updateFollowButton(followerIds: List<Int>?) {

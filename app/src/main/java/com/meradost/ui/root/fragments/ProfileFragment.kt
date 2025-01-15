@@ -19,7 +19,6 @@ import androidx.recyclerview.widget.GridLayoutManager
 import com.meradost.BuildConfig
 import com.meradost.R
 import com.meradost.config.AppConstants
-import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentProfileBinding
@@ -103,7 +102,7 @@ class ProfileFragment : Fragment() {
         }
 
         // GET USER DETAILS OBSERVER
-        userViewModel.userDetailsResult.observe(viewLifecycleOwner) {
+        userViewModel.currentUserDetailsResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {
                     Log.d(TAG, "${it.error}")
@@ -123,10 +122,10 @@ class ProfileFragment : Fragment() {
         userId?.let {
             userViewModel.getReelsByUser(userId = userId!!.toInt(), reelOwnerId = userId!!.toInt())
         }
-        userName?.let {
-            userViewModel.userDetails(username = it)
-        }
 
+        userName?.let {
+            userViewModel.getCurrentUserDetails()
+        }
 
         // CLICK LISTENERS
         binding.profileTopSection.editProfileBtn.setOnClickListener {
@@ -192,33 +191,26 @@ class ProfileFragment : Fragment() {
         data?.let {
             // SET THE USERNAME
             binding.profileTopSection.username.text = it.username
-            // SET THE FULL NAME
+
             // SET FOLLOWERS COUNT
             binding.profileTopSection.followersCount.text = it.user.followerscount.toString()
+
             // SET FOLLOWING COUNT
             binding.profileTopSection.followingCount.text = it.user.followingcount.toString()
+
             // SET POST COUNT
             binding.profileTopSection.postCount.text = it.postCount.toString()
 
-
-            // ========== REMOVE THIS WHEN POJO HAS PHOTO =======
-            val initials = data.username.first().uppercaseChar().toString()
-            val initialsDrawable =
-                createInitialsDrawable(binding.profileTopSection.userImage.context, initials)
-            binding.profileTopSection.userImage.setImageDrawable(initialsDrawable)
-
-            // ========== REMOVE THIS WHEN POJO HAS PHOTO =======
             // SETUP USER IMAGE
-//            val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${data.photo}"
-//            if (data.photo.isNullOrEmpty()) {
-//                val initials = data.username.first().uppercaseChar().toString()
-//                val initialsDrawable =
-//                    createInitialsDrawable(binding.profileTopSection.userImage.context, initials)
-//                binding.profileTopSection.userImage.setImageDrawable(initialsDrawable)
-//            } else {
-//                imageLoader.loadImage(imageUrl, binding.profileTopSection.userImage)
-//            }
-
+            val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${data.photo}"
+            if (data.photo.isNullOrEmpty()) {
+                val initials = data.username.first().uppercaseChar().toString()
+                val initialsDrawable =
+                    createInitialsDrawable(binding.profileTopSection.userImage.context, initials)
+                binding.profileTopSection.userImage.setImageDrawable(initialsDrawable)
+            } else {
+                imageLoader.loadImage(imageUrl, binding.profileTopSection.userImage)
+            }
         }
     }
 }

@@ -32,6 +32,7 @@ import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.dataValidation.DataValidationManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.loadingScreen.LoadingScreenManager
+import com.meradost.ui.utils.createInitialsDrawable
 import com.meradost.ui.utils.hideKeyboard
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -236,20 +237,25 @@ class EditProfileFragment : Fragment() {
         Log.d(TAG, "setCurrentUserDetails: $userDetails")
         userDetails?.let {
             // LOAD PROFILE IMAGE
-            // FIXME
-//            it.photo?.let { photo ->
-//                val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${photo}"
-//                Log.d(TAG, "IMAGE_URL $imageUrl")
-//                imageLoader.loadImage(imageUrl, binding.profileImage)
-//            }
-            // FIXME
+            // SET USER IMAGE
+            if (userDetails.photo.isNullOrEmpty()) {
+                val initials = userDetails.username.first().uppercaseChar().toString()
+                val initialsDrawable =
+                    createInitialsDrawable(binding.profileImage.context, initials)
+                Log.d(TAG, "setCurrentUserDetails: IF BLOCK ${userDetails.photo}")
+                binding.profileImage.setImageDrawable(initialsDrawable)
+            } else {
+                val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userDetails.photo}"
+                Log.d(TAG, "setCurrentUserDetails: ELSE BLOCK $imageUrl")
+                imageLoader.loadImage(imageUrl, binding.profileImage)
+            }
+
             // LOAD FULL NAME
-            // binding.fullName.editText?.setText(it.fullName)
+            binding.fullName.editText?.setText(it.fullName)
             // LOAD USERNAME
             binding.username.editText?.setText(it.username)
             // LOAD MOBILE
-            // FIXME
-            // binding.mobile.editText?.setText(it.mobile)
+            binding.mobile.editText?.setText(it.mobile)
             // LOAD EMAIL
             binding.email.editText?.setText(it.email)
 
@@ -257,13 +263,11 @@ class EditProfileFragment : Fragment() {
             // LOAD USERNAME
             binding.usernameTv.text = it.username
             // LOAD FULL NAME
-            // FIXME
-            // binding.fullNameTv.text = it.fullName
+            binding.fullNameTv.text = it.fullName
             // LOAD EMAIL
             binding.emailTv.text = it.email
             // LOAD MOBILE NUMBER
-            // FIXME
-            // binding.mobileTv.text = it.mobile
+            binding.mobileTv.text = it.mobile
 
         }
     }
