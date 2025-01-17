@@ -84,6 +84,9 @@ interface UserRepository {
     // FOLLOW
     suspend fun follow(followUserId: Int): Flow<NetworkResponse<String, String>>
 
+    // UNFOLLOW
+    suspend fun unfollow(followUserId: Int): Flow<NetworkResponse<String, String>>
+
     // SYNC VERIFY CONTACTS
     suspend fun syncContacts(phoneNumbers: List<String>): Flow<NetworkResponse<Map<String, String>, String>>
 

@@ -194,7 +194,17 @@ class RemoteDataSourceImpl @Inject constructor(
 
     // FOLLOW
     override suspend fun follow(followUserId: Int): String {
-        val apiResponse = meraDostApi.follow(followUserId)
+        val apiResponse = meraDostApi.follow(followUserId = followUserId)
+        return if (apiResponse.isSuccessful) {
+            apiResponse.body()?.string() ?: "Unknown error"
+        } else {
+            "Failed: ${apiResponse.errorBody()?.string()}"
+        }
+    }
+
+    // UNFOLLOW
+    override suspend fun unfollow(followUserId: Int): String {
+        val apiResponse = meraDostApi.unfollow(followUserId = followUserId)
         return if (apiResponse.isSuccessful) {
             apiResponse.body()?.string() ?: "Unknown error"
         } else {

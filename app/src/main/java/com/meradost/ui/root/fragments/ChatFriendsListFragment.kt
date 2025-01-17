@@ -147,20 +147,30 @@ class ChatFriendsListFragment : Fragment() {
         syncContactsAdapter = SyncContactsAdapter(
             items = emptyList(),
             onInviteClick = { syncContactItem ->
-                val packageName =
-                    requireContext().packageName // Get the package name programmatically
-                val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(
-                        Intent.EXTRA_SUBJECT,
-                        "Invite to My App"
-                    )
-                    putExtra(
-                        Intent.EXTRA_TEXT,
-                        "Hey! Check out this app on the Play Store: https://play.google.com/store/apps/details?id=$packageName"
-                    )
+                // Get the package name programmatically
+                val packageName = requireContext().packageName
+                val message =
+                    "Hey! Check out this app on the Play Store: https://play.google.com/store/apps/details?id=$packageName"
+                val pm: PackageManager = requireContext().packageManager
+
+                try { // Check if WhatsApp is installed
+                    pm.getPackageInfo("com.whatsapp", PackageManager.GET_ACTIVITIES)
+                    // Create an intent to open WhatsApp and send the message
+                    val whatsappIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        setPackage("com.whatsapp")
+                        putExtra(Intent.EXTRA_TEXT, message)
+                    }
+                    startActivity(whatsappIntent)
+                } catch (e: PackageManager.NameNotFoundException) {
+                    // If WhatsApp is not installed, fallback to default sharing intent
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, "Invite to My App")
+                        putExtra(Intent.EXTRA_TEXT, message)
+                    }
+                    startActivity(Intent.createChooser(shareIntent, "Share link using"))
                 }
-                startActivity(Intent.createChooser(shareIntent, "Share link using"))
             }
         )
         binding.usersRecyclerView.adapter = syncContactsAdapter
@@ -202,7 +212,7 @@ class ChatFriendsListFragment : Fragment() {
             .setNegativeButton("Cancel") { dialog, _ -> }
             .show()
     }
-    // ========= CONTACTS PERMISSION =======
+// ========= CONTACTS PERMISSION =======
 
     // ===== FETCHING CONTACTS FROM DEVICE ======
     private fun fetchContacts() {
@@ -222,7 +232,8 @@ class ChatFriendsListFragment : Fragment() {
 
             cursorContacts?.use {
                 val idIndex = it.getColumnIndex(ContactsContract.Contacts._ID)
-                val nameIndex = it.getColumnIndex(ContactsContract.Contacts.DISPLAY_NAME_PRIMARY)
+                val nameIndex =
+                    it.getColumnIndex(ContactsContract.Contacts.DISPLAY_NAME_PRIMARY)
                 val deferredContacts = mutableListOf<Deferred<Contact>>()
 
                 while (it.moveToNext()) {
@@ -230,7 +241,11 @@ class ChatFriendsListFragment : Fragment() {
                     val displayName = it.getString(nameIndex)
                     val deferredContact = async {
                         val phoneNumbers = getContactPhoneNumbers(contactId)
-                        Contact(id = contactId, name = displayName, phoneNumbers = phoneNumbers)
+                        Contact(
+                            id = contactId,
+                            name = displayName,
+                            phoneNumbers = phoneNumbers
+                        )
                     }
                     deferredContacts.add(deferredContact)
                 }
@@ -259,7 +274,8 @@ class ChatFriendsListFragment : Fragment() {
             null
         )
         cursorPhones?.use {
-            val numberIndex = it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+            val numberIndex =
+                it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
             while (it.moveToNext()) {
                 val phoneNumber = it.getString(numberIndex)
                 phoneNumbers.add(phoneNumber)
@@ -267,7 +283,7 @@ class ChatFriendsListFragment : Fragment() {
         }
         return phoneNumbers
     }
-    // ===== FETCHING CONTACTS FROM DEVICE ======
+// ===== FETCHING CONTACTS FROM DEVICE ======
 
     private fun syncContactsVerify(contacts: MutableList<Contact>) {
         val phoneNumbers = contacts.flatMap { c ->
@@ -280,5 +296,9 @@ class ChatFriendsListFragment : Fragment() {
     }
 
     // POJO CLASS FOR CONTACT
-    data class Contact(val id: String, val name: String, val phoneNumbers: List<String>)
+    data class Contact(
+        val id: String,
+        val name: String,
+        val phoneNumbers: List<String>
+    )
 }

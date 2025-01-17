@@ -1,6 +1,5 @@
 package com.meradost.ui.root.adapters.postContentAdapter
 
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.media3.exoplayer.ExoPlayer
@@ -75,7 +74,6 @@ class PostContentAdapter(
             is PostContent.Image -> {
                 val viewHolder = holder as PostContentImageViewHolder
                 val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${item.imageUrl}"
-                Log.d(TAG, "ImageURL:- $imageUrl")
                 imageLoader.loadImage(imageUrl, viewHolder.binding.postImage)
             }
 
@@ -83,6 +81,8 @@ class PostContentAdapter(
                 val viewHolder = holder as PostContentVideoViewHolder
                 viewHolder.bind(item.videoUrl)
             }
+
+            else -> {}
         }
     }
 

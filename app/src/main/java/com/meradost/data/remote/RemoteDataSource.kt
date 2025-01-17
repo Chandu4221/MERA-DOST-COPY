@@ -87,6 +87,9 @@ interface RemoteDataSource {
     // FOLLOW
     suspend fun follow(followUserId: Int): String
 
+    // UNFOLLOW
+    suspend fun unfollow(followUserId: Int): String
+
     // SYNC VERIFY CONTACTS
     suspend fun syncContacts(phoneNumbers: List<String>): Map<String, String>
 }

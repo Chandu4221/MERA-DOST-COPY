@@ -279,6 +279,17 @@ class UserRepositoryImpl @Inject constructor(
         )
     }
 
+    // UNFOLLOW
+    override suspend fun unfollow(followUserId: Int): Flow<NetworkResponse<String, String>> {
+        return handleTokenRefresh(
+            dataStoreManager = dataStoreManager,
+            remoteDataSource = remoteDataSource,
+            originalApiCall = {
+                remoteDataSource.unfollow(followUserId)
+            }
+        )
+    }
+
     // SYNC CONTACTS VERIFY
     override suspend fun syncContacts(phoneNumbers: List<String>): Flow<NetworkResponse<Map<String, String>, String>> {
         return handleTokenRefresh(

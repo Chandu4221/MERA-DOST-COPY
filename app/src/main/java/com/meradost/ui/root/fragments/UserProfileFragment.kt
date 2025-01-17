@@ -78,7 +78,8 @@ class UserProfileFragment : Fragment() {
         setupAppBar()
         setupPostGrid()
 
-        // VIEW MODEL OBSERVERS
+        // ============= VIEW MODEL OBSERVERS ===============
+        // USER DETAILS OBSERVER
         userViewModel.userDetailsResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {}
@@ -93,6 +94,7 @@ class UserProfileFragment : Fragment() {
             }
         }
 
+        // GET REELS OBSERVER
         userViewModel.getReelsByUserResults.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {
@@ -117,6 +119,7 @@ class UserProfileFragment : Fragment() {
             }
         }
 
+        // FOLLOW USER OBSERVER
         userViewModel.followResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {}
@@ -129,6 +132,20 @@ class UserProfileFragment : Fragment() {
                 else -> {}
             }
         }
+        // UNFOLLOW USER OBSERVER
+        userViewModel.unfollowResult.observe(viewLifecycleOwner) {
+            when (it) {
+                is NetworkResponse.Error -> {}
+                is NetworkResponse.Loading -> {}
+                is NetworkResponse.Success -> {
+                    userViewModel.getCurrentUserDetails()
+                }
+
+                is NetworkResponse.Reset -> {}
+                else -> {}
+            }
+        }
+
 
         // OBSERVE FOLLOWERS
         authViewModel.followerIds.observe(viewLifecycleOwner) {
@@ -151,6 +168,12 @@ class UserProfileFragment : Fragment() {
         binding.myProfileTopSection.followUserBtn.setOnClickListener {
             userId?.let {
                 userViewModel.follow(followUserId = it.toInt())
+            }
+        }
+        // UNFOLLOW USER API
+        binding.myProfileTopSection.followingUserBtn.setOnClickListener {
+            userId?.let {
+                userViewModel.unfollow(followUserId = it.toInt())
             }
         }
         // MESSAGE BTN CLICK
@@ -223,14 +246,15 @@ class UserProfileFragment : Fragment() {
         // SETUP FOLLOWING COUNT
         binding.myProfileTopSection.followingCount.text = userDetails.user.followingcount.toString()
 
-        // SETUP USER IMAGE
-        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userDetails.photo}"
+        Log.d(TAG, "USER_DETAILS: ${userDetails.photo.isNullOrEmpty()}")
         if (userDetails.photo.isNullOrEmpty()) {
             val initials = userDetails.username.first().uppercaseChar().toString()
             val initialsDrawable =
                 createInitialsDrawable(binding.myProfileTopSection.userImage.context, initials)
             binding.myProfileTopSection.userImage.setImageDrawable(initialsDrawable)
         } else {
+            // SETUP USER IMAGE
+            val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userDetails.photo}"
             imageLoader.loadImage(imageUrl, binding.myProfileTopSection.userImage)
         }
     }

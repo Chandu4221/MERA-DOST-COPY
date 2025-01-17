@@ -36,6 +36,7 @@ import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.root.adapters.postAdapter.PostAdapter
 import com.meradost.ui.root.adapters.postAdapter.PostItem
 import com.meradost.ui.utils.getMaterialColor
+import com.meradost.viewModels.auth.AuthViewModel
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -50,6 +51,7 @@ class HomeFragment : Fragment() {
 
     // VIEW MODEL
     private val userViewModel: UserViewModel by viewModels()
+    private val authViewModel: AuthViewModel by viewModels()
 
     // VIEW BINDING
     private var _binding: FragmentHomeBinding? = null
@@ -117,7 +119,8 @@ class HomeFragment : Fragment() {
         setHasOptionsMenu(true)
         setupAppBar()
         setupPosts()
-        // VIEW MODEL OBSERVERS
+        // ======== VIEW MODEL OBSERVERS ======
+        // GET REELS OBSERVER
         userViewModel.getReelsResults.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {
@@ -148,13 +151,51 @@ class HomeFragment : Fragment() {
             }
         }
 
-        // POST LIKE OBSERVERS
+        // POST LIKE OBSERVER
         userViewModel.postLikeResults.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Loading -> {}
                 is NetworkResponse.Error -> {}
                 is NetworkResponse.Success -> {}
                 is NetworkResponse.Reset -> {}
+            }
+        }
+
+        // USER FOLLOW OBSERVER
+        userViewModel.followResult.observe(viewLifecycleOwner) {
+            when (it) {
+                is NetworkResponse.Loading -> {}
+                is NetworkResponse.Error -> {}
+                is NetworkResponse.Success -> {
+                    // WHEN USER FOLLOWED SUCCESSFULLY WE ARE GETTING USER DETAILS AGAIN
+                    userViewModel.getCurrentUserDetails()
+                }
+
+                is NetworkResponse.Reset -> {}
+                else -> {}
+            }
+        }
+
+        // USER UNFOLLOW OBSERVER
+        userViewModel.unfollowResult.observe(viewLifecycleOwner) {
+            when (it) {
+                is NetworkResponse.Loading -> {}
+                is NetworkResponse.Error -> {}
+                is NetworkResponse.Success -> {
+                    // WHEN USER UNFOLLOWED SUCCESSFULLY WE ARE GETTING USER DETAILS AGAIN
+                    userViewModel.getCurrentUserDetails()
+                }
+
+                is NetworkResponse.Reset -> {}
+                else -> {}
+            }
+        }
+
+        // FOLLOWERS LIST OBSERVER
+        authViewModel.followerIds.observe(viewLifecycleOwner) { followerIds ->
+            followerIds?.let {
+                Log.d(TAG, "FOLLOWER_IDS $followerIds")
+                postAdapter.updateFollowerIds(it)
             }
         }
 
@@ -232,8 +273,11 @@ class HomeFragment : Fragment() {
                         userViewModel.unlikePost(postId = postItem.reelId)
                     }
                 },
-                onFollowClick = {
-                    userViewModel.follow(followUserId = it.userId.toInt())
+                onFollowClick = { postItem ->
+                    userViewModel.follow(followUserId = postItem.userId.toInt())
+                },
+                onUnFollowClick = { postItem ->
+                    userViewModel.unfollow(followUserId = postItem.userId.toInt())
                 },
                 onShareClick = { postItem ->
                     Log.d(TAG, "setupPosts: $postItem")

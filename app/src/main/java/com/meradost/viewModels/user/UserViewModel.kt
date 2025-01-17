@@ -623,6 +623,33 @@ class UserViewModel @Inject constructor(
         }
     }
 
+    // ========== UNFOLLOW ==========
+    private val _unfollowResult = MutableLiveData<NetworkResponse<String, String>>()
+    val unfollowResult: LiveData<NetworkResponse<String, String>> get() = _unfollowResult
+    fun unfollow(followUserId: Int) {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.unfollow(followUserId).collect {
+                when (it) {
+                    is NetworkResponse.Loading -> {
+                        _unfollowResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Success -> {
+                        _unfollowResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Error -> {
+                        _unfollowResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Reset -> {
+                        _unfollowResult.postValue(it)
+                    }
+                }
+            }
+        }
+    }
+
     // ===== SYNC CONTACTS VERIFY =====
     private val _syncContactsResult =
         MutableLiveData<NetworkResponse<Map<String, String>, String>>()

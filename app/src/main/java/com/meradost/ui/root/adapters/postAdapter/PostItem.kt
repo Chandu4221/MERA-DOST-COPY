@@ -22,7 +22,7 @@ data class PostItem(
     var isLiked: Boolean,
     val userPhoto: String?,
     val content: List<PostContent>,
-    val isFollowing: Boolean
+    var isFollowing: Boolean
 ) : Identifiable {
     // TODO: RECHECK THIS - WE NEED TO PASS POST_ID HERE
     override val id: String get() = reelId.toString()

@@ -48,6 +48,9 @@
         <action
             android:id="@+id/action_navigation_likes_to_navigation_user_profile"
             app:destination="@id/navigation_user_profile" />
+        <action
+            android:id="@+id/action_navigation_likes_to_navigation_profile"
+            app:destination="@id/navigation_profile" />
     </fragment>
 
     <!-- NAVIGATION PROFILE FRAGMENT -->

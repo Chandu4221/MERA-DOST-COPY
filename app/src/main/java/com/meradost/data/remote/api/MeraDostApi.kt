@@ -30,6 +30,12 @@ interface MeraDostApi {
         @Part("followUserId") followUserId: Int
     ): Response<ResponseBody>
 
+    @Multipart
+    @POST(ApiUrlConstants.UNFOLLOW)
+    suspend fun unfollow(
+        @Part("followUserId") followUserId: Int
+    ): Response<ResponseBody>
+
     // === G ===
     // GET COMMENTS
     @Multipart

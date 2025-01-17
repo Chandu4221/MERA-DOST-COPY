@@ -26,11 +26,13 @@ class PostAdapter(
     private val imageLoader: ImageLoader,
     private val videoLoader: VideoLoader,
     private val timeAgoFormatter: (Long) -> String,
+    private var followerIdsList: List<Int> = emptyList(),
     private val onLikeClick: (PostItem) -> Unit = {},
     private val onCommentClick: (PostItem) -> Unit = {},
     private val onShareClick: (PostItem) -> Unit = {},
     private val onBookmarkClick: (PostItem) -> Unit = {},
     private val onFollowClick: (PostItem) -> Unit = {},
+    private val onUnFollowClick: (PostItem) -> Unit = {},
     private val onAuthorNameClick: (PostItem) -> Unit = {},
     private val onAuthorImageClick: (PostItem) -> Unit = {},
     private val onViewAllCommentsClick: (PostItem) -> Unit = {}
@@ -114,11 +116,6 @@ class PostAdapter(
             // HANDLE PARTIAL UPDATES
             val payload = payloads[0] as? String
             when (payload) {
-                FOLLOW_UPDATE_PAYLOAD -> {
-                    // UPDATE ONLY FOLLOW BUTTON
-                    updateFollowButton(holder, items[position])
-                }
-
                 LIKE_UPDATE_PAYLOAD -> {
                     // UPDATE ONLY LIKE ICON AND LIKES COUNT
                     updateLikeIcon(holder, items[position])
@@ -136,27 +133,31 @@ class PostAdapter(
 
         // SETUP POST LIKE ICON
         updateLikeIcon(holder, item)
+
+
         // SETUP LIKE COUNT
         holder.binding.postLikeCount.text = "${item.likeCount} Likes"
 
         // HIDE FOLLOW BTN FOR ALL THE POSTS CREATED BY LOGGED IN USER
         if (item.userId == loggedInUserId) {
             holder.binding.followUserBtn.visibility = View.GONE
+            holder.binding.unfollowUserBtn.visibility = View.GONE
         } else {
-            holder.binding.followUserBtn.visibility = View.VISIBLE
+            // UPDATE FOLLOW BUTTON
+            updateFollowButton(holder, item)
         }
 
         // SETUP POST DESCRIPTION
         holder.binding.postDescription.text = item.description
 
         // SET USER IMAGE
-        val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${item.userPhoto}"
         if (item.userPhoto.isNullOrEmpty()) {
             val initials = item.username.first().uppercaseChar().toString()
             val initialsDrawable =
                 createInitialsDrawable(holder.binding.postAuthorImage.context, initials)
             holder.binding.postAuthorImage.setImageDrawable(initialsDrawable)
         } else {
+            val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${item.userPhoto}"
             imageLoader.loadImage(imageUrl, holder.binding.postAuthorImage)
         }
 
@@ -192,14 +193,14 @@ class PostAdapter(
         holder.binding.postViewComments.setOnClickListener {
             onViewAllCommentsClick(items[position])
         }
-        // IS FOLLOWING STATUS
-        holder.binding.followUserBtn.text = if (item.isFollowing) "Following" else "Follow"
+
         // FOLLOW CLICK LISTENER
         holder.binding.followUserBtn.setOnClickListener {
-            val updatedItem = item.copy(isFollowing = !item.isFollowing)
-            updatePostItem(updatedItem, FOLLOW_UPDATE_PAYLOAD)
-
             onFollowClick(items[position])
+        }
+        // UNFOLLOW CLICK LISTENER
+        holder.binding.unfollowUserBtn.setOnClickListener {
+            onUnFollowClick(items[position])
         }
 
 
@@ -232,7 +233,7 @@ class PostAdapter(
         diffResult.dispatchUpdatesTo(this)
     }
 
-    // UPDATE POST ITEM
+    // UPDATE POST ITEM WITH PAYLOAD
     private fun updatePostItem(updatedItem: PostItem, payload: String) {
         val index = items.indexOfFirst { it.reelId == updatedItem.reelId }
         if (index != -1) {
@@ -241,10 +242,16 @@ class PostAdapter(
         }
     }
 
+    // UPDATE FOLLOW BUTTON
     private fun updateFollowButton(holder: PostViewHolder, postItem: PostItem) {
-        holder.binding.followUserBtn.text = if (postItem.isFollowing) "Following" else "Follow"
+        if (postItem.isFollowing) {
+            holder.binding.followUserBtn.visibility = View.GONE
+            holder.binding.unfollowUserBtn.visibility = View.VISIBLE
+        } else {
+            holder.binding.followUserBtn.visibility = View.VISIBLE
+            holder.binding.unfollowUserBtn.visibility = View.GONE
+        }
     }
-
 
     // UPDATE LIKE ICON
     private fun updateLikeIcon(holder: PostAdapter.PostViewHolder, postItem: PostItem) {
@@ -259,6 +266,43 @@ class PostAdapter(
             getMaterialColor(context, com.google.android.material.R.attr.colorOnSurface)
         }
         holder.binding.postLike.iconTint = ColorStateList.valueOf(tintColor)
+    }
+
+    // UPDATE FOLLOWER IDS
+    fun updateFollowerIds(newFollowerIds: List<Int>) {
+        followerIdsList = newFollowerIds
+        val updatedItems = items.map { postItem ->
+            val isFollowing =
+                newFollowerIds.contains(postItem.userId.toInt())
+            postItem.copy(isFollowing = isFollowing)
+        }
+        val diffCallback = AdapterDiffUtilCallback(items, updatedItems)
+        val diffResult = DiffUtil.calculateDiff(diffCallback)
+        items = updatedItems
+        diffResult.dispatchUpdatesTo(this)
+    }
+
+    // UPDATE FOLLOW STATE FOR USER
+    fun updateSpecificPostsForUser(userId: Int, newFollowerIds: List<Int>) {
+        // Update followerIdsList with the new list from the API
+        followerIdsList = newFollowerIds
+
+        // Determine the follow state for the user based on the newFollowerIds
+        val isFollowing = newFollowerIds.contains(userId)
+
+        // Loop through items and update only the posts of the specified userId
+        val updatedItems = items.map { postItem ->
+            if (postItem.userId.toInt() == userId) {
+                postItem.copy(isFollowing = isFollowing)
+            } else {
+                postItem
+            }
+        }
+
+        val diffCallback = AdapterDiffUtilCallback(items, updatedItems)
+        val diffResult = DiffUtil.calculateDiff(diffCallback)
+        items = updatedItems
+        diffResult.dispatchUpdatesTo(this)
     }
 
 
