@@ -52,4 +52,9 @@
         </service>
     </application>
 
+    <queries>
+        <!-- If your app checks for the WhatsApp package -->
+        <package android:name="com.whatsapp" />
+    </queries>
+
 </manifest>

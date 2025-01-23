@@ -42,7 +42,6 @@ class PostAdapter(
     companion object {
         // THIS IS USED FOR PARTIAL UPDATE OF THE POST ITEM IN THE RECYCLER VIEW
         private const val LIKE_UPDATE_PAYLOAD = "LIKE_UPDATE_PAYLOAD"
-        private const val FOLLOW_UPDATE_PAYLOAD = "FOLLOW_UPDATE_PAYLOAD"
     }
 
     inner class PostViewHolder(val binding: PostLayoutBinding) :
@@ -134,7 +133,6 @@ class PostAdapter(
         // SETUP POST LIKE ICON
         updateLikeIcon(holder, item)
 
-
         // SETUP LIKE COUNT
         holder.binding.postLikeCount.text = "${item.likeCount} Likes"
 
@@ -178,22 +176,29 @@ class PostAdapter(
             onLikeClick(items[position])
         }
         // COMMENT CLICK
-        holder.binding.postComments.setOnClickListener { onCommentClick(items[position]) }
+        holder.binding.postComments.setOnClickListener {
+            onCommentClick(items[position])
+        }
         // SEND CLICK
-        holder.binding.postSend.setOnClickListener { onShareClick(items[position]) }
+        holder.binding.postSend.setOnClickListener {
+            onShareClick(items[position])
+        }
         // BOOKMARK CLICK
-        holder.binding.postBookmark.setOnClickListener { onBookmarkClick(items[position]) }
+        holder.binding.postBookmark.setOnClickListener {
+            onBookmarkClick(items[position])
+        }
         // AUTHOR NAME CLICK
-        holder.binding.postAuthorName.setOnClickListener { onAuthorNameClick(items[position]) }
+        holder.binding.postAuthorName.setOnClickListener {
+            onAuthorNameClick(items[position])
+        }
         // AUTHOR IMAGE CLICK
-        holder.binding.postAuthorImage.setOnClickListener { onAuthorImageClick(items[position]) }
-        // MORE OPTION CLICK
-        holder.binding.followUserBtn.setOnClickListener { }
+        holder.binding.postAuthorImage.setOnClickListener {
+            onAuthorImageClick(items[position])
+        }
         // VIEW ALL COMMENTS CLICK
         holder.binding.postViewComments.setOnClickListener {
             onViewAllCommentsClick(items[position])
         }
-
         // FOLLOW CLICK LISTENER
         holder.binding.followUserBtn.setOnClickListener {
             onFollowClick(items[position])

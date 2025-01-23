@@ -124,8 +124,8 @@
         android:name="com.meradost.ui.root.fragments.ChatMessagesFragment"
         tools:layout="@layout/fragment_chat_messages">
         <argument
-            android:name="userItem"
-            app:argType="com.meradost.ui.root.adapters.usersAdapter.UserItem" />
+            android:name="chatMsgNavArg"
+            app:argType="com.meradost.ui.root.navArgs.ChatMessagesNavArgs" />
     </fragment>
     <fragment
         android:id="@+id/navigation_account_settings"

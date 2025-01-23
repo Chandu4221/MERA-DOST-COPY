@@ -5,6 +5,7 @@ import com.meradost.data.models.register.RegisterResDto
 import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
+import com.meradost.data.remote.dto.findByEmail.FindByEmailResDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
@@ -20,6 +21,7 @@ import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Part
+import retrofit2.http.PartMap
 
 interface MeraDostApi {
 
@@ -62,6 +64,13 @@ interface MeraDostApi {
     suspend fun createComment(
         @Body createCommentReqDto: CreateCommentReqDto
     ): CommentItemResDto
+
+    // FIND BY EMAIL
+    @Multipart
+    @POST(ApiUrlConstants.FIND_BY_EMAIL)
+    suspend fun findByEmail(
+        @Part("email") email: RequestBody
+    ): FindByEmailResDto
 
     @Multipart
     @POST(ApiUrlConstants.LIKE_POST)
@@ -154,16 +163,25 @@ interface MeraDostApi {
 
 
     // USER UPDATE
+//    @Multipart
+//    @PUT(ApiUrlConstants.USER_UPDATE)
+//    suspend fun userUpdate(
+//        @Part("username") username: RequestBody?,
+//        @Part("email") email: RequestBody?,
+//        @Part photo: MultipartBody.Part?,
+//        @Part("id") userId: RequestBody?,
+//        @Part("fullName") fullName: RequestBody?,
+//        @Part("mobileNumber") mobile: RequestBody?,
+//    ): UserResDto
+
     @Multipart
     @PUT(ApiUrlConstants.USER_UPDATE)
+    @JvmSuppressWildcards
     suspend fun userUpdate(
         @Part photo: MultipartBody.Part?,
-        @Part("id") userId: RequestBody?,
-        @Part("username") username: RequestBody?,
-        @Part("email") email: RequestBody?,
-        @Part("fullName") fullName: RequestBody?,
-        @Part("mobileNumber") mobile: RequestBody?,
+        @PartMap userDetails: Map<String, RequestBody>
     ): UserResDto
+
 
     /**
      * ==========================================================

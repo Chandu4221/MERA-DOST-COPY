@@ -10,6 +10,7 @@ import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.api.MeraDostApi
 import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
+import com.meradost.data.remote.dto.findByEmail.FindByEmailResDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
@@ -163,21 +164,10 @@ class RemoteDataSourceImpl @Inject constructor(
     // UPDATE USER
     override suspend fun updateUser(
         photo: MultipartBody.Part?,
-        userId: RequestBody?,
-        username: RequestBody?,
-        email: RequestBody?,
-        fullName: RequestBody?,
-        mobileNumber: RequestBody?
+        userDetails: Map<String, RequestBody>
     ): UserResDto {
-        val apiResponse = meraDostApi.userUpdate(
-            photo = photo,
-            username = username,
-            email = email,
-            fullName = fullName,
-            mobile = mobileNumber,
-            userId = userId,
-        )
-        return apiResponse
+        val response = meraDostApi.userUpdate(photo = photo, userDetails = userDetails)
+        return response
     }
 
     // REFRESH TOKEN
@@ -218,4 +208,9 @@ class RemoteDataSourceImpl @Inject constructor(
         return apiResponse
     }
 
+    // FIND BY EMAIL
+    override suspend fun findByEmail(email: String): FindByEmailResDto {
+        val apiResponse = meraDostApi.findByEmail(email = email.toRequestBody(MultipartBody.FORM))
+        return apiResponse
+    }
 }

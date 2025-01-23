@@ -59,6 +59,7 @@ class PostFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var imageFiles: List<File>? = null
+    private val peopleTagSelectedUserIds = mutableListOf<Int>()
 
     private val MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB
 
@@ -68,12 +69,6 @@ class PostFragment : Fragment() {
                 imageFiles = imageUris.mapNotNull { imageUri ->
                     val fileSize = getFileSizeFromUri(imageUri)
                     if (fileSize <= MAX_FILE_SIZE) {
-//                        val resizedBitmap = getResizedBitmap(
-//                            imageUri,
-//                            requireContext(),
-//                            1024,
-//                            1024
-//                        )
                         binding.postImagePreview.setImageURI(imageUri)
                         getFileFromUri(imageUri)
                     } else {
@@ -130,7 +125,8 @@ class PostFragment : Fragment() {
                     binding.postDescription.editText?.text?.clear()
                     // CLEAR THE TAGS ADAPTER
                     binding.postTagsChipGroup.removeAllViews()
-                    userViewModel.peopleTagSelectedUserIds.value?.clear()
+                    // CLEAR PEOPLE TAG SELECTED USER IDS
+                    resetPeopleTagSelectedUserIds()
                     navigateToHome()
                 }
 
@@ -139,7 +135,7 @@ class PostFragment : Fragment() {
         }
 
         // TAG SUGGESTION OBSERVER
-        userViewModel.tagSuggestions.observe(viewLifecycleOwner) {
+        userViewModel.tagSuggestions.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is NetworkResponse.Loading -> {}
 
@@ -159,7 +155,7 @@ class PostFragment : Fragment() {
                         val selectedUser = users?.find { it.username == selectedUsername }
                         selectedUser?.let {
                             // CHECK IF USER ALREADY TAGGED
-                            if (userViewModel.peopleTagSelectedUserIds.value?.contains(it.id) == false) {
+                            if (!peopleTagSelectedUserIds.contains(it.id)) {
                                 addTagChip(it)
                                 binding.postTagsAutocomplete.text.clear()
                             } else {
@@ -210,11 +206,13 @@ class PostFragment : Fragment() {
         chip.isCloseIconVisible = true
         chip.setOnCloseIconClickListener {
             binding.postTagsChipGroup.removeView(chip)
-            userViewModel.removePeopleTagSelectedUserId(user.id)
+            // REMOVE THE USER FROM PEOPLE TAG SELECTED USER IDS
+            removePeopleTagSelectedUserId(userId = user.id)
         }
         // Add the chip to the ChipGroup
         binding.postTagsChipGroup.addView(chip)
-        userViewModel.addPeopleTagSelectedUserId(user.id)
+        // ADD THE USER TO PEOPLE TAG SELECTED USER IDS
+        addPeopleTagSelectedUserId(userId = user.id)
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -228,8 +226,15 @@ class PostFragment : Fragment() {
                 // HANDLE POST CREATE ACTION
                 if (!imageFiles.isNullOrEmpty() && imageFiles?.size!! > 0) {
                     uploadReel(imageFiles!!)
+                    true
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        "Please select at least one image",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    false
                 }
-                true
             }
 
             else -> super.onOptionsItemSelected(item)
@@ -305,8 +310,8 @@ class PostFragment : Fragment() {
         val datePart =
             System.currentTimeMillis().toString().toRequestBody("text/plain".toMediaTypeOrNull())
         val locationPart = "".toRequestBody("text/plain".toMediaTypeOrNull())
-        val tagPeopleIds = userViewModel.peopleTagSelectedUserIds.value
-        val tagPeoplePart = tagPeopleIds.toString().toRequestBody("text/plain".toMediaTypeOrNull())
+        val tagPeoplePart =
+            peopleTagSelectedUserIds.toString().toRequestBody("text/plain".toMediaTypeOrNull())
         val userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY).toString()
         val userIdPart = userId.toRequestBody("text/plain".toMediaTypeOrNull())
         userViewModel.postReel(
@@ -378,5 +383,21 @@ class PostFragment : Fragment() {
         )
     }
 
+
+    // TAG SELECTION ADD AND REMOVE USERS
+    // ADD USER TO PEOPLE TAG SELECTED USER IDS
+    private fun addPeopleTagSelectedUserId(userId: Int) {
+        peopleTagSelectedUserIds.add(userId)
+    }
+
+    // REMOVE USER FROM PEOPLE TAG SELECTED USER IDS
+    private fun removePeopleTagSelectedUserId(userId: Int) {
+        peopleTagSelectedUserIds.remove(userId)
+    }
+
+    // CLEAR PEOPLE TAG SELECTED USER IDS
+    private fun resetPeopleTagSelectedUserIds() {
+        peopleTagSelectedUserIds.clear()
+    }
 
 }

@@ -24,6 +24,7 @@ import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.postGridAdapter.PostGridAdapter
 import com.meradost.ui.root.adapters.usersAdapter.UserItem
+import com.meradost.ui.root.navArgs.ChatMessagesNavArgs
 import com.meradost.ui.utils.SpaceItemDecoration
 import com.meradost.ui.utils.createInitialsDrawable
 import com.meradost.viewModels.auth.AuthViewModel
@@ -181,7 +182,11 @@ class UserProfileFragment : Fragment() {
             userResDto?.let {
                 findNavController().navigate(
                     UserProfileFragmentDirections.actionNavigationUserProfileToNavigationChatMessages(
-                        userItem = UserItem.fromUserResToUserItem(it)
+                        chatMsgNavArg = ChatMessagesNavArgs(
+                            userId = it.id.toString(),
+                            username = it.username,
+                            photo = it.photo
+                        )
                     )
                 )
             }

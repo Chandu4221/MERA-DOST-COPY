@@ -8,6 +8,7 @@ import com.meradost.data.models.searchUser.SearchUserReqDto
 import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
+import com.meradost.data.remote.dto.findByEmail.FindByEmailResDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
@@ -71,11 +72,7 @@ interface RemoteDataSource {
     // UPDATE USER
     suspend fun updateUser(
         photo: MultipartBody.Part?,
-        userId: RequestBody?,
-        username: RequestBody?,
-        email: RequestBody?,
-        fullName: RequestBody?,
-        mobileNumber: RequestBody?
+        userDetails:Map<String,RequestBody>
     ): UserResDto
 
     // REFRESH TOKEN
@@ -92,4 +89,7 @@ interface RemoteDataSource {
 
     // SYNC VERIFY CONTACTS
     suspend fun syncContacts(phoneNumbers: List<String>): Map<String, String>
+
+    // FIND BY EMAIL
+    suspend fun findByEmail(email: String): FindByEmailResDto
 }

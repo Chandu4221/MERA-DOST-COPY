@@ -3,6 +3,7 @@ package com.meradost.ui.root.fragments
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.util.Log
@@ -15,6 +16,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.gson.Gson
 import com.meradost.config.AppConstants
@@ -24,6 +26,8 @@ import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.loadingScreen.LoadingScreenManager
 import com.meradost.ui.root.adapters.syncContactsAdapter.SyncContactsAdapter
+import com.meradost.ui.root.navArgs.ChatMessagesNavArgs
+import com.meradost.ui.utils.isWhatsAppNumber
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -48,7 +52,6 @@ class ChatFriendsListFragment : Fragment() {
     private var _binding: FragmentChatFriendsListBinding? = null
     private val binding get() = _binding!!
 
-    // private lateinit var usersAdapter: UsersAdapter
     private lateinit var syncContactsAdapter: SyncContactsAdapter
 
     @Inject
@@ -105,7 +108,7 @@ class ChatFriendsListFragment : Fragment() {
         // VIEW MODEL OBSERVERS
         userViewModel.readAllContactsAsFlowResult.observe(viewLifecycleOwner) {
             syncContactsAdapter.update(it)
-            // IF CONTACTS PRESENT SHOW BUTTON TEXT AS RECYNC
+            // IF CONTACTS PRESENT SHOW BUTTON TEXT AS RE SYNC
             if (it.isNotEmpty()) {
                 binding.syncContactsLayout.syncContactsBtn.text = "ReSync"
             }
@@ -140,30 +143,33 @@ class ChatFriendsListFragment : Fragment() {
 
         // READ ALL SYNC CONTACTS FROM LOCAL DATABASE
         userViewModel.readAllContactsAsFlow()
-
     }
 
     private fun setupSyncContactsAdapter() {
         syncContactsAdapter = SyncContactsAdapter(
             items = emptyList(),
+            imageLoader = imageLoader,
             onInviteClick = { syncContactItem ->
                 // Get the package name programmatically
                 val packageName = requireContext().packageName
                 val message =
                     "Hey! Check out this app on the Play Store: https://play.google.com/store/apps/details?id=$packageName"
                 val pm: PackageManager = requireContext().packageManager
+                // CHECK IF NUMBER HAVE WHATSAPP
+                val isWhatsAppNumber =
+                    isWhatsAppNumber(requireContext(), syncContactItem.phoneNumber)
 
-                try { // Check if WhatsApp is installed
-                    pm.getPackageInfo("com.whatsapp", PackageManager.GET_ACTIVITIES)
-                    // Create an intent to open WhatsApp and send the message
-                    val whatsappIntent = Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
+                if (isWhatsAppNumber) {
+                    val whatsappIntent = Intent(Intent.ACTION_VIEW).apply {
+                        data = Uri.parse(
+                            "https://api.whatsapp.com/send?phone=${syncContactItem.phoneNumber}&text=${
+                                Uri.encode(message)
+                            }"
+                        )
                         setPackage("com.whatsapp")
-                        putExtra(Intent.EXTRA_TEXT, message)
                     }
                     startActivity(whatsappIntent)
-                } catch (e: PackageManager.NameNotFoundException) {
-                    // If WhatsApp is not installed, fallback to default sharing intent
+                } else {
                     val shareIntent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
                         putExtra(Intent.EXTRA_SUBJECT, "Invite to My App")
@@ -171,6 +177,17 @@ class ChatFriendsListFragment : Fragment() {
                     }
                     startActivity(Intent.createChooser(shareIntent, "Share link using"))
                 }
+            },
+            onMsgClick = { syncContactItem ->
+                findNavController().navigate(
+                    ChatFragmentDirections.actionNavigationChatToChatMessagesFragment(
+                        chatMsgNavArg = ChatMessagesNavArgs(
+                            userId = syncContactItem.id,
+                            username = syncContactItem.name,
+                            photo = syncContactItem.contactUserImage
+                        )
+                    )
+                )
             }
         )
         binding.usersRecyclerView.adapter = syncContactsAdapter
@@ -261,24 +278,26 @@ class ChatFriendsListFragment : Fragment() {
 
     private fun getContactPhoneNumbers(contactId: String): List<String> {
         val phoneNumbers = mutableListOf<String>()
-        val projectionPhones = arrayOf(
-            ContactsContract.CommonDataKinds.Phone.NUMBER
-        )
-        val selection = "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?"
-        val selectionArgs = arrayOf(contactId)
-        val cursorPhones = requireContext().contentResolver.query(
-            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-            projectionPhones,
-            selection,
-            selectionArgs,
-            null
-        )
-        cursorPhones?.use {
-            val numberIndex =
-                it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
-            while (it.moveToNext()) {
-                val phoneNumber = it.getString(numberIndex)
-                phoneNumbers.add(phoneNumber)
+        CoroutineScope(Dispatchers.IO).launch {
+            val projectionPhones = arrayOf(
+                ContactsContract.CommonDataKinds.Phone.NUMBER
+            )
+            val selection = "${ContactsContract.CommonDataKinds.Phone.CONTACT_ID} = ?"
+            val selectionArgs = arrayOf(contactId)
+            val cursorPhones = requireContext().contentResolver.query(
+                ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                projectionPhones,
+                selection,
+                selectionArgs,
+                null
+            )
+            cursorPhones?.use {
+                val numberIndex =
+                    it.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+                while (it.moveToNext()) {
+                    val phoneNumber = it.getString(numberIndex)
+                    phoneNumbers.add(phoneNumber)
+                }
             }
         }
         return phoneNumbers

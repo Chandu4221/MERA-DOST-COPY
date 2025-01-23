@@ -3,7 +3,6 @@ package com.meradost.ui.auth.fragments
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -49,7 +48,6 @@ class RegisterFragment : Fragment() {
     private var fcmToken: String? = null
 
 
-
     // LOADING SCREEN MANAGER
     private lateinit var loadingScreenManager: LoadingScreenManager
 
@@ -93,9 +91,8 @@ class RegisterFragment : Fragment() {
                 }
 
                 is NetworkResponse.Error -> {
-                    Log.d(TAG, "=> ${it.error}")
                     loadingScreenManager.hideLoadingScreen()
-                    Toast.makeText(requireContext(), "Something went wrong", Toast.LENGTH_SHORT)
+                    Toast.makeText(requireContext(), "${it.errorData}", Toast.LENGTH_SHORT)
                         .show()
 
                 }

@@ -168,6 +168,7 @@ object ApiModule {
             .build()
     }
 
+
     /**
      *  DAGGER HILT MODULE FOR PROVIDING THE API INSTANCE
      *  @param retrofit - retrofit instance to create the api instance
@@ -178,5 +179,5 @@ object ApiModule {
     fun providesApi(retrofit: Retrofit): MeraDostApi {
         return retrofit.create(MeraDostApi::class.java)
     }
-
+    
 }

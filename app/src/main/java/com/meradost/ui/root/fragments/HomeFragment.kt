@@ -194,7 +194,6 @@ class HomeFragment : Fragment() {
         // FOLLOWERS LIST OBSERVER
         authViewModel.followerIds.observe(viewLifecycleOwner) { followerIds ->
             followerIds?.let {
-                Log.d(TAG, "FOLLOWER_IDS $followerIds")
                 postAdapter.updateFollowerIds(it)
             }
         }

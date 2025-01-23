@@ -3,6 +3,8 @@ package com.meradost.data.repositories.user
 import com.meradost.data.models.searchUser.SearchUserReqDto
 import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
+import com.meradost.data.remote.dto.findByEmail.FindByEmailErrorResDto
+import com.meradost.data.remote.dto.findByEmail.FindByEmailResDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
@@ -72,10 +74,14 @@ interface UserRepository {
     // UPDATE USER
     suspend fun userUpdate(
         photo: MultipartBody.Part?,
-        username: RequestBody?,
-        email: RequestBody?,
-        fullName: RequestBody?,
-        mobileNumber: RequestBody?
+        userDetails: Map<String, RequestBody>
+    ): Flow<NetworkResponse<UserResDto, String>>
+
+    // UPDATE USER
+    suspend fun userUpdateWithAuthToken(
+        authToken: String,
+        photo: MultipartBody.Part?,
+        userDetails: Map<String, RequestBody>
     ): Flow<NetworkResponse<UserResDto, String>>
 
     // REEL LIKE
@@ -92,5 +98,9 @@ interface UserRepository {
 
     // READ ALL CONTACTS AS FLOW FROM LOCAL DATABASE
     suspend fun readAllContactsAsFlow(): Flow<List<SyncContactItem>>
+
+    // FIND BY EMAIL
+    suspend fun findByEmail(email: String): Flow<NetworkResponse<FindByEmailResDto, FindByEmailErrorResDto>>
+
 
 }

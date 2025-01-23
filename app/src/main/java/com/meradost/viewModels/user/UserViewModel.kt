@@ -8,6 +8,8 @@ import androidx.lifecycle.viewModelScope
 import com.meradost.data.models.searchUser.SearchUserReqDto
 import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
+import com.meradost.data.remote.dto.findByEmail.FindByEmailErrorResDto
+import com.meradost.data.remote.dto.findByEmail.FindByEmailResDto
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
@@ -65,30 +67,6 @@ class UserViewModel @Inject constructor(
 
     fun resetTagSuggestions() {
         _tagSuggestions.postValue(NetworkResponse.Reset())
-    }
-
-    // PEOPLE TAG SELECTED USER IDS
-    private val _peopleTagSelectedUserIds = MutableLiveData<MutableList<Int>>(mutableListOf())
-    val peopleTagSelectedUserIds: LiveData<MutableList<Int>> get() = _peopleTagSelectedUserIds
-
-    // ADD USER TO PEOPLE TAG SELECTED USER IDS
-    fun addPeopleTagSelectedUserId(userId: Int) {
-        _peopleTagSelectedUserIds.value?.let {
-            it.add(userId)
-            _peopleTagSelectedUserIds.value = it // Trigger LiveData observer
-        }
-    }
-
-    //  REMOVE USER FROM PEOPLE TAG SELECTED USER IDS
-    fun removePeopleTagSelectedUserId(userId: Int) {
-        _peopleTagSelectedUserIds.value?.let {
-            it.remove(userId)
-            _peopleTagSelectedUserIds.value = it // Trigger LiveData observer
-        }
-    }
-
-    fun resetPeopleTagSelectedUserIds() {
-        _peopleTagSelectedUserIds.postValue(mutableListOf())
     }
 
     // ========== GET REELS ==========
@@ -265,8 +243,6 @@ class UserViewModel @Inject constructor(
 
                     is NetworkResponse.Success -> {
                         _postReelResults.postValue(it)
-                        // CLEAR TAG SUGGESTIONS
-                        _peopleTagSelectedUserIds.postValue(mutableListOf())
                     }
 
                     is NetworkResponse.Error -> {
@@ -275,7 +251,6 @@ class UserViewModel @Inject constructor(
 
                     is NetworkResponse.Reset -> {
                         _postReelResults.postValue(it)
-                        _peopleTagSelectedUserIds.postValue(mutableListOf())
                     }
 
                     else -> {}
@@ -520,18 +495,12 @@ class UserViewModel @Inject constructor(
     val userUpdateResult: LiveData<NetworkResponse<UserResDto, String>> get() = _userUpdateResult
     fun userUpdate(
         photo: MultipartBody.Part?,
-        username: RequestBody?,
-        email: RequestBody?,
-        fullName: RequestBody?,
-        mobile: RequestBody?,
+        userDetails: Map<String, RequestBody>
     ) {
         viewModelScope.launch(Dispatchers.IO) {
             userRepository.userUpdate(
                 photo = photo,
-                username = username,
-                email = email,
-                fullName = fullName,
-                mobileNumber = mobile
+                userDetails = userDetails
             ).collect {
                 when (it) {
                     is NetworkResponse.Loading -> {
@@ -559,6 +528,42 @@ class UserViewModel @Inject constructor(
     fun resetUserUpdate() {
         _userUpdateResult.postValue(NetworkResponse.Reset())
     }
+
+    // ======= UPDATE USER WITH TOKEN =====
+    private val _userUpdateWithTokenResult = MutableLiveData<NetworkResponse<UserResDto, String>>()
+    val userUpdateWithTokenResult: LiveData<NetworkResponse<UserResDto, String>> get() = _userUpdateWithTokenResult
+    fun userUpdateWithToken(
+        authToken: String,
+        photo: MultipartBody.Part?,
+        userDetails: Map<String, RequestBody>
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.userUpdateWithAuthToken(
+                authToken = authToken,
+                photo = photo,
+                userDetails = userDetails
+            ).collect {
+                when (it) {
+                    is NetworkResponse.Loading -> {
+                        _userUpdateWithTokenResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Success -> {
+                        _userUpdateWithTokenResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Error -> {
+                        _userUpdateWithTokenResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Reset -> {
+                        _userUpdateWithTokenResult.postValue(it)
+                    }
+                }
+            }
+        }
+    }
+
 
     // ========== REEL LIKES ==========
     private val _reelLikesResult =
@@ -692,4 +697,31 @@ class UserViewModel @Inject constructor(
         }
     }
 
+    // FIND USER BY EMAIL
+    private val _findByEmailResult =
+        MutableLiveData<NetworkResponse<FindByEmailResDto, FindByEmailErrorResDto>>()
+    val findByEmailResult: LiveData<NetworkResponse<FindByEmailResDto, FindByEmailErrorResDto>> get() = _findByEmailResult
+    fun findByEmail(email: String) {
+        viewModelScope.launch(Dispatchers.IO) {
+            userRepository.findByEmail(email = email).collect {
+                when (it) {
+                    is NetworkResponse.Loading -> {
+                        _findByEmailResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Success -> {
+                        _findByEmailResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Error -> {
+                        _findByEmailResult.postValue(it)
+                    }
+
+                    is NetworkResponse.Reset -> {
+                        _findByEmailResult.postValue(it)
+                    }
+                }
+            }
+        }
+    }
 }

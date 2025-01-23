@@ -2,7 +2,10 @@ package com.meradost.di.libs.database
 
 import android.content.Context
 import androidx.room.Room
+import com.meradost.libs.database.DatabaseConstants
 import com.meradost.libs.database.MeraDostDatabase
+import com.meradost.libs.database.migrations.MIGRATION_1_2
+import com.meradost.libs.database.migrations.MIGRATION_2_3
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -24,8 +27,8 @@ object MeraDostDatabaseModule {
         return Room.databaseBuilder(
             context = context,
             klass = MeraDostDatabase::class.java,
-            name = "mera_dost_database"
-        ).build()
+            name = DatabaseConstants.DATABASE_NAME
+        ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build()
     }
 
     // PROVIDES THE SYNC CONTACTS DAO

@@ -11,6 +11,7 @@ object ApiUrlConstants {
     // === F ===
     const val FOLLOW = "${API_V1}/follow"
     const val UNFOLLOW = "${API_V1}/unfollow"
+    const val FIND_BY_EMAIL = "${API_V1}/findByEmail"
 
     // === G ===
     const val GET_REELS = "$API_V1/getallreels"

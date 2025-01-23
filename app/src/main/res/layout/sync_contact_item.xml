@@ -52,6 +52,21 @@
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/msg_btn"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingHorizontal="@dimen/_12dp"
+            android:paddingVertical="@dimen/_4dp"
+            android:text="Message"
+            android:textColor="?attr/colorOnSurface"
+            app:strokeColor="?attr/colorOnSurface"
+            android:visibility="gone"
+            app:strokeWidth="0dp" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/invite_status"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
@@ -60,9 +75,10 @@
             android:minHeight="0dp"
             android:paddingHorizontal="@dimen/_12dp"
             android:paddingVertical="@dimen/_4dp"
-            android:text="Status"
+            android:text="Invite"
             android:textColor="?attr/colorOnSurface"
             app:strokeColor="?attr/colorOnSurface"
+            android:visibility="gone"
             app:strokeWidth="0dp" />
 
     </LinearLayout>

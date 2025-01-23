@@ -16,6 +16,7 @@ import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.usersAdapter.UserItem
 import com.meradost.ui.root.adapters.usersAdapter.UsersAdapter
+import com.meradost.ui.root.navArgs.ChatMessagesNavArgs
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -98,7 +99,11 @@ class ChatOthersListFragment : Fragment() {
                 // NAVIGATE TO CHAT MESSAGES FRAGMENT
                 findNavController().navigate(
                     ChatFragmentDirections.actionNavigationChatToChatMessagesFragment(
-                        it
+                        chatMsgNavArg = ChatMessagesNavArgs(
+                            userId = it.id,
+                            username = it.username,
+                            photo = it.photo
+                        )
                     )
                 )
             },

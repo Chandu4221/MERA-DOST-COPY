@@ -34,12 +34,12 @@ import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.loadingScreen.LoadingScreenManager
 import com.meradost.ui.utils.createInitialsDrawable
 import com.meradost.ui.utils.hideKeyboard
+import com.meradost.utils.createRequestBody
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.asRequestBody
-import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.FileOutputStream
 import java.util.Calendar
@@ -66,6 +66,7 @@ class EditProfileFragment : Fragment() {
     @Inject
     lateinit var dataValidationManager: DataValidationManager
 
+    private var userId: String? = null
     private var userName: String? = null
     private var uploadFile: File? = null
     private lateinit var loadingScreenManager: LoadingScreenManager
@@ -94,6 +95,7 @@ class EditProfileFragment : Fragment() {
         setupAppBar()
         // GET USER NAME FROM DATA STORE MANAGER
         userName = dataStoreManager.getStringPreferenceKey(AppConstants.USERNAME_KEY)
+        userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
 
         // CURRENT USER DETAILS OBSERVER
         userViewModel.currentUserDetailsResult.observe(viewLifecycleOwner) {
@@ -122,6 +124,7 @@ class EditProfileFragment : Fragment() {
                     loadingScreenManager.hideLoadingScreen()
                     Toast.makeText(requireContext(), "Error Updating Profile", Toast.LENGTH_SHORT)
                         .show()
+                    Log.d(TAG, "${it.error}")
                 }
 
                 is NetworkResponse.Loading -> {
@@ -365,18 +368,25 @@ class EditProfileFragment : Fragment() {
             )
         }
 
-        val userNamePart = userName.toRequestBody("text/plain".toMediaTypeOrNull())
-        val fullNamePart = fullName.toRequestBody("text/plain".toMediaTypeOrNull())
-        val emailPart = email.toRequestBody("text/plain".toMediaTypeOrNull())
-        val mobilePart = mobile.toRequestBody("text/plain".toMediaTypeOrNull())
+        val userIdPart = createRequestBody("id", userId)!!
+        val userNamePart = createRequestBody("username", userName)!!
+        val emailPart = createRequestBody("email", email)!!
+        val fullNamePart = createRequestBody("fullName", fullName)!!
+        val mobilePart = createRequestBody("mobile", mobile)!!
 
+
+        // `PASSWORD` FIELD IS NOT USED
         userViewModel.userUpdate(
-            username = userNamePart,
-            fullName = fullNamePart,
             photo = profilePhotoPart,
-            mobile = mobilePart,
-            email = emailPart
+            userDetails = mapOf(
+                "username" to userNamePart,
+                "email" to emailPart,
+                "fullName" to fullNamePart,
+                "mobileNumber" to mobilePart,
+                "id" to userIdPart
+            )
         )
+
     }
 
     private fun showDatePickerDialog() {

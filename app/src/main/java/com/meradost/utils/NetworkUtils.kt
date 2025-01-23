@@ -1,7 +1,9 @@
+import com.google.gson.Gson
 import com.meradost.config.AppConstants
 import com.meradost.data.remote.RemoteDataSource
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.libs.dataStore.DataStoreManager
+import com.meradost.libs.logger.LoggerManager
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import retrofit2.HttpException
@@ -9,7 +11,12 @@ import retrofit2.HttpException
 suspend fun <T, S> handleTokenRefresh(
     dataStoreManager: DataStoreManager,
     remoteDataSource: RemoteDataSource,
-    originalApiCall: suspend () -> T
+    gson: Gson,
+    loggerManager: LoggerManager,
+    className: String,
+    methodName: String,
+    originalApiCall: suspend () -> T,
+    errorClass: Class<S>
 ): Flow<NetworkResponse<T, S>> {
     return flow {
         emit(NetworkResponse.Loading())
@@ -17,6 +24,11 @@ suspend fun <T, S> handleTokenRefresh(
             val result = originalApiCall()
             emit(NetworkResponse.Success(data = result))
         } catch (e: HttpException) {
+            loggerManager.logException(
+                className = className,
+                methodName = methodName,
+                exception = e
+            )
             // IF HAS HTTP EXCEPTION THEN REFRESH TOKEN
             if (e.code() == 401) {
                 // REFRESH TOKEN
@@ -58,7 +70,15 @@ suspend fun <T, S> handleTokenRefresh(
                     emit(NetworkResponse.Error(error = Exception("Token not found")))
                 }
             } else {
-                emit(NetworkResponse.Error(error = e))
+                loggerManager.logException(
+                    className = className,
+                    methodName = methodName,
+                    exception = e
+                )
+                // PARSE SERVER ERRORS
+                val errorResponse =
+                    e.response()?.errorBody()?.string()?.let { gson.fromJson(it, errorClass) }
+                emit(NetworkResponse.Error(data = null, error = e, errorData = errorResponse))
             }
         } catch (e: Exception) {
             emit(NetworkResponse.Error(error = e))
