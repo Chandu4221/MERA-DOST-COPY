@@ -179,15 +179,17 @@ class ChatFriendsListFragment : Fragment() {
                 }
             },
             onMsgClick = { syncContactItem ->
-                findNavController().navigate(
-                    ChatFragmentDirections.actionNavigationChatToChatMessagesFragment(
-                        chatMsgNavArg = ChatMessagesNavArgs(
-                            userId = syncContactItem.id,
-                            username = syncContactItem.name,
-                            photo = syncContactItem.contactUserImage
+                syncContactItem.userId?.let {
+                    findNavController().navigate(
+                        ChatFragmentDirections.actionNavigationChatToChatMessagesFragment(
+                            chatMsgNavArg = ChatMessagesNavArgs(
+                                userId = syncContactItem.userId,
+                                username = syncContactItem.name,
+                                photo = syncContactItem.contactUserImage
+                            )
                         )
                     )
-                )
+                }
             }
         )
         binding.usersRecyclerView.adapter = syncContactsAdapter

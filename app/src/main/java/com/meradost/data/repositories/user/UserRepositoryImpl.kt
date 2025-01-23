@@ -434,7 +434,7 @@ class UserRepositoryImpl @Inject constructor(
                     val concatListItemValue = it.value.split(",")
                     /**
                      * {
-                     *     "sree:1111111111": "Sreenu,phote.jpg",
+                     *     "sree:1111111111": "9,Sreenu,phote.jpg",
                      *     "vade:(222) 222-2222": "User Not found",
                      *     "sedds:(333) 333-3333":"mamdi,user.jpg"
                      * }
@@ -444,7 +444,7 @@ class UserRepositoryImpl @Inject constructor(
                         name = if (concatListItemValue[0] == "User Not found") {
                             contactListItemKey[0]
                         } else {
-                            concatListItemValue[0]
+                            concatListItemValue[1]
                         },
                         phoneNumber = contactListItemKey[1],
                         inviteStatus = if (concatListItemValue[0] == "User Not found") {
@@ -452,7 +452,12 @@ class UserRepositoryImpl @Inject constructor(
                         } else {
                             null
                         },
-                        contactUserImage = concatListItemValue.takeIf { it.size > 1 }?.getOrNull(1)
+                        contactUserImage = concatListItemValue.takeIf { it.size > 1 }?.getOrNull(2),
+                        userId = if (concatListItemValue[0] == "User Not found") {
+                            null
+                        } else {
+                            concatListItemValue[0]
+                        }
                     )
                 }
                 localStoreManager.updateAllSyncContacts(syncContactItems = contactsList)

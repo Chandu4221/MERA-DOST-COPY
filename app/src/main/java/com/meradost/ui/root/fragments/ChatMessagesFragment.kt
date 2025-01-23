@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
@@ -68,6 +69,12 @@ class ChatMessagesFragment : Fragment() {
 
     private lateinit var chatsDBRef: DatabaseReference
     private lateinit var newChatRef: DatabaseReference
+    private lateinit var chatListener: ValueEventListener
+
+    private var loggedInUserId: String? = null
+
+    private var rootView: View? = null // Store the root view
+    private var keyboardVisibilityListener: ViewTreeObserver.OnGlobalLayoutListener? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -90,119 +97,79 @@ class ChatMessagesFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // SETUP THE APP BAR
+        setupAppBar()
 
-        // Move this to background thread
-        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
-            val loggedInUserId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
+        // SETUP THE CHAT MESSAGES ADAPTER
+        setupChatMessagesAdapter()
 
-            // GENERATE RANDOM UNIQUE ID FOR EACH CHAT USING THE `generateUniqueChatId` FUNCTION
-            // NEW CHATS ARE APPENDED TO THIS UNIQUE ID
-            val uniqueId = generateUniqueChatId(
-                loggedInUserId.toString(),
-                chatMsgNavArg.userId
-            )
+        // SETUP THE CHAT MESSAGES LISTENER
+        setupChatMessagesValueListener()
 
-            withContext(Dispatchers.Main) {
-                chatsDBRef = firebaseDatabase.getReference("Chats").child(uniqueId)
-                // SETUP APP BAR
-                setupAppBar()
-                // SET UP CHAT MESSAGES ADAPTER
-                setupChatMessagesAdapter()
-                // FIREBASE LISTENERS
-                chatsDBRef.addValueEventListener(object : ValueEventListener {
-                    override fun onDataChange(snapshot: DataSnapshot) {
-                        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
-                            // WHEN VALUE CHANGED
-                            if (snapshot.exists()) {
-                                val chatMessages = mutableListOf<ChatFB>()
-                                // LOOP AND APPEND TO THE LIST
-                                for (data in snapshot.children) {
-                                    val chat = data.getValue(ChatFB::class.java)
-                                    if (chat != null) {
-                                        chatMessages.add(chat)
-                                    }
-                                }
-                                withContext(Dispatchers.Main) {
-                                    if (_binding != null) {
-                                        // UPDATE THE ADAPTER
-                                        chatMsgsAdapter.update(chatMessages)
-                                        // SCROLL CHAT MESSAGE TO BOTTOM
-                                        scrollToBottomWithOffset(
-                                            binding.chatMsgsRecyclerView,
-                                            chatMsgsAdapter,
-                                            100
-                                        )
-                                    }
-                                }
-                            }
+        // SETUP KEYBOARD VISIBILITY LISTENER
+//        rootView = requireActivity().window.decorView.findViewById<View>(android.R.id.content)
+//        setupKeyboardVisibilityListener(rootView!!, binding.chatMsgsRecyclerView)
+
+        // SETUP LOGGED IN USER ID FROM DATASTORE MANAGER
+        loggedInUserId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
+
+        // GENERATE RANDOM UNIQUE ID FOR EACH CHAT USING THE `generateUniqueChatId` FUNCTION
+        // NEW CHATS ARE APPENDED TO THIS UNIQUE ID
+        val uniqueChatId = generateUniqueChatId(
+            loggedInUserId.toString(),
+            chatMsgNavArg.userId
+        )
+
+        // INITIALIZE THE FIREBASE DATABASE
+        chatsDBRef = firebaseDatabase.getReference("Chats").child(uniqueChatId)
+
+        // ATTACH CHAT MESSAGES LISTENER
+        chatsDBRef.addValueEventListener(chatListener)
+
+        // ON SEND CLICK LISTENER
+        binding.msgSendBtn.setOnClickListener {
+            // GET THE MESSAGE FROM THE INPUT
+            val message = binding.msgInput.text.trim().toString()
+            // SEND THE MESSAGE TO THE DATABASE
+            if (message.isNotEmpty() && message.isNotBlank()) {
+                viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+                    // GENERATE A NEW MESSAGE REFERENCE FOR EACH MESSAGE
+                    newChatRef = chatsDBRef.push()
+                    newChatRef.setValue(
+                        ChatFB(
+                            isseen = false,
+                            message = message,
+                            sender = loggedInUserId.toString(),
+                            receiver = chatMsgNavArg.userId
+                        )
+                    ).addOnSuccessListener {
+                        // CLEAR THE FIELD INPUT
+                        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
+                            binding.msgInput.text.clear()
                         }
-                    }
-
-                    override fun onCancelled(error: DatabaseError) {
-                        if (_binding != null) {
-                            Toast.makeText(
-                                requireContext(),
-                                "Failed to get chats",
-                                Toast.LENGTH_SHORT
-                            )
-                                .show()
-                        }
-                    }
-                })
-
-                // ON SEND CLICK LISTENER
-                binding.msgSendBtn.setOnClickListener {
-                    // GET THE MESSAGE FROM THE INPUT
-                    val message = binding.msgInput.text.trim().toString()
-                    // SEND THE MESSAGE TO THE DATABASE
-                    if (message.isNotEmpty() && message.isNotBlank()) {
-                        viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
-                            // GENERATE A NEW MESSAGE REFERENCE FOR EACH MESSAGE
-                            newChatRef = chatsDBRef.push()
-                            newChatRef.setValue(
-                                ChatFB(
-                                    isseen = false,
-                                    message = message,
-                                    sender = loggedInUserId.toString(),
-                                    receiver = chatMsgNavArg.userId
-                                )
-                            ).addOnSuccessListener {
-                                // CLEAR THE FIELD INPUT
-                                viewLifecycleOwner.lifecycleScope.launch(Dispatchers.Main) {
-                                    binding.msgInput.text.clear()
-                                }
-                            }.addOnFailureListener {
-                                Toast.makeText(
-                                    requireContext(),
-                                    "Cannot send message at the moment",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                        }
-                    }
-                    // SCROLL CHAT MESSAGE TO BOTTOM
-                    scrollToBottomWithOffset(binding.chatMsgsRecyclerView, chatMsgsAdapter, 100)
-                }
-
-                // === SCROLL CHATS TO BOTTOM WHEN KEYBOARD IS UP ===
-                val rootView = view.rootView
-                rootView.viewTreeObserver.addOnGlobalLayoutListener {
-                    val rect = Rect()
-                    rootView.getWindowVisibleDisplayFrame(rect)
-                    val screenHeight = rootView.height
-                    val keypadHeight = screenHeight - rect.bottom
-                    if (keypadHeight > screenHeight * 0.15) { // Adjust the percentage as needed
-                        scrollToBottomWithOffset(binding.chatMsgsRecyclerView, chatMsgsAdapter, 100)
+                    }.addOnFailureListener {
+                        Toast.makeText(
+                            requireContext(),
+                            "Cannot send message at the moment",
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                 }
-                // === SCROLL CHATS TO BOTTOM WHEN KEYBOARD IS UP ===
             }
+            // SCROLL CHAT MESSAGE TO BOTTOM
         }
+
     }
 
+
     override fun onDestroyView() {
+//        if (rootView != null) { // Check if rootView is not null before removing listener
+//            removeKeyboardVisibilityListener(rootView!!)
+//            rootView = null // Important: Clear the reference to avoid memory leaks
+//        }
         super.onDestroyView()
         binding.chatMsgsRecyclerView.adapter = null
+        chatsDBRef.removeEventListener(chatListener)
         _binding = null
     }
 
@@ -248,4 +215,81 @@ class ChatMessagesFragment : Fragment() {
             binding.chatMsgsRecyclerView.adapter = chatMsgsAdapter
         }
     }
+
+    // SETUP CHAT MESSAGES VALUE LISTENER
+    private fun setupChatMessagesValueListener() {
+        chatListener = object : ValueEventListener {
+            override fun onDataChange(snapshot: DataSnapshot) {
+                viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
+                    // WHEN VALUE CHANGED
+                    if (snapshot.exists()) {
+                        val chatMessages = mutableListOf<ChatFB>()
+                        // LOOP AND APPEND TO THE LIST
+                        for (data in snapshot.children) {
+                            val chat = data.getValue(ChatFB::class.java)
+                            if (chat != null) {
+                                chatMessages.add(chat)
+                            }
+                        }
+                        withContext(Dispatchers.Main) {
+                            if (_binding != null) {
+                                // UPDATE THE ADAPTER
+                                chatMsgsAdapter.update(chatMessages)
+                                // SCROLL CHAT MESSAGE TO BOTTOM
+                                scrollToBottomWithOffset(
+                                    binding.chatMsgsRecyclerView,
+                                    chatMsgsAdapter,
+                                    100
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            override fun onCancelled(error: DatabaseError) {
+                if (_binding != null) {
+                    Toast.makeText(requireContext(), "Failed to get chats", Toast.LENGTH_SHORT)
+                        .show()
+                }
+            }
+        }
+    }
+
+    private fun setupKeyboardVisibilityListener(
+        rootView: View,
+        recyclerView: androidx.recyclerview.widget.RecyclerView
+    ) {
+        if (keyboardVisibilityListener != null) {
+            // Listener already attached, avoid duplicates
+            return
+        }
+
+        keyboardVisibilityListener = ViewTreeObserver.OnGlobalLayoutListener {
+            val rect = Rect()
+            rootView.getWindowVisibleDisplayFrame(rect)
+            val screenHeight = rootView.height
+            val keypadHeight = screenHeight - rect.bottom
+
+            val isKeyboardVisible = keypadHeight > screenHeight * 0.15 // Adjust threshold as needed
+
+            if (isKeyboardVisible) {
+                recyclerView.post { // Use post to ensure layout is complete
+                    if ((recyclerView.adapter?.itemCount ?: 0) > 0) {
+                        recyclerView.scrollToPosition(recyclerView.adapter!!.itemCount - 1)
+                    }
+                }
+            }
+        }
+
+        rootView.viewTreeObserver.addOnGlobalLayoutListener(keyboardVisibilityListener)
+    }
+
+    private fun removeKeyboardVisibilityListener(rootView: View) {
+        if (keyboardVisibilityListener != null && rootView.viewTreeObserver.isAlive) {
+            rootView.viewTreeObserver.removeOnGlobalLayoutListener(keyboardVisibilityListener)
+            keyboardVisibilityListener = null
+        }
+    }
+
 }

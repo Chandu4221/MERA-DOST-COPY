@@ -13,5 +13,6 @@ data class SyncContactItem(
     val name: String,
     override val id: String = UUID.randomUUID().toString(),
     val inviteStatus: String? = null,
-    val contactUserImage: String? = null
+    val contactUserImage: String? = null,
+    val userId: String? = null
 ) : Identifiable
