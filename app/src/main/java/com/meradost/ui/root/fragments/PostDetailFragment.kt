@@ -17,6 +17,7 @@ import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
+import com.ablanco.zoomy.Zoomy
 import com.meradost.BuildConfig
 import com.meradost.R
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
@@ -62,6 +63,7 @@ class PostDetailFragment : Fragment() {
     private val args: PostDetailFragmentArgs by navArgs()
     private val reelItem: ReelItemResDto? get() = args.reelItem
     private lateinit var postItem: PostItem
+
 
     // POST CONTENT ADAPTER
     private lateinit var postContentAdapter: PostContentAdapter
@@ -147,6 +149,7 @@ class PostDetailFragment : Fragment() {
 
     private fun setupPostContentAdapter() {
         postContentAdapter = PostContentAdapter(
+            createZoomyBuilder = { Zoomy.Builder(requireActivity()) },
             imageLoader = imageLoader,
             items = emptyList(),
             videoLoader = videoLoader

@@ -65,7 +65,8 @@ class ChatFriendsListFragment : Fragment() {
 
     private lateinit var loadingScreenManager: LoadingScreenManager
 
-    private var currentLoggedInUserId: String? = null
+    private var loggedInUserId: String? = null
+    private var loggedInUserName: String? = null
 
     private val contactsReqPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -103,7 +104,8 @@ class ChatFriendsListFragment : Fragment() {
         setupSyncContactsAdapter()
 
         // CURRENT LOGGED IN USER ID
-        currentLoggedInUserId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
+        loggedInUserId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
+        loggedInUserName = dataStoreManager.getStringPreferenceKey(AppConstants.USERNAME_KEY)
 
         // VIEW MODEL OBSERVERS
         userViewModel.readAllContactsAsFlowResult.observe(viewLifecycleOwner) {
@@ -152,8 +154,11 @@ class ChatFriendsListFragment : Fragment() {
             onInviteClick = { syncContactItem ->
                 // Get the package name programmatically
                 val packageName = requireContext().packageName
+                /*
+                * I’m [UserName], here for more images and videos. It’s the best app to stay connected with friends and meet new people!
+                * */
                 val message =
-                    "Hey! Check out this app on the Play Store: https://play.google.com/store/apps/details?id=$packageName"
+                    "I’m ${loggedInUserName}, here for more images and videos. It’s the best app to stay connected with friends and meet new people!: https://play.google.com/store/apps/details?id=$packageName"
                 val pm: PackageManager = requireContext().packageManager
                 // CHECK IF NUMBER HAVE WHATSAPP
                 val isWhatsAppNumber =

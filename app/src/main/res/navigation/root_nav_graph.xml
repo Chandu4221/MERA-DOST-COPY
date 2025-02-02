@@ -34,7 +34,7 @@
     <fragment
         android:id="@+id/navigation_post"
         android:name="com.meradost.ui.root.fragments.PostFragment"
-        tools:layout="@layout/fragment_post" >
+        tools:layout="@layout/fragment_post">
         <action
             android:id="@+id/action_navigation_post_to_navigation_home"
             app:destination="@id/navigation_home" />
@@ -44,7 +44,7 @@
     <fragment
         android:id="@+id/navigation_likes"
         android:name="com.meradost.ui.root.fragments.LikesFragment"
-        tools:layout="@layout/fragment_likes" >
+        tools:layout="@layout/fragment_likes">
         <action
             android:id="@+id/action_navigation_likes_to_navigation_user_profile"
             app:destination="@id/navigation_user_profile" />
@@ -67,6 +67,12 @@
         <action
             android:id="@+id/action_navigation_profile_to_navigation_post_detail"
             app:destination="@id/navigation_post_detail" />
+        <action
+            android:id="@+id/action_navigation_profile_to_followingFragment"
+            app:destination="@id/navigation_following" />
+        <action
+            android:id="@+id/action_navigation_profile_to_followersFragment"
+            app:destination="@id/navigation_followers" />
     </fragment>
 
     <!-- NAVIGATION SEARCH FRAGMENT -->
@@ -108,6 +114,12 @@
         <action
             android:id="@+id/action_navigation_user_profile_to_navigation_chat_messages"
             app:destination="@id/navigation_chat_messages" />
+        <action
+            android:id="@+id/action_navigation_user_profile_to_followingFragment"
+            app:destination="@id/navigation_following" />
+        <action
+            android:id="@+id/action_navigation_user_profile_to_followersFragment"
+            app:destination="@id/navigation_followers" />
     </fragment>
 
     <!-- CHAT FRAGMENT -->
@@ -149,5 +161,27 @@
         <argument
             android:name="reelItem"
             app:argType="com.meradost.data.remote.dto.getReels.response.ReelItemResDto" />
+    </fragment>
+    <fragment
+        android:id="@+id/navigation_followers"
+        android:name="com.meradost.ui.root.fragments.FollowersFragment"
+        tools:layout="@layout/fragment_followers" >
+        <action
+            android:id="@+id/action_navigation_followers_to_navigation_user_profile"
+            app:destination="@id/navigation_user_profile" />
+        <argument
+            android:name="followerArgs"
+            app:argType="com.meradost.ui.root.navArgs.FollowersNavArgs" />
+    </fragment>
+    <fragment
+        android:id="@+id/navigation_following"
+        android:name="com.meradost.ui.root.fragments.FollowingFragment"
+        tools:layout="@layout/fragment_following" >
+        <action
+            android:id="@+id/action_navigation_following_to_navigation_user_profile"
+            app:destination="@id/navigation_user_profile" />
+        <argument
+            android:name="followingArgs"
+            app:argType="com.meradost.ui.root.navArgs.FollowingNavArgs" />
     </fragment>
 </navigation>

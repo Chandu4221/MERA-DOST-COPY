@@ -11,6 +11,8 @@ import com.meradost.data.remote.api.MeraDostApi
 import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.findByEmail.FindByEmailResDto
+import com.meradost.data.remote.dto.followers.FollowersResDtoItem
+import com.meradost.data.remote.dto.following.FollowingResDtoItem
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
@@ -213,4 +215,20 @@ class RemoteDataSourceImpl @Inject constructor(
         val apiResponse = meraDostApi.findByEmail(email = email.toRequestBody(MultipartBody.FORM))
         return apiResponse
     }
+
+    // FOLLOWERS
+    override suspend fun followers(username: String): List<FollowersResDtoItem> {
+        val apiResponse =
+            meraDostApi.followers(username = username.toRequestBody(MultipartBody.FORM))
+        return apiResponse
+    }
+
+    // FOLLOWING
+    override suspend fun following(username: String): List<FollowingResDtoItem> {
+        val apiResponse =
+            meraDostApi.following(username = username.toRequestBody(MultipartBody.FORM))
+        return apiResponse
+    }
+
+
 }

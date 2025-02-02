@@ -6,6 +6,8 @@ import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.findByEmail.FindByEmailResDto
+import com.meradost.data.remote.dto.followers.FollowersResDtoItem
+import com.meradost.data.remote.dto.following.FollowingResDtoItem
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
@@ -71,6 +73,20 @@ interface MeraDostApi {
     suspend fun findByEmail(
         @Part("email") email: RequestBody
     ): FindByEmailResDto
+
+    // FOLLOWERS
+    @Multipart
+    @POST(ApiUrlConstants.FOLLOWERS)
+    suspend fun followers(
+        @Part("username") username: RequestBody
+    ): List<FollowersResDtoItem>
+
+    // FOLLOWING
+    @Multipart
+    @POST(ApiUrlConstants.FOLLOWING)
+    suspend fun following(
+        @Part("username") username: RequestBody
+    ): List<FollowingResDtoItem>
 
     @Multipart
     @POST(ApiUrlConstants.LIKE_POST)

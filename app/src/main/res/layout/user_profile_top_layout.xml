@@ -55,6 +55,7 @@
 
                 <!--   FOLLOWERS COUNT -->
                 <LinearLayout
+                    android:id="@+id/followers_section"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -78,6 +79,7 @@
 
                 <!--   FOLLOWING COUNT -->
                 <LinearLayout
+                    android:id="@+id/following_section"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"

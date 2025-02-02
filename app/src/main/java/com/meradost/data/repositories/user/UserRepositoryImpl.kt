@@ -10,6 +10,8 @@ import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.findByEmail.FindByEmailErrorResDto
 import com.meradost.data.remote.dto.findByEmail.FindByEmailResDto
+import com.meradost.data.remote.dto.followers.FollowersResDtoItem
+import com.meradost.data.remote.dto.following.FollowingResDtoItem
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
@@ -484,6 +486,36 @@ class UserRepositoryImpl @Inject constructor(
             remoteDataSource = remoteDataSource,
             originalApiCall = { remoteDataSource.findByEmail(email) },
             errorClass = FindByEmailErrorResDto::class.java,
+            loggerManager = loggerManager,
+            className = TAG,
+            methodName = methodName
+        )
+    }
+
+    // FOLLOWERS
+    override suspend fun followers(username: String): Flow<NetworkResponse<List<FollowersResDtoItem>, String>> {
+        val methodName = ::followers.name
+        return handleTokenRefresh(
+            gson = gson,
+            dataStoreManager = dataStoreManager,
+            remoteDataSource = remoteDataSource,
+            originalApiCall = { remoteDataSource.followers(username = username) },
+            errorClass = String::class.java,
+            loggerManager = loggerManager,
+            className = TAG,
+            methodName = methodName
+        )
+    }
+
+    // FOLLOWING
+    override suspend fun following(username: String): Flow<NetworkResponse<List<FollowingResDtoItem>, String>> {
+        val methodName = ::following.name
+        return handleTokenRefresh(
+            gson = gson,
+            dataStoreManager = dataStoreManager,
+            remoteDataSource = remoteDataSource,
+            originalApiCall = { remoteDataSource.following(username = username) },
+            errorClass = String::class.java,
             loggerManager = loggerManager,
             className = TAG,
             methodName = methodName

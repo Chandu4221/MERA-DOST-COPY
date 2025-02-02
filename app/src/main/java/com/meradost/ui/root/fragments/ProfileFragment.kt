@@ -25,6 +25,8 @@ import com.meradost.databinding.FragmentProfileBinding
 import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.postGridAdapter.PostGridAdapter
+import com.meradost.ui.root.navArgs.FollowersNavArgs
+import com.meradost.ui.root.navArgs.FollowingNavArgs
 import com.meradost.ui.utils.SpaceItemDecoration
 import com.meradost.ui.utils.createInitialsDrawable
 import com.meradost.viewModels.user.UserViewModel
@@ -53,6 +55,9 @@ class ProfileFragment : Fragment() {
     private var userName: String? = null
 
     private lateinit var postGridAdapter: PostGridAdapter
+
+    // CURRENT LOGGED IN USER DETAILS
+    private var userDetails: GetUserDetailsResDto? = null
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -127,9 +132,41 @@ class ProfileFragment : Fragment() {
             userViewModel.getCurrentUserDetails()
         }
 
-        // CLICK LISTENERS
+        // ======= CLICK LISTENERS ======
+        binding.profileTopSection.userImage.setOnClickListener {
+            userDetails?.let {
+                ProfileImagePopupDialogFragment.newInstance(
+                    imageUrl = it.photo,
+                    username = it.username
+                ).show(childFragmentManager, "ProfileImagePopupDialogFragment")
+            }
+        }
         binding.profileTopSection.editProfileBtn.setOnClickListener {
             findNavController().navigate(ProfileFragmentDirections.actionNavigationProfileToEditProfileFragment())
+        }
+        // FOLLOWERS SECTION CLICK
+        binding.profileTopSection.followersSection.setOnClickListener {
+            userDetails?.let {
+                findNavController().navigate(
+                    ProfileFragmentDirections.actionNavigationProfileToFollowersFragment(
+                        followerArgs = FollowersNavArgs(
+                            username = it.username
+                        )
+                    )
+                )
+            }
+        }
+        // FOLLOWING SECTION CLICK
+        binding.profileTopSection.followingSection.setOnClickListener {
+            userDetails?.let {
+                findNavController().navigate(
+                    ProfileFragmentDirections.actionNavigationProfileToFollowingFragment(
+                        followingArgs = FollowingNavArgs(
+                            username = it.username
+                        )
+                    )
+                )
+            }
         }
     }
 
@@ -188,6 +225,7 @@ class ProfileFragment : Fragment() {
     }
 
     private fun setupUserDetails(data: GetUserDetailsResDto?) {
+        userDetails = data
         data?.let {
             // SET THE USERNAME
             binding.profileTopSection.username.text = it.username

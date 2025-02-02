@@ -9,6 +9,8 @@ import com.meradost.data.models.token.TokenReqDto
 import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.findByEmail.FindByEmailResDto
+import com.meradost.data.remote.dto.followers.FollowersResDtoItem
+import com.meradost.data.remote.dto.following.FollowingResDtoItem
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
@@ -72,7 +74,7 @@ interface RemoteDataSource {
     // UPDATE USER
     suspend fun updateUser(
         photo: MultipartBody.Part?,
-        userDetails:Map<String,RequestBody>
+        userDetails: Map<String, RequestBody>
     ): UserResDto
 
     // REFRESH TOKEN
@@ -92,4 +94,10 @@ interface RemoteDataSource {
 
     // FIND BY EMAIL
     suspend fun findByEmail(email: String): FindByEmailResDto
+
+    // FOLLOWERS
+    suspend fun followers(username: String): List<FollowersResDtoItem>
+
+    // FOLLOWING
+    suspend fun following(username: String): List<FollowingResDtoItem>
 }

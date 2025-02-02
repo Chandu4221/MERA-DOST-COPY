@@ -5,6 +5,8 @@ import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.createComment.request.CreateCommentReqDto
 import com.meradost.data.remote.dto.findByEmail.FindByEmailErrorResDto
 import com.meradost.data.remote.dto.findByEmail.FindByEmailResDto
+import com.meradost.data.remote.dto.followers.FollowersResDtoItem
+import com.meradost.data.remote.dto.following.FollowingResDtoItem
 import com.meradost.data.remote.dto.getComments.response.CommentItemResDto
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.dto.getUserDetails.GetUserDetailsResDto
@@ -101,6 +103,12 @@ interface UserRepository {
 
     // FIND BY EMAIL
     suspend fun findByEmail(email: String): Flow<NetworkResponse<FindByEmailResDto, FindByEmailErrorResDto>>
+
+    // FOLLOWERS
+    suspend fun followers(username: String): Flow<NetworkResponse<List<FollowersResDtoItem>, String>>
+
+    // FOLLOWING
+    suspend fun following(username: String): Flow<NetworkResponse<List<FollowingResDtoItem>, String>>
 
 
 }

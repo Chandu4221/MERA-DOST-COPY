@@ -24,6 +24,7 @@ import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.ablanco.zoomy.Zoomy
 import com.meradost.BuildConfig
 import com.meradost.R
 import com.meradost.config.AppConstants
@@ -71,6 +72,7 @@ class HomeFragment : Fragment() {
     @Inject
     lateinit var dataStoreManager: DataStoreManager
     private var loggedInUserId: String? = null
+    private var loggedInUserName: String? = null
 
     private lateinit var postAdapter: PostAdapter
 
@@ -108,13 +110,13 @@ class HomeFragment : Fragment() {
 
         // REQUEST READ IMAGES PERMISSION
         requestReadImagesPermissions()
-
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         loggedInUserId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
+        loggedInUserName = dataStoreManager.getStringPreferenceKey(AppConstants.USERNAME_KEY)
         // SETUP ACTION MENU
         setHasOptionsMenu(true)
         setupAppBar()
@@ -245,6 +247,7 @@ class HomeFragment : Fragment() {
     private fun setupPosts() {
         viewLifecycleOwner.lifecycleScope.launch {
             postAdapter = PostAdapter(
+                createZoomyBuilder = { Zoomy.Builder(requireActivity()) },
                 loggedInUserId = loggedInUserId,
                 items = emptyList(),
                 imageLoader = imageLoader,
@@ -260,7 +263,11 @@ class HomeFragment : Fragment() {
                     navigateToUserProfile(it.username, it.userId)
                 },
                 onAuthorImageClick = {
-                    navigateToUserProfile(it.username, it.userId)
+                    // navigateToUserProfile(it.username, it.userId)
+                    ProfileImagePopupDialogFragment.newInstance(
+                        username = it.username,
+                        imageUrl = it.userPhoto
+                    ).show(childFragmentManager, "profile_image_popup")
                 },
                 onLikeClick = { postItem ->
                     Log.d(TAG, "$postItem")
@@ -292,9 +299,12 @@ class HomeFragment : Fragment() {
                                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                     type = "image/*"
                                     putExtra(Intent.EXTRA_SUBJECT, "Invite to My App")
+                                    /*
+                                    * I’m [UserName], here for more images and videos. It’s the best app to stay connected with friends and meet new people!
+                                    * */
                                     putExtra(
                                         Intent.EXTRA_TEXT,
-                                        "Hey! Check out this app on the Play Store: https://play.google.com/store/apps/details?id=${requireContext().packageName}"
+                                        "I’m ${loggedInUserName}, here for more images and videos. It’s the best app to stay connected with friends and meet new people!: https://play.google.com/store/apps/details?id=${requireContext().packageName}"
                                     )
                                     putExtra(Intent.EXTRA_STREAM, imageUri)
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -305,6 +315,11 @@ class HomeFragment : Fragment() {
                             Log.d(TAG, "setupPosts: ${e.message}")
                         }
                     }
+                },
+                onImageClick = {
+                    Log.d(TAG, "Image Clicked ${it.imageUrl}")
+                    val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${it.imageUrl}"
+                    // FullScreenImageDialogFragment.newInstance(imageUrl).show(childFragmentManager, "full_screen_image")
                 }
             )
             // SETUP THE LAYOUT MANAGER

@@ -34,7 +34,7 @@ android {
             // TODO: REPLACE THIS URL
 //            buildConfigField("String", "BASE_URL", "\"http://198.38.84.33:8080/meradost/\"")
 //            buildConfigField("String", "IMAGE_BASE_URL", "\"http://198.38.84.33/\"")
-            buildConfigField("String", "BASE_URL", "\"https://www.meradost.co/meradost/\"")
+            buildConfigField("String", "BASE_URL", "\"https://www.meradost.co/api/\"")
             buildConfigField("String", "IMAGE_BASE_URL", "\"https://www.meradost.co/\"")
 
         }
@@ -42,7 +42,7 @@ android {
             // TODO: REPLACE THIS URL
 //            buildConfigField("String", "BASE_URL", "\"http://198.38.84.33:8080/meradost/\"")
 //            buildConfigField("String", "IMAGE_BASE_URL", "\"http://198.38.84.33/\"")
-            buildConfigField("String", "BASE_URL", "\"https://www.meradost.co/meradost/\"")
+            buildConfigField("String", "BASE_URL", "\"https://www.meradost.co/api/\"")
             buildConfigField("String", "IMAGE_BASE_URL", "\"https://www.meradost.co/\"")
 
         }
@@ -73,6 +73,9 @@ dependencies {
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
+//    implementation("com.github.chrisbanes:photoView:2.3.0")
+    implementation(libs.zoomy)
+
 
     // === A ===
     // ANNOTATION PROCESSOR

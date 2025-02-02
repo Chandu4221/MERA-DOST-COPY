@@ -5,6 +5,7 @@ import android.view.ViewGroup
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import com.ablanco.zoomy.Zoomy
 import com.meradost.BuildConfig
 import com.meradost.databinding.PostContentImageLayoutBinding
 import com.meradost.databinding.PostContentVideoLayoutBinding
@@ -12,10 +13,13 @@ import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 
+
 class PostContentAdapter(
+    private val createZoomyBuilder: () -> Zoomy.Builder,
     private var items: List<PostContent>,
     private val imageLoader: ImageLoader,
-    private val videoLoader: VideoLoader
+    private val videoLoader: VideoLoader,
+    private val onImageClick: (PostContent.Image) -> Unit = {}
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     // TAG
     private val TAG = this::class.java.simpleName
@@ -75,6 +79,10 @@ class PostContentAdapter(
                 val viewHolder = holder as PostContentImageViewHolder
                 val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${item.imageUrl}"
                 imageLoader.loadImage(imageUrl, viewHolder.binding.postImage)
+                createZoomyBuilder().target(viewHolder.binding.postImage).register()
+                viewHolder.binding.postImage.setOnClickListener {
+                    onImageClick(item)
+                }
             }
 
             is PostContent.Video -> {

@@ -9,11 +9,13 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
+import com.ablanco.zoomy.Zoomy
 import com.meradost.BuildConfig
 import com.meradost.R
 import com.meradost.databinding.PostLayoutBinding
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.videoLoader.VideoLoader
+import com.meradost.ui.root.adapters.postContentAdapter.PostContent
 import com.meradost.ui.root.adapters.postContentAdapter.PostContentAdapter
 import com.meradost.ui.utils.createInitialsDrawable
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
@@ -21,6 +23,7 @@ import com.meradost.ui.utils.formatTimeAgo
 import com.meradost.ui.utils.getMaterialColor
 
 class PostAdapter(
+    private val createZoomyBuilder: () -> Zoomy.Builder,
     private var loggedInUserId: String?,
     private var items: List<PostItem>,
     private val imageLoader: ImageLoader,
@@ -35,7 +38,8 @@ class PostAdapter(
     private val onUnFollowClick: (PostItem) -> Unit = {},
     private val onAuthorNameClick: (PostItem) -> Unit = {},
     private val onAuthorImageClick: (PostItem) -> Unit = {},
-    private val onViewAllCommentsClick: (PostItem) -> Unit = {}
+    private val onViewAllCommentsClick: (PostItem) -> Unit = {},
+    private val onImageClick: (PostContent.Image) -> Unit = {}
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     private val TAG = this::class.java.simpleName
 
@@ -46,7 +50,13 @@ class PostAdapter(
 
     inner class PostViewHolder(val binding: PostLayoutBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        private val contentAdapter = PostContentAdapter(emptyList(), imageLoader, videoLoader)
+        private val contentAdapter = PostContentAdapter(
+            createZoomyBuilder = createZoomyBuilder,
+            items = emptyList(),
+            imageLoader = imageLoader,
+            videoLoader = videoLoader,
+            onImageClick = onImageClick
+        )
 
         init {
             // SET THE HORIZONTAL LAYOUT MANAGER
@@ -175,39 +185,46 @@ class PostAdapter(
             updatePostItem(updatedItem, LIKE_UPDATE_PAYLOAD)
             onLikeClick(items[position])
         }
+
         // COMMENT CLICK
         holder.binding.postComments.setOnClickListener {
             onCommentClick(items[position])
         }
+
         // SEND CLICK
         holder.binding.postSend.setOnClickListener {
             onShareClick(items[position])
         }
+
         // BOOKMARK CLICK
         holder.binding.postBookmark.setOnClickListener {
             onBookmarkClick(items[position])
         }
+
         // AUTHOR NAME CLICK
         holder.binding.postAuthorName.setOnClickListener {
             onAuthorNameClick(items[position])
         }
+
         // AUTHOR IMAGE CLICK
         holder.binding.postAuthorImage.setOnClickListener {
             onAuthorImageClick(items[position])
         }
+
         // VIEW ALL COMMENTS CLICK
         holder.binding.postViewComments.setOnClickListener {
             onViewAllCommentsClick(items[position])
         }
+
         // FOLLOW CLICK LISTENER
         holder.binding.followUserBtn.setOnClickListener {
             onFollowClick(items[position])
         }
+
         // UNFOLLOW CLICK LISTENER
         holder.binding.unfollowUserBtn.setOnClickListener {
             onUnFollowClick(items[position])
         }
-
 
     }
 
@@ -309,6 +326,4 @@ class PostAdapter(
         items = updatedItems
         diffResult.dispatchUpdatesTo(this)
     }
-
-
 }

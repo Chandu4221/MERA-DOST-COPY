@@ -23,8 +23,9 @@ import com.meradost.databinding.FragmentUserProfileBinding
 import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.postGridAdapter.PostGridAdapter
-import com.meradost.ui.root.adapters.usersAdapter.UserItem
 import com.meradost.ui.root.navArgs.ChatMessagesNavArgs
+import com.meradost.ui.root.navArgs.FollowersNavArgs
+import com.meradost.ui.root.navArgs.FollowingNavArgs
 import com.meradost.ui.utils.SpaceItemDecoration
 import com.meradost.ui.utils.createInitialsDrawable
 import com.meradost.viewModels.auth.AuthViewModel
@@ -59,6 +60,9 @@ class UserProfileFragment : Fragment() {
 
     // POJO USED TO PASS THE USER ITEM TO THE CHAT FRAGMENT
     private var userResDto: UserResDto? = null
+
+    // USER DETAILS OF THE PARTICULAR USER VIEWED
+    private var userDetails: GetUserDetailsResDto? = null
 
     @Inject
     lateinit var imageLoader: ImageLoader
@@ -133,6 +137,7 @@ class UserProfileFragment : Fragment() {
                 else -> {}
             }
         }
+
         // UNFOLLOW USER OBSERVER
         userViewModel.unfollowResult.observe(viewLifecycleOwner) {
             when (it) {
@@ -146,7 +151,6 @@ class UserProfileFragment : Fragment() {
                 else -> {}
             }
         }
-
 
         // OBSERVE FOLLOWERS
         authViewModel.followerIds.observe(viewLifecycleOwner) {
@@ -164,7 +168,16 @@ class UserProfileFragment : Fragment() {
                 reelOwnerId = userId!!.toInt()
             )
         }
-        // CLICK LISTENERS
+
+        // ====== CLICK LISTENERS ======
+        binding.myProfileTopSection.userImage.setOnClickListener {
+            userDetails?.let {
+                ProfileImagePopupDialogFragment.newInstance(
+                    imageUrl = it.photo,
+                    username = it.username
+                ).show(childFragmentManager, "ProfileImagePopupDialogFragment")
+            }
+        }
         // FOLLOW USER API
         binding.myProfileTopSection.followUserBtn.setOnClickListener {
             userId?.let {
@@ -186,6 +199,32 @@ class UserProfileFragment : Fragment() {
                             userId = it.id.toString(),
                             username = it.username,
                             photo = it.photo
+                        )
+                    )
+                )
+            }
+
+        }
+        // FOLLOWERS SECTION CLICK
+        binding.myProfileTopSection.followersSection.setOnClickListener {
+            userDetails?.let {
+                findNavController().navigate(
+                    UserProfileFragmentDirections.actionNavigationUserProfileToFollowersFragment(
+                        followerArgs = FollowersNavArgs(
+                            username = it.username
+                        )
+                    )
+                )
+            }
+
+        }
+        // FOLLOWING SECTION CLICK
+        binding.myProfileTopSection.followingSection.setOnClickListener {
+            userDetails?.let {
+                findNavController().navigate(
+                    UserProfileFragmentDirections.actionNavigationUserProfileToFollowingFragment(
+                        followingArgs = FollowingNavArgs(
+                            username = it.username
                         )
                     )
                 )
@@ -232,34 +271,35 @@ class UserProfileFragment : Fragment() {
         }
     }
 
-    private fun setupLayoutData(userDetails: GetUserDetailsResDto) {
+    private fun setupLayoutData(data: GetUserDetailsResDto) {
+        userDetails = data
         userResDto = UserResDto(
-            id = userDetails.userId.toInt(),
-            email = userDetails.email,
-            username = userDetails.username,
-            followersUserIds = userDetails.followersUserIds,
+            id = data.userId.toInt(),
+            email = data.email,
+            username = data.username,
+            followersUserIds = data.followersUserIds,
         )
 
         // SETUP USERNAME
-        binding.toolbar.title = userDetails.username
+        binding.toolbar.title = data.username
         // SETUP FULL NAME
-        binding.myProfileTopSection.username.text = userDetails.username
+        binding.myProfileTopSection.username.text = data.username
         // SETUP POST COUNT
-        binding.myProfileTopSection.postCount.text = userDetails.postCount.toString()
+        binding.myProfileTopSection.postCount.text = data.postCount.toString()
         // SETUP FOLLOWERS COUNT
-        binding.myProfileTopSection.followersCount.text = userDetails.user.followerscount.toString()
+        binding.myProfileTopSection.followersCount.text = data.user.followerscount.toString()
         // SETUP FOLLOWING COUNT
-        binding.myProfileTopSection.followingCount.text = userDetails.user.followingcount.toString()
+        binding.myProfileTopSection.followingCount.text = data.user.followingcount.toString()
 
-        Log.d(TAG, "USER_DETAILS: ${userDetails.photo.isNullOrEmpty()}")
-        if (userDetails.photo.isNullOrEmpty()) {
-            val initials = userDetails.username.first().uppercaseChar().toString()
+        Log.d(TAG, "USER_DETAILS: ${data.photo.isNullOrEmpty()}")
+        if (data.photo.isNullOrEmpty()) {
+            val initials = data.username.first().uppercaseChar().toString()
             val initialsDrawable =
                 createInitialsDrawable(binding.myProfileTopSection.userImage.context, initials)
             binding.myProfileTopSection.userImage.setImageDrawable(initialsDrawable)
         } else {
             // SETUP USER IMAGE
-            val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${userDetails.photo}"
+            val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${data.photo}"
             imageLoader.loadImage(imageUrl, binding.myProfileTopSection.userImage)
         }
     }
