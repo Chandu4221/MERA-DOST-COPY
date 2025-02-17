@@ -20,7 +20,7 @@ import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.usersAdapter.UserItem
 import com.meradost.ui.root.adapters.usersAdapter.UsersAdapter
-import com.meradost.viewModels.user.UserViewModel
+import com.meradost.viewModels.search.SearchViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +38,7 @@ class SearchFragment : Fragment() {
     private val binding get() = _binding!!
 
     // VIEW MODEL
-    private val userViewModel: UserViewModel by viewModels()
+    private val searchViewModel: SearchViewModel by viewModels()
 
     // IMAGE LOADER
     @Inject
@@ -70,7 +70,7 @@ class SearchFragment : Fragment() {
         setupAppBar()
         setupUserList()
         // LOAD USERS INITIALLY
-        userViewModel.listUsersInitial()
+        searchViewModel.listUsersInitial()
         // PERFORM SEARCH BASED ON TEXT INPUT QUERY
         binding.userSearchInput.addTextChangedListener {
             // DEBOUNCE SEARCH INPUT
@@ -79,15 +79,15 @@ class SearchFragment : Fragment() {
             searchJob = CoroutineScope(Dispatchers.Main).launch {
                 delay(500)
                 if (it.toString().isNotEmpty() || it.toString().isNotBlank()) {
-                    userViewModel.searchUser(SearchUserReqDto(it.toString()))
+                    searchViewModel.searchUser(SearchUserReqDto(it.toString()))
                 } else {
-                    userViewModel.listUsersInitial()
+                    searchViewModel.listUsersInitial()
                 }
             }
         }
 
         // OBSERVE SEARCH RESULTS
-        userViewModel.searchUserListResult.observe(viewLifecycleOwner) { response ->
+        searchViewModel.searchUserListResult.observe(viewLifecycleOwner) { response ->
             when (response) {
                 is NetworkResponse.Loading -> {}
 
@@ -95,7 +95,11 @@ class SearchFragment : Fragment() {
                     // UPDATE THE USERS ADAPTER WITH NEW CONTENT
                     response.data?.let { newList ->
                         val filteredList = newList.filter { it.id != loggedInUserId?.toInt() }
-                        usersAdapter.update(newItems = filteredList.map { UserItem.fromUserResToUserItem(it) })
+                        usersAdapter.update(newItems = filteredList.map {
+                            UserItem.fromUserResToUserItem(
+                                it
+                            )
+                        })
                     }
                 }
 

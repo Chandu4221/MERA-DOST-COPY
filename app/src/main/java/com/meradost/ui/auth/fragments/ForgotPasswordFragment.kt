@@ -16,10 +16,10 @@ import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.dataValidation.DataValidationManager
 import com.meradost.libs.loadingScreen.LoadingScreenManager
 import com.meradost.utils.createRequestBody
+import com.meradost.viewModels.forgotPassword.ForgotPasswordViewModel
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MultipartBody
-import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Inject
 
@@ -34,6 +34,7 @@ class ForgotPasswordFragment : Fragment() {
 
     // AUTH VIEW MODEL
     private val userViewModel: UserViewModel by viewModels()
+    private val forgotPasswordViewModel: ForgotPasswordViewModel by viewModels()
 
     // LOADING SCREEN MANAGER
     private lateinit var loadingScreenManager: LoadingScreenManager
@@ -69,7 +70,7 @@ class ForgotPasswordFragment : Fragment() {
 
         // ====== VIEW MODEL OBSERVERS =====
         // FIND BY EMAIL OBSERVER
-        userViewModel.findByEmailResult.observe(viewLifecycleOwner) {
+        forgotPasswordViewModel.findByEmailResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {
                     Log.d(TAG, "FIND_BY_EMAIL ${it.error} ${it.errorData} ${it.data}")
@@ -136,7 +137,7 @@ class ForgotPasswordFragment : Fragment() {
         // VERIFY BTN CLICK
         binding.verifyBtn.setOnClickListener {
             val email = binding.email.editText?.text.toString().trim()
-            userViewModel.findByEmail(email = email)
+            forgotPasswordViewModel.findByEmail(email = email)
         }
         // UPDATE BTN CLICK
         binding.updateBtn.setOnClickListener {

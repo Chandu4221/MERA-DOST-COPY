@@ -5,12 +5,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.view.animation.AnimationUtils
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
 import com.meradost.R
 import com.meradost.databinding.FragmentRootBinding
@@ -54,26 +53,8 @@ class RootFragment : Fragment() {
         // SETUP FRAGMENT LISTENERS TO SHOW OR HIDE BOTTOM NAVIGATION
         setupFragmentListeners()
 
-    }
-
-    // TODO: REMOVE THIS CODE IF NOT NEEDED
-    private fun handleSystemInsets() {
-        // Adjust insets for the root navigation host
-        ViewCompat.setOnApplyWindowInsetsListener(binding.rootNavHost) { v, insets ->
-            val systemBars =
-                insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(
-                systemBars.left, 0, systemBars.right, 0
-            ) // Top, left, right for rootNavHost
-            insets
-        }
-        // Adjust insets for the bottom navigation menu
-        ViewCompat.setOnApplyWindowInsetsListener(binding.bottomNavMenu) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, 0, systemBars.right, systemBars.bottom)
-            // Bottom padding for BottomNavigationView
-            insets
-        }
+        // SETUP POST CREATE CLICK LISTENER
+        setupPostCreateClickListener()
     }
 
 
@@ -101,46 +82,40 @@ class RootFragment : Fragment() {
                 R.id.navigation_profile
                 -> {
                     if (binding.bottomNavMenu.visibility == View.GONE) {
-                        val moveUp = AnimationUtils.loadAnimation(requireContext(), R.anim.move_up)
-                        // binding.bottomNavMenu.startAnimation(moveUp)
                         binding.bottomNavMenu.visibility = View.VISIBLE
                     }
                 }
 
                 else -> {
                     if (binding.bottomNavMenu.visibility == View.VISIBLE) {
-                        val moveDown =
-                            AnimationUtils.loadAnimation(requireContext(), R.anim.move_down)
-                        // binding.bottomNavMenu.startAnimation(moveDown)
                         binding.bottomNavMenu.visibility = View.GONE
                     }
                 }
             }
-
-//            when (destination.id) {
-//                R.id.navigation_comments,
-//                R.id.navigation_user_profile,
-//                R.id.navigation_chat,
-//                R.id.navigation_account_settings,
-//                R.id.navigation_edit_profile,
-//                R.id.navigation_chat_messages -> {
-//                    if (binding.bottomNavMenu.visibility == View.VISIBLE) {
-//                        val moveDown =
-//                            AnimationUtils.loadAnimation(requireContext(), R.anim.move_down)
-//                        binding.bottomNavMenu.startAnimation(moveDown)
-//                        binding.bottomNavMenu.visibility = View.GONE
-//                    }
-//                }
-//
-//                else -> {
-//                    if (binding.bottomNavMenu.visibility == View.GONE) {
-//                        val moveUp = AnimationUtils.loadAnimation(requireContext(), R.anim.move_up)
-//                        binding.bottomNavMenu.startAnimation(moveUp)
-//                        binding.bottomNavMenu.visibility = View.VISIBLE
-//                    }
-//                }
-//            }
         }
+    }
+
+    private fun setupPostCreateClickListener() {
+        // CUSTOM CLICK LISTENER TO HANDLE POST CREATE BOTTOM MENU ITEM
+        binding.bottomNavMenu.setOnItemSelectedListener { menuItem ->
+            when (menuItem.itemId) {
+                R.id.navigation_post -> {
+                    handlePostMenuItemClick()
+                    true
+                }
+
+                else -> {
+                    NavigationUI.onNavDestinationSelected(menuItem, rootNavController)
+                    true
+                }
+            }
+
+        }
+    }
+
+    // POST CREATE CLICK HANDLER
+    private fun handlePostMenuItemClick() {
+        Toast.makeText(requireContext(), "Custom Post action", Toast.LENGTH_SHORT).show()
     }
 
 

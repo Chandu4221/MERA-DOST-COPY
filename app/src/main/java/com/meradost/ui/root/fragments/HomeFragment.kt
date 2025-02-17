@@ -38,6 +38,7 @@ import com.meradost.ui.root.adapters.postAdapter.PostAdapter
 import com.meradost.ui.root.adapters.postAdapter.PostItem
 import com.meradost.ui.utils.getMaterialColor
 import com.meradost.viewModels.auth.AuthViewModel
+import com.meradost.viewModels.home.HomeViewModel
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -52,6 +53,7 @@ class HomeFragment : Fragment() {
 
     // VIEW MODEL
     private val userViewModel: UserViewModel by viewModels()
+    private val homeViewModel: HomeViewModel by viewModels()
     private val authViewModel: AuthViewModel by viewModels()
 
     // VIEW BINDING
@@ -123,7 +125,7 @@ class HomeFragment : Fragment() {
         setupPosts()
         // ======== VIEW MODEL OBSERVERS ======
         // GET REELS OBSERVER
-        userViewModel.getReelsResults.observe(viewLifecycleOwner) {
+        homeViewModel.getReelsResults.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {
                     binding.swipeRefreshLayout.isRefreshing = false
@@ -154,7 +156,7 @@ class HomeFragment : Fragment() {
         }
 
         // POST LIKE OBSERVER
-        userViewModel.postLikeResults.observe(viewLifecycleOwner) {
+        homeViewModel.postLikeResults.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Loading -> {}
                 is NetworkResponse.Error -> {}
@@ -164,7 +166,7 @@ class HomeFragment : Fragment() {
         }
 
         // USER FOLLOW OBSERVER
-        userViewModel.followResult.observe(viewLifecycleOwner) {
+        homeViewModel.followResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Loading -> {}
                 is NetworkResponse.Error -> {}
@@ -179,7 +181,7 @@ class HomeFragment : Fragment() {
         }
 
         // USER UNFOLLOW OBSERVER
-        userViewModel.unfollowResult.observe(viewLifecycleOwner) {
+        homeViewModel.unfollowResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Loading -> {}
                 is NetworkResponse.Error -> {}
@@ -202,7 +204,7 @@ class HomeFragment : Fragment() {
 
         // SWIPE REFRESH CONTENT
         binding.swipeRefreshLayout.setOnRefreshListener {
-            userViewModel.getReels()
+            homeViewModel.getReels()
         }
 
     }
@@ -274,16 +276,16 @@ class HomeFragment : Fragment() {
                     // IF POST IS LIKED BASED ON OPTIMISTIC UPDATE
                     // MAKE POST LIKE API CALL
                     if (postItem.isLiked) {
-                        userViewModel.postLike(reelId = postItem.reelId)
+                        homeViewModel.postLike(reelId = postItem.reelId)
                     } else {
-                        userViewModel.unlikePost(postId = postItem.reelId)
+                        homeViewModel.unlikePost(postId = postItem.reelId)
                     }
                 },
                 onFollowClick = { postItem ->
-                    userViewModel.follow(followUserId = postItem.userId.toInt())
+                    homeViewModel.follow(followUserId = postItem.userId.toInt())
                 },
                 onUnFollowClick = { postItem ->
-                    userViewModel.unfollow(followUserId = postItem.userId.toInt())
+                    homeViewModel.unfollow(followUserId = postItem.userId.toInt())
                 },
                 onShareClick = { postItem ->
                     Log.d(TAG, "setupPosts: $postItem")
@@ -337,7 +339,7 @@ class HomeFragment : Fragment() {
             binding.postsRecyclerView.addItemDecoration(dividerItemDecoration)
 
             // FETCH THE POSTS
-            userViewModel.getReels()
+            homeViewModel.getReels()
         }
     }
 

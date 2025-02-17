@@ -35,6 +35,7 @@ import com.meradost.libs.loadingScreen.LoadingScreenManager
 import com.meradost.ui.utils.createInitialsDrawable
 import com.meradost.ui.utils.hideKeyboard
 import com.meradost.utils.createRequestBody
+import com.meradost.viewModels.editProfile.EditProfileViewModel
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -56,6 +57,7 @@ class EditProfileFragment : Fragment() {
 
     // USER VIEW MODEL
     private val userViewModel: UserViewModel by viewModels()
+    private val editProfileViewModel: EditProfileViewModel by viewModels()
 
     @Inject
     lateinit var imageLoader: ImageLoader
@@ -118,7 +120,7 @@ class EditProfileFragment : Fragment() {
         }
 
         // UPDATE USER OBSERVERS
-        userViewModel.userUpdateResult.observe(viewLifecycleOwner) {
+        editProfileViewModel.userUpdateResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {
                     loadingScreenManager.hideLoadingScreen()
@@ -376,7 +378,7 @@ class EditProfileFragment : Fragment() {
 
 
         // `PASSWORD` FIELD IS NOT USED
-        userViewModel.userUpdate(
+        editProfileViewModel.userUpdate(
             photo = profilePhotoPart,
             userDetails = mapOf(
                 "username" to userNamePart,

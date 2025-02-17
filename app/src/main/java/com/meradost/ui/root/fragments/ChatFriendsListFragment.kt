@@ -28,7 +28,7 @@ import com.meradost.libs.loadingScreen.LoadingScreenManager
 import com.meradost.ui.root.adapters.syncContactsAdapter.SyncContactsAdapter
 import com.meradost.ui.root.navArgs.ChatMessagesNavArgs
 import com.meradost.ui.utils.isWhatsAppNumber
-import com.meradost.viewModels.user.UserViewModel
+import com.meradost.viewModels.chatFriendsList.ChatFriendsListViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -46,7 +46,7 @@ class ChatFriendsListFragment : Fragment() {
     private val TAG = this::class.java.simpleName
 
     // VIEW MODEL
-    private val userViewModel: UserViewModel by viewModels()
+    private val chatFriendsListViewModel: ChatFriendsListViewModel by viewModels()
 
     // VIEW BINDING
     private var _binding: FragmentChatFriendsListBinding? = null
@@ -108,7 +108,7 @@ class ChatFriendsListFragment : Fragment() {
         loggedInUserName = dataStoreManager.getStringPreferenceKey(AppConstants.USERNAME_KEY)
 
         // VIEW MODEL OBSERVERS
-        userViewModel.readAllContactsAsFlowResult.observe(viewLifecycleOwner) {
+        chatFriendsListViewModel.readAllContactsAsFlowResult.observe(viewLifecycleOwner) {
             syncContactsAdapter.update(it)
             // IF CONTACTS PRESENT SHOW BUTTON TEXT AS RE SYNC
             if (it.isNotEmpty()) {
@@ -117,7 +117,7 @@ class ChatFriendsListFragment : Fragment() {
         }
 
         // SYNC CONTACTS RESULTS
-        userViewModel.syncContactsResult.observe(viewLifecycleOwner) {
+        chatFriendsListViewModel.syncContactsResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Loading -> {
                     loadingScreenManager.showLoadingScreen()
@@ -144,7 +144,7 @@ class ChatFriendsListFragment : Fragment() {
         }
 
         // READ ALL SYNC CONTACTS FROM LOCAL DATABASE
-        userViewModel.readAllContactsAsFlow()
+        chatFriendsListViewModel.readAllContactsAsFlow()
     }
 
     private fun setupSyncContactsAdapter() {
@@ -318,7 +318,7 @@ class ChatFriendsListFragment : Fragment() {
             }
         }.distinct()
         // VERIFY SYNC CONTACTS API CALL
-        userViewModel.syncContacts(phoneNumbers = phoneNumbers)
+        chatFriendsListViewModel.syncContacts(phoneNumbers = phoneNumbers)
     }
 
     // POJO CLASS FOR CONTACT

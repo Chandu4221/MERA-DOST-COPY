@@ -30,6 +30,7 @@ import com.meradost.ui.utils.SpaceItemDecoration
 import com.meradost.ui.utils.createInitialsDrawable
 import com.meradost.viewModels.auth.AuthViewModel
 import com.meradost.viewModels.user.UserViewModel
+import com.meradost.viewModels.userProfile.UserProfileViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -54,6 +55,7 @@ class UserProfileFragment : Fragment() {
 
     // USER VIEW MODEL
     private val userViewModel: UserViewModel by viewModels()
+    private val userProfileViewModel: UserProfileViewModel by viewModels()
 
     // AUTH VIEW MODEL
     private val authViewModel: AuthViewModel by viewModels()
@@ -85,7 +87,7 @@ class UserProfileFragment : Fragment() {
 
         // ============= VIEW MODEL OBSERVERS ===============
         // USER DETAILS OBSERVER
-        userViewModel.userDetailsResult.observe(viewLifecycleOwner) {
+        userProfileViewModel.userDetailsResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {}
                 is NetworkResponse.Loading -> {}
@@ -100,7 +102,7 @@ class UserProfileFragment : Fragment() {
         }
 
         // GET REELS OBSERVER
-        userViewModel.getReelsByUserResults.observe(viewLifecycleOwner) {
+        userProfileViewModel.getReelsByUserResults.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {
                     Log.d(TAG, "${it.error}")
@@ -125,7 +127,7 @@ class UserProfileFragment : Fragment() {
         }
 
         // FOLLOW USER OBSERVER
-        userViewModel.followResult.observe(viewLifecycleOwner) {
+        userProfileViewModel.followResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {}
                 is NetworkResponse.Loading -> {}
@@ -139,7 +141,7 @@ class UserProfileFragment : Fragment() {
         }
 
         // UNFOLLOW USER OBSERVER
-        userViewModel.unfollowResult.observe(viewLifecycleOwner) {
+        userProfileViewModel.unfollowResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {}
                 is NetworkResponse.Loading -> {}
@@ -159,11 +161,11 @@ class UserProfileFragment : Fragment() {
 
         // GET USER DETAILS API CALL
         username?.let {
-            userViewModel.userDetails(it)
+            userProfileViewModel.userDetails(it)
         }
         // GET USER REELS API CALL
         if (userId != null && loggedInUserId != null) {
-            userViewModel.getReelsByUser(
+            userProfileViewModel.getReelsByUser(
                 userId = loggedInUserId!!.toInt(),
                 reelOwnerId = userId!!.toInt()
             )
@@ -181,13 +183,13 @@ class UserProfileFragment : Fragment() {
         // FOLLOW USER API
         binding.myProfileTopSection.followUserBtn.setOnClickListener {
             userId?.let {
-                userViewModel.follow(followUserId = it.toInt())
+                userProfileViewModel.follow(followUserId = it.toInt())
             }
         }
         // UNFOLLOW USER API
         binding.myProfileTopSection.followingUserBtn.setOnClickListener {
             userId?.let {
-                userViewModel.unfollow(followUserId = it.toInt())
+                userProfileViewModel.unfollow(followUserId = it.toInt())
             }
         }
         // MESSAGE BTN CLICK

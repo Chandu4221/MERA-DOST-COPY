@@ -1,5 +1,6 @@
 package com.meradost.ui.root.fragments
 
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
@@ -20,18 +21,24 @@ import androidx.recyclerview.widget.RecyclerView
 import com.ablanco.zoomy.Zoomy
 import com.meradost.BuildConfig
 import com.meradost.R
+import com.meradost.config.AppConstants
 import com.meradost.data.remote.dto.getReels.response.ReelItemResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentPostDetailBinding
 import com.meradost.di.qualifiers.TimeAgoFormatter
+import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.root.adapters.postAdapter.PostItem
 import com.meradost.ui.root.adapters.postContentAdapter.PostContentAdapter
 import com.meradost.ui.utils.formatTimeAgo
 import com.meradost.ui.utils.getMaterialColor
-import com.meradost.viewModels.user.UserViewModel
+import com.meradost.viewModels.postDetails.PostDetailsViewModel
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -45,7 +52,7 @@ class PostDetailFragment : Fragment() {
     private val binding get() = _binding!!
 
     // USER VIEW MODEL
-    private val userViewModel: UserViewModel by viewModels()
+    private val postDetailsViewModel: PostDetailsViewModel by viewModels()
 
     @Inject
     lateinit var imageLoader: ImageLoader
@@ -64,6 +71,11 @@ class PostDetailFragment : Fragment() {
     private val reelItem: ReelItemResDto? get() = args.reelItem
     private lateinit var postItem: PostItem
 
+    @Inject
+    lateinit var dataStoreManager: DataStoreManager
+    private var loggedInUserId: String? = null
+    private var loggedInUserName: String? = null
+
 
     // POST CONTENT ADAPTER
     private lateinit var postContentAdapter: PostContentAdapter
@@ -80,11 +92,12 @@ class PostDetailFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         // UPDATE POST ITEM
         postItem = PostItem.fromReelsResponseDtoToPostItem(reelItem!!)
+        loggedInUserName = dataStoreManager.getStringPreferenceKey(AppConstants.USERNAME_KEY)
         setupAppBar()
         setupPostContentAdapter()
         setupDetails(postItem = postItem)
         // VIEW MODEL OBSERVERS
-        userViewModel.postLikeResults.observe(viewLifecycleOwner) {
+        postDetailsViewModel.postLikeResults.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Loading -> {}
                 is NetworkResponse.Success -> {
@@ -104,7 +117,7 @@ class PostDetailFragment : Fragment() {
                 is NetworkResponse.Reset -> {}
             }
         }
-        userViewModel.unlikePostResult.observe(viewLifecycleOwner) {
+        postDetailsViewModel.unlikePostResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Loading -> {}
                 is NetworkResponse.Success -> {
@@ -121,21 +134,64 @@ class PostDetailFragment : Fragment() {
                 is NetworkResponse.Reset -> {}
             }
         }
-        // CLICK LISTENERS
+        // ====== CLICK LISTENERS ======
+        // POST LIKE CLICK LISTENER
         binding.postDetail.postLike.setOnClickListener {
             // HANDLE LIKE CLICKED
             if (!postItem.isLiked) {
-                userViewModel.postLike(reelId = postItem.reelId)
+                postDetailsViewModel.postLike(reelId = postItem.reelId)
             } else {
-                userViewModel.unlikePost(postId = postItem.reelId)
+                postDetailsViewModel.unlikePost(postId = postItem.reelId)
             }
         }
+        // POST COMMENTS CLICK LISTENER
         binding.postDetail.postComments.setOnClickListener {
             navigateToComments(postId = postItem.reelId)
         }
+        // POST VIEW ALL COMMENTS CLICK LISTENER
         binding.postDetail.postViewComments.setOnClickListener {
             navigateToComments(postId = postItem.reelId)
         }
+        // POST SEND BTN CLICK LISTENER
+        binding.postDetail.postSend.setOnClickListener {
+            Log.d(TAG, "setupPosts: $postItem")
+            // SHARE IMAGE AS WELL AS THE PLAYSTORE LINK
+            val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${postItem.image}"
+            Log.d(TAG, "Image URL: $imageUrl")
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    val imageUri =
+                        imageLoader.getImageUriForSharing(requireContext(), imageUrl)
+                    Log.d(TAG, "Image URI: $imageUri")
+                    withContext(Dispatchers.Main) {
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "image/*"
+                            putExtra(Intent.EXTRA_SUBJECT, "Invite to My App")
+                            /*
+                            * I’m [UserName], here for more images and videos. It’s the best app to stay connected with friends and meet new people!
+                            * */
+                            putExtra(
+                                Intent.EXTRA_TEXT,
+                                "I’m ${loggedInUserName}, here for more images and videos. It’s the best app to stay connected with friends and meet new people!: https://play.google.com/store/apps/details?id=${requireContext().packageName}"
+                            )
+                            putExtra(Intent.EXTRA_STREAM, imageUri)
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
+                        startActivity(Intent.createChooser(shareIntent, "Share link using"))
+                    }
+                } catch (e: Exception) {
+                    Log.d(TAG, "setupPosts: ${e.message}")
+                }
+            }
+        }
+        // POST AUTHOR IMAGE CLICK
+        binding.postDetail.postAuthorImage.setOnClickListener {
+            ProfileImagePopupDialogFragment.newInstance(
+                imageUrl = postItem.userPhoto,
+                username = postItem.username
+            ).show(childFragmentManager, "ProfileImagePopupDialogFragment")
+        }
+
     }
 
 

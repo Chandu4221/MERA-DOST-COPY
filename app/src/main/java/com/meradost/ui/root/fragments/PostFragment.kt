@@ -30,7 +30,7 @@ import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentPostBinding
 import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.loadingScreen.LoadingScreenManager
-import com.meradost.viewModels.user.UserViewModel
+import com.meradost.viewModels.post.PostViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
@@ -45,7 +45,7 @@ class PostFragment : Fragment() {
     private val TAG = this::class.java.simpleName
 
     // VIEW MODEL
-    private val userViewModel: UserViewModel by viewModels()
+    private val postViewModel: PostViewModel by viewModels()
 
     private lateinit var loadingScreenManager: LoadingScreenManager
 
@@ -100,7 +100,7 @@ class PostFragment : Fragment() {
         setupTagsAutoComplete()
 
         // VIEWMODEL OBSERVERS
-        userViewModel.postReelResults.observe(viewLifecycleOwner) {
+        postViewModel.postReelResults.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Loading -> {
                     loadingScreenManager.showLoadingScreen()
@@ -135,7 +135,7 @@ class PostFragment : Fragment() {
         }
 
         // TAG SUGGESTION OBSERVER
-        userViewModel.tagSuggestions.observe(viewLifecycleOwner) { it ->
+        postViewModel.tagSuggestions.observe(viewLifecycleOwner) { it ->
             when (it) {
                 is NetworkResponse.Loading -> {}
 
@@ -191,7 +191,7 @@ class PostFragment : Fragment() {
         )
         binding.postTagsAutocomplete.setAdapter(tagsAdapter)
         // FETCH THE TAG SUGGESTION FROM API
-        userViewModel.tagSuggestions()
+        postViewModel.tagSuggestions()
     }
 
     private fun updateTagsAdapter(newUsersList: List<String>) {
@@ -245,7 +245,7 @@ class PostFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        userViewModel.resetPostReel()
+        postViewModel.resetPostReel()
         _binding = null
     }
 
@@ -314,7 +314,7 @@ class PostFragment : Fragment() {
             peopleTagSelectedUserIds.toString().toRequestBody("text/plain".toMediaTypeOrNull())
         val userId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY).toString()
         val userIdPart = userId.toRequestBody("text/plain".toMediaTypeOrNull())
-        userViewModel.postReel(
+        postViewModel.postReel(
             images = imageParts,
             reelName = reelNamePart,
             date = datePart,

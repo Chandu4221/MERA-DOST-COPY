@@ -22,7 +22,7 @@ import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.commentsAdapter.CommentItem
 import com.meradost.ui.root.adapters.commentsAdapter.CommentsAdapter
 import com.meradost.ui.utils.SpaceItemDecoration
-import com.meradost.viewModels.user.UserViewModel
+import com.meradost.viewModels.comment.CommentsViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -45,7 +45,8 @@ class CommentsFragment : Fragment() {
     private val binding get() = _binding!!
 
     // VIEW MODEL
-    private val userViewModel: UserViewModel by viewModels()
+    // private val userViewModel: UserViewModel by viewModels()
+    private val commentsViewModel: CommentsViewModel by viewModels()
     private lateinit var commentsAdapter: CommentsAdapter
 
 
@@ -66,7 +67,7 @@ class CommentsFragment : Fragment() {
         setupAppBar()
         setupComments()
         // VIEWMODEL OBSERVER
-        userViewModel.getCommentsByPostIdResults.observe(viewLifecycleOwner) {
+        commentsViewModel.getCommentsByPostIdResults.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {
                     Log.d(TAG, "${it.error}")
@@ -90,7 +91,7 @@ class CommentsFragment : Fragment() {
         }
 
         // CREATE COMMENT OBSERVER
-        userViewModel.createCommentResult.observe(viewLifecycleOwner) {
+        commentsViewModel.createCommentResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {
                     Log.d(TAG, "${it.error}")
@@ -98,7 +99,7 @@ class CommentsFragment : Fragment() {
 
                 is NetworkResponse.Loading -> {}
                 is NetworkResponse.Success -> {
-                    userViewModel.getCommentsByPostId(postId)
+                    commentsViewModel.getCommentsByPostId(postId)
                 }
 
                 is NetworkResponse.Reset -> {}
@@ -106,7 +107,7 @@ class CommentsFragment : Fragment() {
         }
 
         // API CALL
-        userViewModel.getCommentsByPostId(postId)
+        commentsViewModel.getCommentsByPostId(postId)
 
         // BTN CLICK LISTENER
         binding.msgSendBtn.setOnClickListener {
@@ -114,7 +115,7 @@ class CommentsFragment : Fragment() {
             // IF COMMENT IS NULL DON'T POST THE COMMENT
             if (comment.isEmpty()) return@setOnClickListener
             // CREATE THE COMMENT
-            userViewModel.createComment(
+            commentsViewModel.createComment(
                 commentReqDto = CreateCommentReqDto(
                     postId = postId,
                     content = comment,

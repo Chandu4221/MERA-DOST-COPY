@@ -11,6 +11,7 @@ import com.google.firebase.database.FirebaseDatabase
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
+import com.google.gson.Strictness
 import com.meradost.di.qualifiers.TimeAgoFormatter
 import com.meradost.libs.base64Encoder.Base64Encoder
 import dagger.Module
@@ -76,7 +77,7 @@ object AppModule {
     @Provides
     @Singleton
     fun providesGson(): Gson {
-        return GsonBuilder().create()
+        return GsonBuilder().setStrictness(Strictness.LENIENT).create()
     }
 
 

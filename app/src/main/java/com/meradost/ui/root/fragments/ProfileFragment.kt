@@ -29,6 +29,7 @@ import com.meradost.ui.root.navArgs.FollowersNavArgs
 import com.meradost.ui.root.navArgs.FollowingNavArgs
 import com.meradost.ui.utils.SpaceItemDecoration
 import com.meradost.ui.utils.createInitialsDrawable
+import com.meradost.viewModels.profile.ProfileViewModel
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -44,6 +45,7 @@ class ProfileFragment : Fragment() {
 
     // USER VIEW MODEL
     private val userViewModel: UserViewModel by viewModels()
+    private val profileViewModel: ProfileViewModel by viewModels()
 
     // IMAGE LOADER
     @Inject
@@ -80,7 +82,7 @@ class ProfileFragment : Fragment() {
 
 
         // GET REELS BY USER_ID VIEWMODEL OBSERVER
-        userViewModel.getReelsByUserResults.observe(viewLifecycleOwner) {
+        profileViewModel.getReelsByUserResults.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {
                     Log.d(TAG, "${it.error}")
@@ -125,7 +127,10 @@ class ProfileFragment : Fragment() {
         // ====== VIEWMODEL API CALL ======
         // GET REELS BY USER ID API CALL
         userId?.let {
-            userViewModel.getReelsByUser(userId = userId!!.toInt(), reelOwnerId = userId!!.toInt())
+            profileViewModel.getReelsByUser(
+                userId = userId!!.toInt(),
+                reelOwnerId = userId!!.toInt()
+            )
         }
 
         userName?.let {

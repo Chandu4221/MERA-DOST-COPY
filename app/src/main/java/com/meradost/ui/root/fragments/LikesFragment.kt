@@ -19,7 +19,7 @@ import com.meradost.databinding.FragmentLikesBinding
 import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.likesAdapter.LikesAdapter
-import com.meradost.viewModels.user.UserViewModel
+import com.meradost.viewModels.like.LikeViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -29,7 +29,7 @@ class LikesFragment : Fragment() {
     private val TAG = this::class.java.simpleName
 
     // VIEW MODEL
-    private val userViewModel: UserViewModel by viewModels()
+    private val likeViewModel: LikeViewModel by viewModels()
 
     // VIEW BINDING
     private var _binding: FragmentLikesBinding? = null
@@ -44,7 +44,6 @@ class LikesFragment : Fragment() {
     lateinit var dataStoreManager: DataStoreManager
     private var userId: String? = null
     private var userName: String? = null
-
 
 
     override fun onCreateView(
@@ -65,7 +64,7 @@ class LikesFragment : Fragment() {
         userName = dataStoreManager.getStringPreferenceKey(AppConstants.USERNAME_KEY)
 
         // OBSERVE LIKES
-        userViewModel.reelLikesResult.observe(viewLifecycleOwner) {
+        likeViewModel.reelLikesResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Error -> {
                     Log.d(TAG, "ERROR ${it.error}")
@@ -80,7 +79,7 @@ class LikesFragment : Fragment() {
             }
         }
         // USER LIKES API CALL
-        userViewModel.reelLikes()
+        likeViewModel.reelLikes()
     }
 
 
@@ -106,7 +105,7 @@ class LikesFragment : Fragment() {
             likesAdapter =
                 LikesAdapter(items = emptyList(), imageLoader = imageLoader, onItemClickListener = {
                     // IF USER_ID IS SAME AS LIKED_BY_USER_ID THEN NAVIGATE TO PROFILE
-                    if(it.likedByUserId == userId?.toInt()){
+                    if (it.likedByUserId == userId?.toInt()) {
                         findNavController().navigate(
                             LikesFragmentDirections.actionNavigationLikesToNavigationProfile()
                         )

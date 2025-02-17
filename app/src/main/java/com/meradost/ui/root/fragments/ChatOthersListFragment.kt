@@ -17,7 +17,7 @@ import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.usersAdapter.UserItem
 import com.meradost.ui.root.adapters.usersAdapter.UsersAdapter
 import com.meradost.ui.root.navArgs.ChatMessagesNavArgs
-import com.meradost.viewModels.user.UserViewModel
+import com.meradost.viewModels.chatOthersList.ChatOthersListViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -36,7 +36,8 @@ class ChatOthersListFragment : Fragment() {
 
 
     // VIEW MODEL
-    private val userViewModel: UserViewModel by viewModels()
+    // private val userViewModel: UserViewModel by viewModels()
+    private val chatOthersListViewModel: ChatOthersListViewModel by viewModels()
 
     @Inject
     lateinit var imageLoader: ImageLoader
@@ -63,7 +64,7 @@ class ChatOthersListFragment : Fragment() {
         // CURRENT LOGGED IN USER ID
         currentLoggedInUserId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
         // VIEW MODEL OBSERVERS
-        userViewModel.userListResult.observe(viewLifecycleOwner) {
+        chatOthersListViewModel.userListResult.observe(viewLifecycleOwner) {
             when (it) {
                 is NetworkResponse.Loading -> {}
                 is NetworkResponse.Success -> {
@@ -82,7 +83,7 @@ class ChatOthersListFragment : Fragment() {
             }
         }
         // GET THE USERS LIST FROM API
-        userViewModel.listUser()
+        chatOthersListViewModel.listUser()
     }
 
 
