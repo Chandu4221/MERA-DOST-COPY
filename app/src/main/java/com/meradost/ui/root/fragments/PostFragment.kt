@@ -30,6 +30,7 @@ import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentPostBinding
 import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.loadingScreen.LoadingScreenManager
+import com.meradost.ui.utils.GetMultipleFileContents
 import com.meradost.viewModels.post.PostViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -59,26 +60,50 @@ class PostFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var imageFiles: List<File>? = null
+    private var videoFiles: List<File>? = null
     private val peopleTagSelectedUserIds = mutableListOf<Int>()
 
     private val MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB
 
     private val pickMedia =
-        registerForActivityResult(ActivityResultContracts.GetMultipleContents()) { imageUris ->
-            if (imageUris.isNotEmpty()) {
-                imageFiles = imageUris.mapNotNull { imageUri ->
-                    val fileSize = getFileSizeFromUri(imageUri)
-                    if (fileSize <= MAX_FILE_SIZE) {
-                        binding.postImagePreview.setImageURI(imageUri)
-                        getFileFromUri(imageUri)
+        registerForActivityResult(GetMultipleFileContents()) { fileUris ->
+            if (fileUris.isNotEmpty()) {
+                // LIST OF ALL VALID IMAGE AND VIDEO URIs
+                val validUris = mutableListOf<Uri>()
+
+                fileUris.forEach { uri ->
+                    val mimeType = context?.contentResolver?.getType(uri)
+                    if (mimeType?.startsWith("image/") == true || mimeType?.startsWith("video/") == true) {
+                        val fileSize = getFileSizeFromUri(uri) // Assuming you have this function
+                        if (fileSize <= MAX_FILE_SIZE) {
+                            validUris.add(uri)
+                        } else {
+                            Toast.makeText(
+                                requireContext(),
+                                "Selected file exceeds the maximum allowed size of ${MAX_FILE_SIZE} MB",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
                     } else {
                         Toast.makeText(
                             requireContext(),
-                            "Selected image exceeds the maximum allowed size of ${MAX_FILE_SIZE} MB",
-                            Toast.LENGTH_LONG
+                            "Invalid file type selected.",
+                            Toast.LENGTH_SHORT
                         ).show()
-                        null
                     }
+                }
+
+                if (validUris.isNotEmpty()) {
+                    imageFiles = validUris.filter {
+                        context?.contentResolver?.getType(it)?.startsWith("image/") == true
+                    }.mapNotNull { imageUri ->
+                        binding.postImagePreview.setImageURI(imageUri) // Only for images
+                        getFileFromUri(imageUri)
+                    }
+
+                    videoFiles = validUris.filter {
+                        context?.contentResolver?.getType(it)?.startsWith("video/") == true
+                    }.mapNotNull { getFileFromUri(it) }
                 }
             }
         }
@@ -175,9 +200,9 @@ class PostFragment : Fragment() {
 
         // CLICK LISTENERS
         binding.postImagePreview.setOnClickListener {
-            pickMedia.launch("image/*")
+            val mimeTypes = arrayOf("video/*","image/*")
+            pickMedia.launch(mimeTypes)
         }
-
     }
 
 

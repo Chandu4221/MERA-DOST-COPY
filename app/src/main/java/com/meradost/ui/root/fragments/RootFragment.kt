@@ -54,7 +54,7 @@ class RootFragment : Fragment() {
         setupFragmentListeners()
 
         // SETUP POST CREATE CLICK LISTENER
-        setupPostCreateClickListener()
+       // setupPostCreateClickListener()
     }
 
 
@@ -115,7 +115,17 @@ class RootFragment : Fragment() {
 
     // POST CREATE CLICK HANDLER
     private fun handlePostMenuItemClick() {
+        // TODO: CREATE A NEW SCREEN TO HANDLE POST
         Toast.makeText(requireContext(), "Custom Post action", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun switchToPostNavGraph() {
+        val postNavHostFragment = NavHostFragment.create(R.navigation.post_upload_nav_graph)
+        childFragmentManager.beginTransaction()
+            .replace(binding.rootNavHost.id, postNavHostFragment)
+            .addToBackStack(null)  // Adds to the backstack
+            .commit()
+        rootNavController = postNavHostFragment.navController
     }
 
 
