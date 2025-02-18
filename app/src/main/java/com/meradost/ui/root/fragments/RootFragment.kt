@@ -13,6 +13,7 @@ import androidx.navigation.ui.NavigationUI
 import androidx.navigation.ui.setupWithNavController
 import com.meradost.R
 import com.meradost.databinding.FragmentRootBinding
+import com.meradost.ui.utils.GetImageVideoContent
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -30,6 +31,10 @@ class RootFragment : Fragment() {
 
     private lateinit var rootNavHost: NavHostFragment
     private lateinit var rootNavController: NavController
+
+//    private val imageVideoPicker = registerForActivityResult(GetImageVideoContent()) {
+//        switchToPostNavGraph()
+//    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -54,7 +59,12 @@ class RootFragment : Fragment() {
         setupFragmentListeners()
 
         // SETUP POST CREATE CLICK LISTENER
-       // setupPostCreateClickListener()
+        // setupPostCreateClickListener()
+
+        // LISTEN FOR BACKSTACK CHANGES TO HANDLE BOTTOM NAV BAR VISIBILITY
+//        childFragmentManager.addOnBackStackChangedListener {
+//            handleBackStackChanged()
+//        }
     }
 
 
@@ -85,6 +95,12 @@ class RootFragment : Fragment() {
                         binding.bottomNavMenu.visibility = View.VISIBLE
                     }
                 }
+
+//                R.id.navigation_postUploadPreview -> {
+//                    if (binding.bottomNavMenu.visibility == View.VISIBLE) {
+//                        binding.bottomNavMenu.visibility = View.GONE
+//                    }
+//                }
 
                 else -> {
                     if (binding.bottomNavMenu.visibility == View.VISIBLE) {
@@ -117,6 +133,7 @@ class RootFragment : Fragment() {
     private fun handlePostMenuItemClick() {
         // TODO: CREATE A NEW SCREEN TO HANDLE POST
         Toast.makeText(requireContext(), "Custom Post action", Toast.LENGTH_SHORT).show()
+        // imageVideoPicker.launch("")
     }
 
     private fun switchToPostNavGraph() {
@@ -125,8 +142,32 @@ class RootFragment : Fragment() {
             .replace(binding.rootNavHost.id, postNavHostFragment)
             .addToBackStack(null)  // Adds to the backstack
             .commit()
+
+        binding.bottomNavMenu.visibility = View.GONE
+        // Update the rootNavController to the new NavController
+        childFragmentManager.executePendingTransactions()
         rootNavController = postNavHostFragment.navController
     }
 
-
+    private fun handleBackStackChanged() {
+        val currentFragment = childFragmentManager.findFragmentById(binding.rootNavHost.id)
+        if (currentFragment is NavHostFragment) {
+            when (currentFragment.navController.currentDestination?.id) {
+                R.id.navigation_home,
+                R.id.navigation_search,
+                R.id.navigation_likes,
+                R.id.navigation_profile -> {
+                    binding.bottomNavMenu.visibility = View.VISIBLE
+                }
+                R.id.navigation_postUploadSelect,
+                R.id.navigation_postUploadPreview,
+                R.id.navigation_post -> {
+                    binding.bottomNavMenu.visibility = View.GONE
+                }
+                else -> {
+                    binding.bottomNavMenu.visibility = View.GONE
+                }
+            }
+        }
+    }
 }

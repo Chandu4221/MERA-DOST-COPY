@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -14,7 +15,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
@@ -22,6 +22,7 @@ import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.chip.Chip
 import com.meradost.R
 import com.meradost.config.AppConstants
@@ -29,8 +30,13 @@ import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentPostBinding
 import com.meradost.libs.dataStore.DataStoreManager
+import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.loadingScreen.LoadingScreenManager
-import com.meradost.ui.utils.GetMultipleFileContents
+import com.meradost.libs.videoLoader.VideoLoader
+import com.meradost.ui.root.adapters.postUploadPreviewAdapter.MediaType
+import com.meradost.ui.root.adapters.postUploadPreviewAdapter.PostUploadItem
+import com.meradost.ui.root.adapters.postUploadPreviewAdapter.PostUploadPreviewAdapter
+import com.meradost.ui.utils.GetImageVideoContent
 import com.meradost.viewModels.post.PostViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -55,18 +61,27 @@ class PostFragment : Fragment() {
     @Inject
     lateinit var dataStoreManager: DataStoreManager
 
+    @Inject
+    lateinit var imageLoader: ImageLoader
+
+    @Inject
+    lateinit var videoLoader: VideoLoader
+
+    // POST UPLOAD PREVIEW ADAPTER
+    private lateinit var postUploadPreviewAdapter: PostUploadPreviewAdapter
+
     // VIEW BINDING
     private var _binding: FragmentPostBinding? = null
     private val binding get() = _binding!!
 
-    private var imageFiles: List<File>? = null
-    private var videoFiles: List<File>? = null
+    // private var imageFiles: List<File>? = null
+    // private var videoFiles: List<File>? = null
     private val peopleTagSelectedUserIds = mutableListOf<Int>()
 
     private val MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB
 
     private val pickMedia =
-        registerForActivityResult(GetMultipleFileContents()) { fileUris ->
+        registerForActivityResult(GetImageVideoContent()) { fileUris ->
             if (fileUris.isNotEmpty()) {
                 // LIST OF ALL VALID IMAGE AND VIDEO URIs
                 val validUris = mutableListOf<Uri>()
@@ -94,16 +109,27 @@ class PostFragment : Fragment() {
                 }
 
                 if (validUris.isNotEmpty()) {
-                    imageFiles = validUris.filter {
-                        context?.contentResolver?.getType(it)?.startsWith("image/") == true
-                    }.mapNotNull { imageUri ->
-                        binding.postImagePreview.setImageURI(imageUri) // Only for images
-                        getFileFromUri(imageUri)
+//                    imageFiles = validUris.filter {
+//                        context?.contentResolver?.getType(it)?.startsWith("image/") == true
+//                    }.mapNotNull { imageUri ->
+//                        binding.postImagePreview.setImageURI(imageUri) // Only for images
+//                        getFileFromUri(imageUri)
+//                    }
+//
+//                    videoFiles = validUris.filter {
+//                        context?.contentResolver?.getType(it)?.startsWith("video/") == true
+//                    }.mapNotNull { getFileFromUri(it) }
+                    val postUploadItems = validUris.map { uri ->
+                        val mimeType = context?.contentResolver?.getType(uri)
+                        val mediaType = if (mimeType?.startsWith("image/") == true) {
+                            MediaType.IMAGE
+                        } else {
+                            MediaType.VIDEO
+                        }
+                        PostUploadItem(uri = uri, mediaType = mediaType)
                     }
-
-                    videoFiles = validUris.filter {
-                        context?.contentResolver?.getType(it)?.startsWith("video/") == true
-                    }.mapNotNull { getFileFromUri(it) }
+                    Log.d(TAG, "PREVIEW_ITEMS $postUploadItems")
+                    postUploadPreviewAdapter.updateItems(postUploadItems)
                 }
             }
         }
@@ -122,6 +148,7 @@ class PostFragment : Fragment() {
         loadingScreenManager = LoadingScreenManager(parentFragmentManager)
         setHasOptionsMenu(true)
         setupAppBar()
+        setupPostUploadPreviewAdapter()
         setupTagsAutoComplete()
 
         // VIEWMODEL OBSERVERS
@@ -143,7 +170,7 @@ class PostFragment : Fragment() {
                         "Post Uploaded Successfully",
                         Toast.LENGTH_SHORT
                     ).show()
-                    imageFiles = emptyList()
+                    // imageFiles = emptyList()
                     loadingScreenManager.hideLoadingScreen()
                     binding.postImagePreview.setImageResource(R.drawable.post_add_image_icon)
                     binding.postCaption.editText?.text?.clear()
@@ -200,9 +227,21 @@ class PostFragment : Fragment() {
 
         // CLICK LISTENERS
         binding.postImagePreview.setOnClickListener {
-            val mimeTypes = arrayOf("video/*","image/*")
-            pickMedia.launch(mimeTypes)
+            pickMedia.launch("")
         }
+
+
+    }
+
+    private fun setupPostUploadPreviewAdapter() {
+        postUploadPreviewAdapter = PostUploadPreviewAdapter(
+            items = emptyList(),
+            imageLoader = imageLoader,
+            videoLoader = videoLoader
+        )
+        binding.postUploadPreviewRecyclerView.adapter = postUploadPreviewAdapter
+        binding.postUploadPreviewRecyclerView.layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
     }
 
 
@@ -249,17 +288,18 @@ class PostFragment : Fragment() {
         return when (item.itemId) {
             R.id.menu_post_create -> {
                 // HANDLE POST CREATE ACTION
-                if (!imageFiles.isNullOrEmpty() && imageFiles?.size!! > 0) {
-                    uploadReel(imageFiles!!)
-                    true
-                } else {
-                    Toast.makeText(
-                        requireContext(),
-                        "Please select at least one image",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    false
-                }
+//                if (!imageFiles.isNullOrEmpty() && imageFiles?.size!! > 0) {
+//                    uploadReel(imageFiles!!)
+//                    true
+//                } else {
+//                    Toast.makeText(
+//                        requireContext(),
+//                        "Please select at least one image",
+//                        Toast.LENGTH_SHORT
+//                    ).show()
+//                    false
+//                }
+                false
             }
 
             else -> super.onOptionsItemSelected(item)
@@ -271,6 +311,7 @@ class PostFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         postViewModel.resetPostReel()
+        binding.postUploadPreviewRecyclerView.adapter = null
         _binding = null
     }
 

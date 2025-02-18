@@ -3,20 +3,20 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/post_upload_nav_graph"
-    app:startDestination="@id/navigation_postUploadSelectFragment">
+    app:startDestination="@id/navigation_postUploadPreview">
 
     <fragment
-        android:id="@+id/navigation_postUploadSelectFragment"
+        android:id="@+id/navigation_postUploadSelect"
         android:name="com.meradost.ui.root.fragments.PostUploadSelectFragment"
         android:label="fragment_post_upload_select"
         tools:layout="@layout/fragment_post_upload_select" />
     <fragment
-        android:id="@+id/navigation_postUploadPreviewFragment"
+        android:id="@+id/navigation_postUploadPreview"
         android:name="com.meradost.ui.root.fragments.PostUploadPreviewFragment"
         android:label="fragment_post_upload_preview"
         tools:layout="@layout/fragment_post_upload_preview" />
     <fragment
-        android:id="@+id/navigation_postFragment"
+        android:id="@+id/navigation_post"
         android:name="com.meradost.ui.root.fragments.PostFragment"
         android:label="PostFragment"
         tools:layout="@layout/fragment_post" />
