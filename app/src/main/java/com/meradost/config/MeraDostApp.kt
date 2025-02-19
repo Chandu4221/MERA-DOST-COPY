@@ -5,18 +5,37 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
+import androidx.work.WorkManager
 import com.google.firebase.FirebaseApp
 import dagger.hilt.android.HiltAndroidApp
+import javax.inject.Inject
 
 @HiltAndroidApp
 class MeraDostApp : Application() {
+
+    @Inject
+    lateinit var workerFactory: HiltWorkerFactory // Inject HiltWorkerFactory
+
 
     override fun onCreate() {
         super.onCreate()
         // INITIALIZE FIREBASE
         FirebaseApp.initializeApp(this)
         createNotificationChannel()
+        setupWorkManager()
     }
+
+    private fun setupWorkManager() {
+        // Initialize WorkManager with HiltWorkerFactory
+        val workManagerConfiguration = Configuration.Builder()
+            .setWorkerFactory(workerFactory) // Use the injected workerFactory
+            .build()
+
+        WorkManager.initialize(this, workManagerConfiguration)
+    }
+
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

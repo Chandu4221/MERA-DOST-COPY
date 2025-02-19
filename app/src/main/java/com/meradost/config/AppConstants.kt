@@ -11,4 +11,13 @@ object AppConstants {
     const val MERA_DOST_NOTIFICATION_CHANNEL_DESCRIPTION = "MERA_DOST"
 
     const val SYNC_CONTACT_INVITE_NOT_FOUND = "User Not found"
+
+    // CONSTANT KEYS FOR UPLOAD POST WORKER
+    const val FILE_PATHS = "filePaths"
+    const val DESCRIPTION = "description"
+    const val USERID = "userId"
+    const val PEOPLE_TAG_SELECTED_USER_IDS = "peopleTagSelectedUserIds"
+    const val REEL_NAME = "reelName"
+
+
 }

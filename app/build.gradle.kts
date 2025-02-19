@@ -70,6 +70,7 @@ dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.play.services.basement)
+    implementation(libs.androidx.hilt.common)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -176,6 +177,14 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     // VIEWPAGER2
     implementation(libs.androidx.viewpager2)
+
+    // === W ===
+    // WORK MANAGER
+    implementation(libs.androidx.work.runtime.ktx)
+    // HILT WORK
+    implementation(libs.androidx.hilt.work)
+    kapt(libs.androidx.hilt.compiler)
+
 
     // LEAK CANARY
     // debugImplementation(libs.leakcanary.android)

@@ -190,5 +190,17 @@
     <fragment
         android:id="@+id/navigation_postUploadPreview"
         android:name="com.meradost.ui.root.fragments.PostUploadPreviewFragment"
-        tools:layout="@layout/fragment_post_upload_preview" />
+        tools:layout="@layout/fragment_post_upload_preview">
+        <action
+            android:id="@+id/action_navigation_postUploadPreview_to_postCreateFragment"
+            app:destination="@id/navigation_postCreate" />
+    </fragment>
+    <fragment
+        android:id="@+id/navigation_postCreate"
+        android:name="com.meradost.ui.root.fragments.PostCreateFragment"
+        tools:layout="@layout/fragment_post_create" >
+        <action
+            android:id="@+id/action_navigation_postCreate_to_navigation_home"
+            app:destination="@id/navigation_home" />
+    </fragment>
 </navigation>

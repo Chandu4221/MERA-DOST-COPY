@@ -5,9 +5,6 @@ import android.os.Bundle
 import android.provider.OpenableColumns
 import android.util.Log
 import android.view.LayoutInflater
-import android.view.Menu
-import android.view.MenuInflater
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
@@ -63,7 +60,7 @@ class PostFragment : Fragment() {
                 fileUris.forEach { uri ->
                     val mimeType = context?.contentResolver?.getType(uri)
                     if (mimeType?.startsWith("image/") == true || mimeType?.startsWith("video/") == true) {
-                        val fileSize = getFileSizeFromUri(uri) // Assuming you have this function
+                        val fileSize = getFileSizeFromUri(uri)
                         if (fileSize <= MAX_FILE_SIZE) {
                             validUris.add(uri)
                         } else {
@@ -111,7 +108,6 @@ class PostFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         loadingScreenManager = LoadingScreenManager(parentFragmentManager)
-        setHasOptionsMenu(true)
         setupAppBar()
 
         // ON UPLOAD BUTTON CLICK
@@ -119,23 +115,6 @@ class PostFragment : Fragment() {
             // PICKS UP IMAGE AND VIDEO FILES
             pickMedia.launch("")
         }
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        inflater.inflate(R.menu.post_screen_menu, menu)
-        super.onCreateOptionsMenu(menu, inflater)
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        return when (item.itemId) {
-            R.id.menu_post_create -> {
-                false
-            }
-
-            else -> super.onOptionsItemSelected(item)
-        }
-
-
     }
 
     override fun onDestroyView() {

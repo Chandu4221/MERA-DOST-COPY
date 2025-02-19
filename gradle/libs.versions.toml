@@ -3,6 +3,7 @@ activityKtx = "1.9.3"
 agp = "8.6.1"
 firebaseBom = "33.7.0"
 fragmentKtx = "1.8.5"
+hiltWork = "1.2.0"
 kotlin = "1.9.0"
 coreKtx = "1.13.1"
 junit = "4.13.2"
@@ -70,7 +71,9 @@ playServicesBasement = "18.4.0"
 googleGmsGoogleServices = "4.4.2"
 firebaseDatabase = "21.0.0"
 googleFirebaseCrashlytics = "3.0.2"
+workRuntimeKtx = "2.9.1"
 zoomy = "1.0.0"
+hiltCommon = "1.2.0"
 # === W ===
 # === X ===
 # === Y ===
@@ -81,9 +84,12 @@ androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragmentKtx" }
 
+androidx-hilt-compiler = { module = "androidx.hilt:hilt-compiler", version.ref = "hiltWork" }
+androidx-hilt-work = { module = "androidx.hilt:hilt-work", version.ref = "hiltWork" }
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "roomRuntime" }
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "roomRuntime" }
 androidx-swiperefreshlayout = { module = "androidx.swiperefreshlayout:swiperefreshlayout", version.ref = "swiperefreshlayout" }
+androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "workRuntimeKtx" }
 google-firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 google-firebase-database = { module = "com.google.firebase:firebase-database" }
 google-firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
@@ -173,6 +179,7 @@ androidx-lifecycle-compiler = { module = "androidx.lifecycle:lifecycle-compiler"
 play-services-basement = { group = "com.google.android.gms", name = "play-services-basement", version.ref = "playServicesBasement" }
 firebase-database = { group = "com.google.firebase", name = "firebase-database", version.ref = "firebaseDatabase" }
 zoomy = { module = "io.github.imablanco:zoomy", version.ref = "zoomy" }
+androidx-hilt-common = { group = "androidx.hilt", name = "hilt-common", version.ref = "hiltCommon" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

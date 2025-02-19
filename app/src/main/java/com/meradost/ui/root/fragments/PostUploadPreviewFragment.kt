@@ -65,6 +65,11 @@ class PostUploadPreviewFragment : Fragment() {
             Log.d(TAG, "onViewCreated: $items")
             postUploadPreviewAdapter.updateItems(items)
         }
+
+        // CLICK LISTENER
+        binding.proceedToNextBtn.setOnClickListener {
+            findNavController().navigate(PostUploadPreviewFragmentDirections.actionNavigationPostUploadPreviewToPostCreateFragment())
+        }
     }
 
     override fun onDestroyView() {

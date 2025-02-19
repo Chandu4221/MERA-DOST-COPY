@@ -170,6 +170,7 @@ class UserRepositoryImpl @Inject constructor(
     ): Flow<NetworkResponse<ResponseBody, PostReelErrorResDto>> = flow {
         val methodName = ::postReel.name
         emit(NetworkResponse.Loading())
+
         try {
             val response = remoteDataSource.postReel(
                 images = images,
