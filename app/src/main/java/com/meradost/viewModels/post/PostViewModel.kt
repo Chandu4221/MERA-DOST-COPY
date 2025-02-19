@@ -9,6 +9,7 @@ import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.postReel.PostReelErrorResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.data.repositories.user.UserRepository
+import com.meradost.ui.root.adapters.postUploadPreviewAdapter.PostUploadItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -23,6 +24,18 @@ class PostViewModel @Inject constructor(
 ) : ViewModel() {
     // TAG
     private val TAG = this::class.java.simpleName
+
+    // ====== PICKED UP MEDIA ITEMS =======
+    private val _pickedUpMediaItems = MutableLiveData<List<PostUploadItem>>()
+    val pickedUpMediaItems: LiveData<List<PostUploadItem>> get() = _pickedUpMediaItems
+    fun setPickedMedia(items: List<PostUploadItem>) {
+        _pickedUpMediaItems.value = items
+    }
+
+    fun clearPickedMedia() {
+        _pickedUpMediaItems.value = emptyList()
+    }
+
 
     // ========== TAG SUGGESTIONS ==========
     private val _tagSuggestions = MutableLiveData<NetworkResponse<List<UserResDto>, String>>()
@@ -56,7 +69,6 @@ class PostViewModel @Inject constructor(
     fun resetTagSuggestions() {
         _tagSuggestions.postValue(NetworkResponse.Reset())
     }
-
 
 
     // ========== POST REEL ==========

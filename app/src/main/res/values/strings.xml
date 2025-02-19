@@ -13,5 +13,7 @@
     <string name="default_notification_channel_id">meradost_notification_channel</string>
     <string name="channel_name">Meradost Notifications</string>
     <string name="channel_description">Notifications for the Meradost app</string>
+    <string name="create_post_msg">Share Your Photos from Your Phone</string>
+    <string name="create_post_desc">Easily share your favorite images and videos with friends on Meradost. Stay connected and let your memories shine!</string>
 
 </resources>

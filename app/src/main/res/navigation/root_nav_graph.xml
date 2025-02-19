@@ -38,6 +38,9 @@
         <action
             android:id="@+id/action_navigation_post_to_navigation_home"
             app:destination="@id/navigation_home" />
+        <action
+            android:id="@+id/action_navigation_post_to_postUploadPreviewFragment"
+            app:destination="@id/navigation_postUploadPreview" />
     </fragment>
 
     <!-- NAVIGATION LIKES FRAGMENT -->
@@ -165,7 +168,7 @@
     <fragment
         android:id="@+id/navigation_followers"
         android:name="com.meradost.ui.root.fragments.FollowersFragment"
-        tools:layout="@layout/fragment_followers" >
+        tools:layout="@layout/fragment_followers">
         <action
             android:id="@+id/action_navigation_followers_to_navigation_user_profile"
             app:destination="@id/navigation_user_profile" />
@@ -176,7 +179,7 @@
     <fragment
         android:id="@+id/navigation_following"
         android:name="com.meradost.ui.root.fragments.FollowingFragment"
-        tools:layout="@layout/fragment_following" >
+        tools:layout="@layout/fragment_following">
         <action
             android:id="@+id/action_navigation_following_to_navigation_user_profile"
             app:destination="@id/navigation_user_profile" />
@@ -184,4 +187,8 @@
             android:name="followingArgs"
             app:argType="com.meradost.ui.root.navArgs.FollowingNavArgs" />
     </fragment>
+    <fragment
+        android:id="@+id/navigation_postUploadPreview"
+        android:name="com.meradost.ui.root.fragments.PostUploadPreviewFragment"
+        tools:layout="@layout/fragment_post_upload_preview" />
 </navigation>

@@ -136,38 +136,38 @@ class RootFragment : Fragment() {
         // imageVideoPicker.launch("")
     }
 
-    private fun switchToPostNavGraph() {
-        val postNavHostFragment = NavHostFragment.create(R.navigation.post_upload_nav_graph)
-        childFragmentManager.beginTransaction()
-            .replace(binding.rootNavHost.id, postNavHostFragment)
-            .addToBackStack(null)  // Adds to the backstack
-            .commit()
+//    private fun switchToPostNavGraph() {
+//        val postNavHostFragment = NavHostFragment.create(R.navigation.post_upload_nav_graph)
+//        childFragmentManager.beginTransaction()
+//            .replace(binding.rootNavHost.id, postNavHostFragment)
+//            .addToBackStack(null)  // Adds to the backstack
+//            .commit()
+//
+//        binding.bottomNavMenu.visibility = View.GONE
+//        // Update the rootNavController to the new NavController
+//        childFragmentManager.executePendingTransactions()
+//        rootNavController = postNavHostFragment.navController
+//    }
 
-        binding.bottomNavMenu.visibility = View.GONE
-        // Update the rootNavController to the new NavController
-        childFragmentManager.executePendingTransactions()
-        rootNavController = postNavHostFragment.navController
-    }
-
-    private fun handleBackStackChanged() {
-        val currentFragment = childFragmentManager.findFragmentById(binding.rootNavHost.id)
-        if (currentFragment is NavHostFragment) {
-            when (currentFragment.navController.currentDestination?.id) {
-                R.id.navigation_home,
-                R.id.navigation_search,
-                R.id.navigation_likes,
-                R.id.navigation_profile -> {
-                    binding.bottomNavMenu.visibility = View.VISIBLE
-                }
-                R.id.navigation_postUploadSelect,
-                R.id.navigation_postUploadPreview,
-                R.id.navigation_post -> {
-                    binding.bottomNavMenu.visibility = View.GONE
-                }
-                else -> {
-                    binding.bottomNavMenu.visibility = View.GONE
-                }
-            }
-        }
-    }
+//    private fun handleBackStackChanged() {
+//        val currentFragment = childFragmentManager.findFragmentById(binding.rootNavHost.id)
+//        if (currentFragment is NavHostFragment) {
+//            when (currentFragment.navController.currentDestination?.id) {
+//                R.id.navigation_home,
+//                R.id.navigation_search,
+//                R.id.navigation_likes,
+//                R.id.navigation_profile -> {
+//                    binding.bottomNavMenu.visibility = View.VISIBLE
+//                }
+//                R.id.navigation_postUploadSelect,
+//                R.id.navigation_postUploadPreview,
+//                R.id.navigation_post -> {
+//                    binding.bottomNavMenu.visibility = View.GONE
+//                }
+//                else -> {
+//                    binding.bottomNavMenu.visibility = View.GONE
+//                }
+//            }
+//        }
+//    }
 }
