@@ -88,6 +88,7 @@ class PostContentAdapter(
             is PostContent.Video -> {
                 val viewHolder = holder as PostContentVideoViewHolder
                 viewHolder.bind(item.videoUrl)
+
             }
 
             else -> {}
@@ -96,6 +97,13 @@ class PostContentAdapter(
 
     override fun getItemCount(): Int {
         return items.size
+    }
+
+    override fun getItemViewType(position: Int): Int {
+        return when (items[position]) {
+            is PostContent.Image -> PostType.IMAGE.ordinal
+            is PostContent.Video -> PostType.VIDEO.ordinal
+        }
     }
 
     override fun onViewRecycled(holder: RecyclerView.ViewHolder) {

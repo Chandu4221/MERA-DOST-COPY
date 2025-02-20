@@ -23,7 +23,4 @@ sealed class PostContent(val postType: PostType) : Identifiable {
     data class Video(val videoUrl: String) : PostContent(postType = PostType.VIDEO), Identifiable {
         override val id: String get() = videoUrl
     }
-    companion object {
-
-    }
 }

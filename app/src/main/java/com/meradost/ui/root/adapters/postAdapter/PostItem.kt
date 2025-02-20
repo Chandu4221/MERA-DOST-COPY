@@ -29,15 +29,21 @@ data class PostItem(
 
     companion object {
         private val TAG = this::class.java.simpleName
+        private val imageExtensions = listOf(".jpg", ".jpeg", ".png", ".gif")
+
         fun fromReelsResponseDtoToPostItem(reelsResponseDtoItem: ReelItemResDto): PostItem {
             // CONVERT REEL_ITEM_RES TO POST_CONTENT
             val postContents = mutableListOf<PostContent>()
 
             // TODO REMOVE THIS PART
             if (!reelsResponseDtoItem.image.isNullOrEmpty()) {
-                val imageUrls = reelsResponseDtoItem.image.split(",")
-                imageUrls.forEach { imageUrl ->
-                    postContents.add(PostContent.Image(imageUrl = imageUrl.trim()))
+                val mediaUrls = reelsResponseDtoItem.image.split(",")
+                mediaUrls.forEach { mediaUrl ->
+                    if (imageExtensions.any { mediaUrl.trim().endsWith(it, ignoreCase = true) }) {
+                        postContents.add(PostContent.Image(imageUrl = mediaUrl.trim()))
+                    } else {
+                        postContents.add(PostContent.Video(videoUrl = mediaUrl.trim()))
+                    }
                 }
             } else {
                 postContents.add(PostContent.Image(imageUrl = "https://picsum.photos/seed/picsum/600"))
