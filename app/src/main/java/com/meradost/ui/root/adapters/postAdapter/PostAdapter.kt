@@ -50,12 +50,12 @@ class PostAdapter(
 
     inner class PostViewHolder(val binding: PostLayoutBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        private val contentAdapter = PostContentAdapter(
+        val contentAdapter = PostContentAdapter(
             createZoomyBuilder = createZoomyBuilder,
             items = emptyList(),
             imageLoader = imageLoader,
             videoLoader = videoLoader,
-            onImageClick = onImageClick
+            onImageClick = onImageClick,
         )
 
         init {
@@ -298,29 +298,6 @@ class PostAdapter(
                 newFollowerIds.contains(postItem.userId.toInt())
             postItem.copy(isFollowing = isFollowing)
         }
-        val diffCallback = AdapterDiffUtilCallback(items, updatedItems)
-        val diffResult = DiffUtil.calculateDiff(diffCallback)
-        items = updatedItems
-        diffResult.dispatchUpdatesTo(this)
-    }
-
-    // UPDATE FOLLOW STATE FOR USER
-    fun updateSpecificPostsForUser(userId: Int, newFollowerIds: List<Int>) {
-        // Update followerIdsList with the new list from the API
-        followerIdsList = newFollowerIds
-
-        // Determine the follow state for the user based on the newFollowerIds
-        val isFollowing = newFollowerIds.contains(userId)
-
-        // Loop through items and update only the posts of the specified userId
-        val updatedItems = items.map { postItem ->
-            if (postItem.userId.toInt() == userId) {
-                postItem.copy(isFollowing = isFollowing)
-            } else {
-                postItem
-            }
-        }
-
         val diffCallback = AdapterDiffUtilCallback(items, updatedItems)
         val diffResult = DiffUtil.calculateDiff(diffCallback)
         items = updatedItems

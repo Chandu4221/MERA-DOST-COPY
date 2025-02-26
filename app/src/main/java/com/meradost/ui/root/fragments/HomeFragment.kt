@@ -2,7 +2,6 @@ package com.meradost.ui.root.fragments
 
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -12,7 +11,6 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -78,27 +76,13 @@ class HomeFragment : Fragment() {
 
     private lateinit var postAdapter: PostAdapter
 
-    private val requestNotificationPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted: Boolean ->
-            if (isGranted) {
-                // PERMISSION GRANTED
-            } else {
-                // PERMISSION DENIED SHOW MESSAGE
-                Toast.makeText(
-                    requireContext(),
-                    "Notification permission denied",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-        }
-
     private val requestImageReadPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         if (isGranted) {
-            // Permission granted, proceed with your logic
+            Log.d(TAG, "IMAGE READ PERMISSION GRANTED")
         } else {
-            // Permission denied, handle accordingly
+            Log.d(TAG, "IMAGE READ PERMISSION DENIED")
         }
     }
 
@@ -206,7 +190,6 @@ class HomeFragment : Fragment() {
         binding.swipeRefreshLayout.setOnRefreshListener {
             homeViewModel.getReels()
         }
-
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -322,7 +305,7 @@ class HomeFragment : Fragment() {
                     Log.d(TAG, "Image Clicked ${it.imageUrl}")
                     val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${it.imageUrl}"
                     // FullScreenImageDialogFragment.newInstance(imageUrl).show(childFragmentManager, "full_screen_image")
-                }
+                },
             )
             // SETUP THE LAYOUT MANAGER
             binding.postsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -367,28 +350,10 @@ class HomeFragment : Fragment() {
         )
     }
 
-    // NOTIFICATION PERMISSION
-    private fun checkNotificationPermission() {
-        if (ContextCompat.checkSelfPermission(
-                requireContext(),
-                Manifest.permission.POST_NOTIFICATIONS
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            // REQUEST THE PERMISSION
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        } else {
-            // PERMISSION ALREADY GRANTED
-        }
-    }
-
     // REQUEST READ PERMISSION
     private fun requestReadImagesPermissions() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             requestImageReadPermissionLauncher.launch(Manifest.permission.READ_MEDIA_IMAGES)
         }
     }
-
-
 }

@@ -1,9 +1,13 @@
 package com.meradost.ui.root.adapters.postUploadPreviewAdapter
 
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
@@ -18,6 +22,10 @@ class PostUploadPreviewAdapter(
     private val videoLoader: VideoLoader
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
+    // TAG
+    private val TAG = this::class.java.simpleName
+
+
     companion object {
         private const val VIEW_TYPE_IMAGE = 0
         private const val VIEW_TYPE_VIDEO = 1
@@ -30,7 +38,54 @@ class PostUploadPreviewAdapter(
 
     inner class VideoViewHolder(val binding: PostUploadListItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
+        private val videoPlayer = ExoPlayer.Builder(binding.root.context).build()
         val videoView: PlayerView = binding.postVideoPreview
+        private var videoUrl: String? = null
+
+        init {
+            videoView.apply {
+                useController = false
+                player = videoPlayer
+            }
+        }
+
+        fun bind(videoUrl: String) {
+            this.videoUrl = videoUrl
+            val mediaItem = MediaItem.fromUri(videoUrl)
+            videoPlayer.apply {
+                setMediaItem(mediaItem)
+                prepare()
+                playWhenReady = true
+                repeatMode = Player.REPEAT_MODE_ONE
+            }
+            Log.d(TAG, "VIDEO_BIND: $videoUrl")
+        }
+
+        fun play() {
+            videoPlayer.playWhenReady = true
+            Log.d(TAG, "PLAY $videoUrl")
+        }
+
+        fun pause() {
+            videoPlayer.playWhenReady = false
+            Log.d(TAG, "PAUSE $videoUrl")
+        }
+
+        fun releasePlayer() {
+            videoPlayer.release()
+            Log.d(TAG, "RELEASE $videoUrl")
+        }
+
+        fun isPlaying(): Boolean {
+            Log.d(TAG, "isPlaying: ${videoPlayer.isPlaying}")
+            return videoPlayer.isPlaying
+
+        }
+
+        fun seekToStart() {
+            videoPlayer.seekTo(0)
+            Log.d(TAG, "SEEK_TO_START $videoUrl")
+        }
     }
 
     override fun getItemViewType(position: Int): Int {
@@ -63,6 +118,8 @@ class PostUploadPreviewAdapter(
             is VideoViewHolder -> {
                 videoLoader.loadVideo(item.uri.toString(), holder.videoView)
                 holder.videoView.visibility = View.VISIBLE
+                holder.bind(item.uri.toString())
+                holder.seekToStart()
             }
         }
     }
@@ -76,5 +133,27 @@ class PostUploadPreviewAdapter(
         val diffResult = DiffUtil.calculateDiff(diffCallback)
         items = newItems
         diffResult.dispatchUpdatesTo(this)
+    }
+
+    override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
+        if (holder is VideoViewHolder) {
+            holder.releasePlayer()
+        }
+        super.onViewRecycled(holder)
+    }
+
+    override fun onViewAttachedToWindow(holder: RecyclerView.ViewHolder) {
+        if (holder is VideoViewHolder) {
+            holder.play()
+        }
+        super.onViewAttachedToWindow(holder)
+        Log.d(TAG, "onViewAttachedToWindow")
+    }
+
+    override fun onViewDetachedFromWindow(holder: RecyclerView.ViewHolder) {
+        if (holder is VideoViewHolder) {
+            holder.pause()
+        }
+        super.onViewDetachedFromWindow(holder)
     }
 }

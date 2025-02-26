@@ -97,18 +97,46 @@ class PostUploadPreviewFragment : Fragment() {
 
         binding.postUploadPreviewRecyclerView.apply {
             adapter = postUploadPreviewAdapter
-            val lm = object : LinearLayoutManager(context, HORIZONTAL, false) {
+            layoutManager = object : LinearLayoutManager(context, HORIZONTAL, false) {
                 override fun checkLayoutParams(lp: RecyclerView.LayoutParams): Boolean {
                     lp.width = 85 percentOf width
                     return true
                 }
             }
-            layoutManager = lm
-//                LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
-
             // Add SnapHelper for snapping behavior
             val snapHelper = PagerSnapHelper()
             snapHelper.attachToRecyclerView(this)
+
+
+            addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    super.onScrolled(recyclerView, dx, dy)
+                    val layoutManager = recyclerView.layoutManager as LinearLayoutManager
+                    val firstVisibleItemPosition = layoutManager.findFirstVisibleItemPosition()
+                    val lastVisibleItemPosition = layoutManager.findLastVisibleItemPosition()
+
+                    for (i in firstVisibleItemPosition..lastVisibleItemPosition) {
+                        val viewHolder = recyclerView.findViewHolderForAdapterPosition(i)
+                        if (viewHolder is PostUploadPreviewAdapter.VideoViewHolder) {
+                            if (!viewHolder.isPlaying()) {
+                                viewHolder.play()
+                            }
+                        }
+                    }
+
+                    val notVisiblePositions = (0 until firstVisibleItemPosition) + (lastVisibleItemPosition + 1 until recyclerView.adapter!!.itemCount)
+                    for (i in notVisiblePositions) {
+                        val viewHolder = recyclerView.findViewHolderForAdapterPosition(i)
+                        if (viewHolder is PostUploadPreviewAdapter.VideoViewHolder) {
+                            if (viewHolder.isPlaying()) {
+                                viewHolder.pause()
+                            }
+                        }
+                    }
+                }
+            })
+
+
         }
     }
 

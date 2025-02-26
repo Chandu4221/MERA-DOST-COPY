@@ -208,7 +208,7 @@ class PostDetailFragment : Fragment() {
             createZoomyBuilder = { Zoomy.Builder(requireActivity()) },
             imageLoader = imageLoader,
             items = emptyList(),
-            videoLoader = videoLoader
+            videoLoader = videoLoader,
         )
         // SET THE LAYOUT MANAGER
         binding.postDetail.postContentRecyclerView.layoutManager =

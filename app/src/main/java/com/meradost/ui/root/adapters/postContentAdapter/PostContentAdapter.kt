@@ -1,8 +1,11 @@
 package com.meradost.ui.root.adapters.postContentAdapter
 
+import android.os.Handler
+import android.os.Looper
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.ablanco.zoomy.Zoomy
@@ -13,13 +16,12 @@ import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 
-
 class PostContentAdapter(
     private val createZoomyBuilder: () -> Zoomy.Builder,
-    private var items: List<PostContent>,
+    var items: List<PostContent>,
     private val imageLoader: ImageLoader,
     private val videoLoader: VideoLoader,
-    private val onImageClick: (PostContent.Image) -> Unit = {}
+    private val onImageClick: (PostContent.Image) -> Unit = {},
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     // TAG
     private val TAG = this::class.java.simpleName
@@ -31,18 +33,36 @@ class PostContentAdapter(
     // CREATE VIEW  HOLDER FOR VIDEOS
     inner class PostContentVideoViewHolder(val binding: PostContentVideoLayoutBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        private val player = ExoPlayer.Builder(binding.root.context).build()
-
-        init {
-            binding.playerView.player = player
+        private val handler = Handler(Looper.getMainLooper())
+        private val updateTimeRunnable = object : Runnable {
+            override fun run() {
+                updateRemainingTime()
+                handler.postDelayed(this, 1000)
+            }
         }
 
-        fun bind(videoUrl: String) {
-            videoLoader.loadVideo(videoUrl, binding.playerView)
+        init {
+            binding.playerView.apply {
+                useController = false
+            }
+        }
+
+        fun bind(videoUrl: String, playerView: PlayerView) {
+            videoLoader.loadVideo(videoUrl, playerView)
+            handler.post(updateTimeRunnable)
         }
 
         fun releasePlayer() {
-            player.release()
+            handler.removeCallbacks(updateTimeRunnable)
+            videoLoader.releasePlayer(binding.playerView)
+        }
+
+        private fun updateRemainingTime() {
+            val player = binding.playerView.player ?: return
+            val remainingTime = player.duration - player.currentPosition
+            val remainingSeconds = (remainingTime / 1000).toInt()
+            binding.durationTextView.text =
+                String.format("Remaining: %02d seconds", remainingSeconds)
         }
     }
 
@@ -78,6 +98,7 @@ class PostContentAdapter(
             is PostContent.Image -> {
                 val viewHolder = holder as PostContentImageViewHolder
                 val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${item.imageUrl}"
+                Log.d(TAG, "IMAGE_URL $imageUrl")
                 imageLoader.loadImage(imageUrl, viewHolder.binding.postImage)
                 createZoomyBuilder().target(viewHolder.binding.postImage).register()
                 viewHolder.binding.postImage.setOnClickListener {
@@ -87,8 +108,9 @@ class PostContentAdapter(
 
             is PostContent.Video -> {
                 val viewHolder = holder as PostContentVideoViewHolder
-                viewHolder.bind(item.videoUrl)
-
+                val videoUrl = "${BuildConfig.IMAGE_BASE_URL}videos/${item.videoUrl}"
+                Log.d(TAG, "VIDEO_URL $videoUrl")
+                holder.bind(videoUrl, viewHolder.binding.playerView)
             }
 
             else -> {}
