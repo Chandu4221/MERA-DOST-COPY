@@ -5,6 +5,8 @@ import android.os.Looper
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.media3.common.MediaItem
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
@@ -13,14 +15,13 @@ import com.meradost.BuildConfig
 import com.meradost.databinding.PostContentImageLayoutBinding
 import com.meradost.databinding.PostContentVideoLayoutBinding
 import com.meradost.libs.imageLoader.ImageLoader
-import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 
 class PostContentAdapter(
     private val createZoomyBuilder: () -> Zoomy.Builder,
     var items: List<PostContent>,
     private val imageLoader: ImageLoader,
-    private val videoLoader: VideoLoader,
+    private val exoPlayer: ExoPlayer,
     private val onImageClick: (PostContent.Image) -> Unit = {},
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     // TAG
@@ -33,6 +34,7 @@ class PostContentAdapter(
     // CREATE VIEW  HOLDER FOR VIDEOS
     inner class PostContentVideoViewHolder(val binding: PostContentVideoLayoutBinding) :
         RecyclerView.ViewHolder(binding.root) {
+
         private val handler = Handler(Looper.getMainLooper())
         private val updateTimeRunnable = object : Runnable {
             override fun run() {
@@ -48,21 +50,38 @@ class PostContentAdapter(
         }
 
         fun bind(videoUrl: String, playerView: PlayerView) {
-            videoLoader.loadVideo(videoUrl, playerView)
-            handler.post(updateTimeRunnable)
+            // Set the ExoPlayer to the PlayerView
+            playerView.player = exoPlayer
+            // Prepare and play the video
+            val mediaItem = MediaItem.fromUri(videoUrl)
+            exoPlayer.setMediaItem(mediaItem)
+            exoPlayer.prepare()
+            exoPlayer.playWhenReady = true // Start playback when ready
+            updateRemainingTime() // Initial update of remaining time
+            handler.post(updateTimeRunnable) // Start periodic updates
+        }
+
+        fun pausePlayer() {
+            // Pause the video but keep the ExoPlayer instance
+            exoPlayer.playWhenReady = false
+            handler.removeCallbacks(updateTimeRunnable) // Stop updates when paused
         }
 
         fun releasePlayer() {
-            handler.removeCallbacks(updateTimeRunnable)
-            videoLoader.releasePlayer(binding.playerView)
+            // Stop and clear the ExoPlayer for this ViewHolder
+            exoPlayer.stop()
+            handler.removeCallbacks(updateTimeRunnable) // Stop updates when released
+            binding.playerView.player = null // Remove the player from the PlayerView
         }
 
         private fun updateRemainingTime() {
             val player = binding.playerView.player ?: return
-            val remainingTime = player.duration - player.currentPosition
-            val remainingSeconds = (remainingTime / 1000).toInt()
-            binding.durationTextView.text =
-                String.format("Remaining: %02d seconds", remainingSeconds)
+            if (player.duration > 0) { // Ensure duration is available
+                val remainingTime = player.duration - player.currentPosition
+                val remainingSeconds = (remainingTime / 1000).toInt()
+                binding.durationTextView.text =
+                    String.format("%02d:%02d", remainingSeconds / 60, remainingSeconds % 60)
+            }
         }
     }
 
@@ -128,11 +147,40 @@ class PostContentAdapter(
         }
     }
 
-    override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
+    override fun onViewAttachedToWindow(holder: RecyclerView.ViewHolder) {
+        super.onViewAttachedToWindow(holder)
+        Log.d(TAG, "CONTENT ADAPTER ATTACHED == : ${holder.bindingAdapterPosition}")
         if (holder is PostContentVideoViewHolder) {
-            holder.releasePlayer()
+            val position = holder.bindingAdapterPosition
+            if (position != RecyclerView.NO_POSITION && items[position] is PostContent.Video) {
+                val videoUrl =
+                    "${BuildConfig.IMAGE_BASE_URL}videos/${(items[position] as PostContent.Video).videoUrl}"
+                holder.bind(videoUrl, holder.binding.playerView) // Play video when attached
+            }
         }
+    }
+
+    override fun onViewDetachedFromWindow(holder: RecyclerView.ViewHolder) {
+        super.onViewDetachedFromWindow(holder)
+        Log.d(TAG, "CONTENT ADAPTER DETACHED == : ${holder.bindingAdapterPosition}")
+        when (holder) {
+            is PostContentImageViewHolder -> {
+                holder.binding.postImage.setOnClickListener(null)
+            }
+
+            is PostContentVideoViewHolder -> {
+                holder.releasePlayer() // Release resources when detached
+            }
+
+            else -> {}
+        }
+    }
+
+    override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
         super.onViewRecycled(holder)
+        if (holder is PostContentVideoViewHolder) {
+            holder.pausePlayer() // Pause the video when recycled
+        }
     }
 
     fun updateContent(newItems: List<PostContent>) {

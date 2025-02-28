@@ -17,11 +17,13 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.ablanco.zoomy.Zoomy
 import com.meradost.BuildConfig
 import com.meradost.R
@@ -62,7 +64,7 @@ class HomeFragment : Fragment() {
     lateinit var imageLoader: ImageLoader
 
     @Inject
-    lateinit var videoLoader: VideoLoader
+    lateinit var exoPlayer: ExoPlayer
 
     @Inject
     @TimeAgoFormatter
@@ -71,6 +73,7 @@ class HomeFragment : Fragment() {
 
     @Inject
     lateinit var dataStoreManager: DataStoreManager
+
     private var loggedInUserId: String? = null
     private var loggedInUserName: String? = null
 
@@ -236,7 +239,7 @@ class HomeFragment : Fragment() {
                 loggedInUserId = loggedInUserId,
                 items = emptyList(),
                 imageLoader = imageLoader,
-                videoLoader = videoLoader,
+                exoPlayer = exoPlayer,
                 timeAgoFormatter = timeAgoFormatter,
                 onCommentClick = {
                     navigateToComments(it.id)
@@ -308,18 +311,42 @@ class HomeFragment : Fragment() {
                 },
             )
             // SETUP THE LAYOUT MANAGER
-            binding.postsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+            val layoutManager = LinearLayoutManager(requireContext())
+            binding.postsRecyclerView.layoutManager = layoutManager
             // SET THE ADAPTER
             binding.postsRecyclerView.adapter = postAdapter
-            // ADD DIVIDER DECORATION ITEM
 
+            // ADD DIVIDER DECORATION ITEM
             val dividerItemDecoration = DividerItemDecoration(
                 binding.postsRecyclerView.context,
                 LinearLayoutManager.VERTICAL
             )
             ContextCompat.getDrawable(requireContext(), R.drawable.divider)
                 ?.let { dividerItemDecoration.setDrawable(it) }
-            binding.postsRecyclerView.addItemDecoration(dividerItemDecoration)
+            // binding.postsRecyclerView.addItemDecoration(dividerItemDecoration)
+
+            binding.postsRecyclerView.addOnScrollListener(object :
+                RecyclerView.OnScrollListener() {
+                override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                    super.onScrollStateChanged(recyclerView, newState)
+                    if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                        recyclerView.post {
+                            // val layoutManager = recyclerView.layoutManager as LinearLayoutManager
+                            val firstCompletelyVisible =
+                                layoutManager.findFirstCompletelyVisibleItemPosition()
+                            val lastCompletelyVisible =
+                                layoutManager.findLastCompletelyVisibleItemPosition()
+                            val firstVisible = layoutManager.findFirstVisibleItemPosition()
+                            val lastVisible = layoutManager.findLastVisibleItemPosition()
+                            val recyclerHeight = recyclerView.height
+                            Log.d(
+                                TAG,
+                                "RecyclerView Height: $recyclerHeight, FirstComplete: $firstCompletelyVisible, LastComplete: $lastCompletelyVisible, FirstVisible: $firstVisible, LastVisible: $lastVisible == "
+                            )
+                        }
+                    }
+                }
+            })
 
             // FETCH THE POSTS
             homeViewModel.getReels()

@@ -116,7 +116,8 @@ class PostUploadPreviewAdapter(
             }
 
             is VideoViewHolder -> {
-                videoLoader.loadVideo(item.uri.toString(), holder.videoView)
+                val mediaItem = MediaItem.fromUri(item.uri)
+                videoLoader.loadVideo(mediaItem, holder.videoView)
                 holder.videoView.visibility = View.VISIBLE
                 holder.bind(item.uri.toString())
                 holder.seekToStart()

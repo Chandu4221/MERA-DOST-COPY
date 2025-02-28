@@ -2,9 +2,11 @@ package com.meradost.ui.root.adapters.postAdapter
 
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
@@ -23,11 +25,11 @@ import com.meradost.ui.utils.formatTimeAgo
 import com.meradost.ui.utils.getMaterialColor
 
 class PostAdapter(
+    var items: List<PostItem>,
     private val createZoomyBuilder: () -> Zoomy.Builder,
     private var loggedInUserId: String?,
-    private var items: List<PostItem>,
     private val imageLoader: ImageLoader,
-    private val videoLoader: VideoLoader,
+    private val exoPlayer: ExoPlayer,
     private val timeAgoFormatter: (Long) -> String,
     private var followerIdsList: List<Int> = emptyList(),
     private val onLikeClick: (PostItem) -> Unit = {},
@@ -50,11 +52,12 @@ class PostAdapter(
 
     inner class PostViewHolder(val binding: PostLayoutBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        val contentAdapter = PostContentAdapter(
+
+        private val contentAdapter = PostContentAdapter(
             createZoomyBuilder = createZoomyBuilder,
             items = emptyList(),
             imageLoader = imageLoader,
-            videoLoader = videoLoader,
+            exoPlayer = exoPlayer,
             onImageClick = onImageClick,
         )
 
@@ -78,6 +81,7 @@ class PostAdapter(
                     if (newState == RecyclerView.SCROLL_STATE_IDLE) {
                         val layoutManager = recyclerView.layoutManager as LinearLayoutManager
                         val visiblePosition = layoutManager.findFirstCompletelyVisibleItemPosition()
+                        Log.d(TAG, "POST_CONTENT_ADAPTER_VISIBLE_POSITION $visiblePosition")
                         if (visiblePosition != RecyclerView.NO_POSITION) {
                             updateActiveItem(visiblePosition)
                         }
@@ -233,18 +237,14 @@ class PostAdapter(
         return items.size
     }
 
-    // CLEAR THE VIEW HOLDER
-    override fun onViewRecycled(holder: PostViewHolder) {
-        holder.clear()
-        super.onViewRecycled(holder)
+    override fun onViewAttachedToWindow(holder: PostViewHolder) {
+        super.onViewAttachedToWindow(holder)
+        Log.d(TAG, "POST ADAPTER ATTACHED == : ${holder.bindingAdapterPosition}")
     }
 
-    // CLEAR THE ADAPTER
-    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
-        for (i in 0 until itemCount) {
-            (recyclerView.findViewHolderForAdapterPosition(i) as? PostViewHolder)?.clear()
-        }
-        super.onDetachedFromRecyclerView(recyclerView)
+    override fun onViewDetachedFromWindow(holder: PostViewHolder) {
+        super.onViewDetachedFromWindow(holder)
+        Log.d(TAG, "POST ADAPTER DETACHED == : ${holder.bindingAdapterPosition}")
     }
 
     // UPDATE THE POST ITEMS ADAPTER

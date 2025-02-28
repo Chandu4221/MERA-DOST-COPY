@@ -2,7 +2,7 @@
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="400dp">
+    android:layout_height="350dp">
 
     <androidx.media3.ui.PlayerView
         android:id="@+id/playerView"
@@ -22,7 +22,7 @@
         android:shadowDx="2"
         android:shadowDy="2"
         android:shadowRadius="2"
-        android:textStyle="bold"
         android:textColor="@android:color/white"
+        android:textStyle="bold"
         tools:text="00:00" />
 </RelativeLayout>

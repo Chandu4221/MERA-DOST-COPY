@@ -12,19 +12,17 @@ class ExoVideoLoaderImpl @Inject constructor(
     // TAG
     private val TAG = this::class.java.simpleName
 
-    override fun loadVideo(videoUrl: String, playerView: PlayerView) {
-        Log.d(TAG, "LOADING VIDEO:- $videoUrl")
-        val mediaItem = MediaItem.fromUri(videoUrl)
+    override fun loadVideo(mediaItem: MediaItem, playerView: PlayerView) {
+        Log.d(TAG, "PLAYER_ATTACHED")
+        // CLEAR THE MEDIA ITEM
+        exoPlayer.clearMediaItems()
+        playerView.player = exoPlayer
         exoPlayer.setMediaItem(mediaItem)
         exoPlayer.prepare()
-        exoPlayer.playWhenReady = true
-        playerView.player = exoPlayer
-        Log.d(TAG, "Player attached")
+        exoPlayer.play()
     }
 
     override fun releasePlayer(playerView: PlayerView) {
-        Log.d(TAG, "Player detached")
-        playerView.player = null
-        exoPlayer.release()
+        Log.d(TAG, "RELEASING PLAYER")
     }
 }

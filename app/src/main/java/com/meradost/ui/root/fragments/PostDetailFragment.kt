@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.navigation.ui.AppBarConfiguration
@@ -28,7 +29,6 @@ import com.meradost.databinding.FragmentPostDetailBinding
 import com.meradost.di.qualifiers.TimeAgoFormatter
 import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
-import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.root.adapters.postAdapter.PostItem
 import com.meradost.ui.root.adapters.postContentAdapter.PostContentAdapter
 import com.meradost.ui.utils.formatTimeAgo
@@ -58,13 +58,12 @@ class PostDetailFragment : Fragment() {
     lateinit var imageLoader: ImageLoader
 
     @Inject
-    lateinit var videoLoader: VideoLoader
+    lateinit var exoPlayer: ExoPlayer
 
     @Inject
     @TimeAgoFormatter
     @JvmSuppressWildcards
     lateinit var timeAgoFormatter: (Long) -> String
-
 
     // nav args
     private val args: PostDetailFragmentArgs by navArgs()
@@ -75,7 +74,6 @@ class PostDetailFragment : Fragment() {
     lateinit var dataStoreManager: DataStoreManager
     private var loggedInUserId: String? = null
     private var loggedInUserName: String? = null
-
 
     // POST CONTENT ADAPTER
     private lateinit var postContentAdapter: PostContentAdapter
@@ -194,6 +192,29 @@ class PostDetailFragment : Fragment() {
 
     }
 
+    override fun onStop() {
+        super.onStop()
+        // Pause the ExoPlayer when the fragment is no longer visible
+        exoPlayer.playWhenReady = false
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        // Stop and release the ExoPlayer when the view is destroyed
+        exoPlayer.stop()
+        exoPlayer.clearMediaItems() // Clear any loaded media
+        _binding = null
+    }
+
+    // SET UP APP BAR
+    private fun setupAppBar() {
+        (activity as? AppCompatActivity)?.setSupportActionBar(binding.toolbar)
+        // Set up the toolbar
+        val navController = findNavController()
+        (activity as AppCompatActivity).setSupportActionBar(binding.toolbar)
+        val appBarConfiguration = AppBarConfiguration(navController.graph)
+        binding.toolbar.setupWithNavController(navController, appBarConfiguration)
+    }
 
     private fun navigateToComments(postId: Int) {
         findNavController().navigate(
@@ -207,8 +228,8 @@ class PostDetailFragment : Fragment() {
         postContentAdapter = PostContentAdapter(
             createZoomyBuilder = { Zoomy.Builder(requireActivity()) },
             imageLoader = imageLoader,
+            exoPlayer = exoPlayer,
             items = emptyList(),
-            videoLoader = videoLoader,
         )
         // SET THE LAYOUT MANAGER
         binding.postDetail.postContentRecyclerView.layoutManager =
@@ -234,7 +255,6 @@ class PostDetailFragment : Fragment() {
         })
     }
 
-    // STOPPED HERE: MAKE ReelItemDto same as UserReelsItemResDto
     private fun setupDetails(postItem: PostItem) {
         // POST DETAIL USERNAME
         binding.postDetail.postAuthorName.text = postItem.username
@@ -258,21 +278,6 @@ class PostDetailFragment : Fragment() {
         updateLikeIcon(postItem)
         // UPDATE LIKE COUNT
         updateLikeCount(postItem)
-    }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
-
-    // SET UP APP BAR
-    private fun setupAppBar() {
-        (activity as? AppCompatActivity)?.setSupportActionBar(binding.toolbar)
-        // Set up the toolbar
-        val navController = findNavController()
-        (activity as AppCompatActivity).setSupportActionBar(binding.toolbar)
-        val appBarConfiguration = AppBarConfiguration(navController.graph)
-        binding.toolbar.setupWithNavController(navController, appBarConfiguration)
     }
 
     private fun updateActiveItem(position: Int) {

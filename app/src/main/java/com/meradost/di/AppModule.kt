@@ -1,6 +1,7 @@
 package com.meradost.di
 
 import android.content.Context
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.bumptech.glide.Glide
 import com.bumptech.glide.RequestManager
@@ -44,7 +45,9 @@ object AppModule {
     @Provides
     @Singleton
     fun providesExoPlayer(@ApplicationContext application: Context): ExoPlayer {
-        return ExoPlayer.Builder(application).build()
+        return ExoPlayer.Builder(application).build().apply {
+            repeatMode = Player.REPEAT_MODE_ONE
+        }
     }
 
     // PROVIDES FIREBASE DATABASE
