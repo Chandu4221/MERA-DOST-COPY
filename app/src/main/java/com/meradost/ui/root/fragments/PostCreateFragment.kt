@@ -13,6 +13,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
@@ -30,8 +31,8 @@ import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentPostCreateBinding
 import com.meradost.libs.dataStore.DataStoreManager
+import com.meradost.libs.exoPlayerManager.ExoPlayerManager
 import com.meradost.libs.imageLoader.ImageLoader
-import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.root.adapters.postUploadPreviewAdapter.PostUploadItem
 import com.meradost.ui.root.adapters.postUploadPreviewAdapter.PostUploadPreviewAdapter
 import com.meradost.ui.utils.percentOf
@@ -53,9 +54,7 @@ class PostCreateFragment : Fragment() {
     @Inject
     lateinit var imageLoader: ImageLoader
 
-    @Inject
-    lateinit var videoLoader: VideoLoader
-
+    private val exoPlayer: ExoPlayer = ExoPlayerManager.getPlayer()
 
     @Inject
     lateinit var dataStoreManager: DataStoreManager
@@ -80,6 +79,9 @@ class PostCreateFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // STOP EXOPLAYER IN THIS FRAGMENT
+        // THIS FRAGMENT IS JUST FOR CREATING NEW POST NO NEED PLAYBACK
+        // PLAYBACK IS ALREADY THERE IN PREVIEW FRAGMENT
         setupAppBar()
         setHasOptionsMenu(true)
         setupPostUploadPreviewAdapter()
@@ -182,7 +184,7 @@ class PostCreateFragment : Fragment() {
         postUploadPreviewAdapter = PostUploadPreviewAdapter(
             items = emptyList(),
             imageLoader = imageLoader,
-            videoLoader = videoLoader
+            context = requireContext()
         )
 
         binding.postUploadPreviewRecyclerView.apply {

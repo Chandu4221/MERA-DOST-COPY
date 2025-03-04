@@ -16,7 +16,6 @@ import com.meradost.BuildConfig
 import com.meradost.R
 import com.meradost.databinding.PostLayoutBinding
 import com.meradost.libs.imageLoader.ImageLoader
-import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.root.adapters.postContentAdapter.PostContent
 import com.meradost.ui.root.adapters.postContentAdapter.PostContentAdapter
 import com.meradost.ui.utils.createInitialsDrawable
@@ -25,11 +24,10 @@ import com.meradost.ui.utils.formatTimeAgo
 import com.meradost.ui.utils.getMaterialColor
 
 class PostAdapter(
-    var items: List<PostItem>,
+    private var items: List<PostItem>,
     private val createZoomyBuilder: () -> Zoomy.Builder,
     private var loggedInUserId: String?,
     private val imageLoader: ImageLoader,
-    private val exoPlayer: ExoPlayer,
     private val timeAgoFormatter: (Long) -> String,
     private var followerIdsList: List<Int> = emptyList(),
     private val onLikeClick: (PostItem) -> Unit = {},
@@ -45,6 +43,8 @@ class PostAdapter(
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     private val TAG = this::class.java.simpleName
 
+    private var exoPlayer: ExoPlayer? = null
+
     companion object {
         // THIS IS USED FOR PARTIAL UPDATE OF THE POST ITEM IN THE RECYCLER VIEW
         private const val LIKE_UPDATE_PAYLOAD = "LIKE_UPDATE_PAYLOAD"
@@ -53,11 +53,10 @@ class PostAdapter(
     inner class PostViewHolder(val binding: PostLayoutBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        private val contentAdapter = PostContentAdapter(
+        val contentAdapter = PostContentAdapter(
             createZoomyBuilder = createZoomyBuilder,
             items = emptyList(),
             imageLoader = imageLoader,
-            exoPlayer = exoPlayer,
             onImageClick = onImageClick,
         )
 
@@ -92,7 +91,7 @@ class PostAdapter(
 
         fun bind(postItem: PostItem) {
             binding.postAuthorName.text = postItem.username
-            contentAdapter.updateContent(postItem.content)
+            // contentAdapter.updateContent(postItem.content)
             // UPDATE THE ACTIVE ITEM INITIALLY
             updateActiveItem(0)
         }
@@ -239,12 +238,29 @@ class PostAdapter(
 
     override fun onViewAttachedToWindow(holder: PostViewHolder) {
         super.onViewAttachedToWindow(holder)
-        Log.d(TAG, "POST ADAPTER ATTACHED == : ${holder.bindingAdapterPosition}")
+        val position = holder.bindingAdapterPosition
+        if (position != RecyclerView.NO_POSITION) {
+            val item = items[position]
+            Log.d(TAG, "VIEW_ATTACHED_WINDOW position=$position, reelId=${item.reelId}")
+            // UPDATE CONTENT ADAPTER WITH CONTENT
+            holder.contentAdapter.updateContent(item.content)
+        }
     }
 
     override fun onViewDetachedFromWindow(holder: PostViewHolder) {
         super.onViewDetachedFromWindow(holder)
-        Log.d(TAG, "POST ADAPTER DETACHED == : ${holder.bindingAdapterPosition}")
+        val position = holder.bindingAdapterPosition
+        if (position != RecyclerView.NO_POSITION) {
+            Log.d(TAG, "VIEW_DETACHED_WINDOW position=$position, reelId=${items[position].reelId}")
+            exoPlayer?.playWhenReady = false
+            // Optionally clear content when detached to free resources
+            holder.contentAdapter.updateContent(emptyList())
+        }
+    }
+
+    // SET EXOPLAYER
+    fun setExoplayer(exoPlayer: ExoPlayer) {
+        this@PostAdapter.exoPlayer = exoPlayer
     }
 
     // UPDATE THE POST ITEMS ADAPTER
@@ -303,4 +319,5 @@ class PostAdapter(
         items = updatedItems
         diffResult.dispatchUpdatesTo(this)
     }
+
 }

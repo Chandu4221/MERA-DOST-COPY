@@ -16,7 +16,6 @@ import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.meradost.databinding.FragmentPostUploadPreviewBinding
 import com.meradost.libs.imageLoader.ImageLoader
-import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.root.adapters.postUploadPreviewAdapter.PostUploadPreviewAdapter
 import com.meradost.ui.utils.percentOf
 import com.meradost.viewModels.post.PostViewModel
@@ -35,9 +34,6 @@ class PostUploadPreviewFragment : Fragment() {
 
     @Inject
     lateinit var imageLoader: ImageLoader
-
-    @Inject
-    lateinit var videoLoader: VideoLoader
 
     // POST UPLOAD PREVIEW ADAPTER
     private lateinit var postUploadPreviewAdapter: PostUploadPreviewAdapter
@@ -72,8 +68,15 @@ class PostUploadPreviewFragment : Fragment() {
         }
     }
 
+    override fun onPause() {
+        super.onPause()
+        postUploadPreviewAdapter.pausePlayback()
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
+        binding.postUploadPreviewRecyclerView.adapter = null
+        postUploadPreviewAdapter.releasePlayer()
         _binding = null
     }
 
@@ -92,51 +95,21 @@ class PostUploadPreviewFragment : Fragment() {
         postUploadPreviewAdapter = PostUploadPreviewAdapter(
             items = emptyList(),
             imageLoader = imageLoader,
-            videoLoader = videoLoader
+            context = requireContext()
         )
+        val previewLayoutManager = object : LinearLayoutManager(context, HORIZONTAL, false) {
+            override fun checkLayoutParams(lp: RecyclerView.LayoutParams): Boolean {
+                lp.width = 85 percentOf width
+                return true
+            }
+        }
 
         binding.postUploadPreviewRecyclerView.apply {
             adapter = postUploadPreviewAdapter
-            layoutManager = object : LinearLayoutManager(context, HORIZONTAL, false) {
-                override fun checkLayoutParams(lp: RecyclerView.LayoutParams): Boolean {
-                    lp.width = 85 percentOf width
-                    return true
-                }
-            }
+            layoutManager = previewLayoutManager
             // Add SnapHelper for snapping behavior
             val snapHelper = PagerSnapHelper()
             snapHelper.attachToRecyclerView(this)
-
-
-            addOnScrollListener(object : RecyclerView.OnScrollListener() {
-                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                    super.onScrolled(recyclerView, dx, dy)
-                    val layoutManager = recyclerView.layoutManager as LinearLayoutManager
-                    val firstVisibleItemPosition = layoutManager.findFirstVisibleItemPosition()
-                    val lastVisibleItemPosition = layoutManager.findLastVisibleItemPosition()
-
-                    for (i in firstVisibleItemPosition..lastVisibleItemPosition) {
-                        val viewHolder = recyclerView.findViewHolderForAdapterPosition(i)
-                        if (viewHolder is PostUploadPreviewAdapter.VideoViewHolder) {
-                            if (!viewHolder.isPlaying()) {
-                                viewHolder.play()
-                            }
-                        }
-                    }
-
-                    val notVisiblePositions = (0 until firstVisibleItemPosition) + (lastVisibleItemPosition + 1 until recyclerView.adapter!!.itemCount)
-                    for (i in notVisiblePositions) {
-                        val viewHolder = recyclerView.findViewHolderForAdapterPosition(i)
-                        if (viewHolder is PostUploadPreviewAdapter.VideoViewHolder) {
-                            if (viewHolder.isPlaying()) {
-                                viewHolder.pause()
-                            }
-                        }
-                    }
-                }
-            })
-
-
         }
     }
 

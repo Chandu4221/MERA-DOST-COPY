@@ -2,6 +2,7 @@ package com.meradost.ui.root.fragments
 
 import android.Manifest
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -13,15 +14,12 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
-import androidx.media3.exoplayer.ExoPlayer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
-import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.ablanco.zoomy.Zoomy
@@ -33,8 +31,8 @@ import com.meradost.databinding.FragmentHomeBinding
 import com.meradost.di.qualifiers.TimeAgoFormatter
 import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.imageLoader.ImageLoader
-import com.meradost.libs.videoLoader.VideoLoader
 import com.meradost.ui.root.adapters.postAdapter.PostAdapter
+import com.meradost.ui.root.adapters.postAdapter.PostAdapterTest
 import com.meradost.ui.root.adapters.postAdapter.PostItem
 import com.meradost.ui.utils.getMaterialColor
 import com.meradost.viewModels.auth.AuthViewModel
@@ -64,9 +62,6 @@ class HomeFragment : Fragment() {
     lateinit var imageLoader: ImageLoader
 
     @Inject
-    lateinit var exoPlayer: ExoPlayer
-
-    @Inject
     @TimeAgoFormatter
     @JvmSuppressWildcards
     lateinit var timeAgoFormatter: (Long) -> String
@@ -78,6 +73,7 @@ class HomeFragment : Fragment() {
     private var loggedInUserName: String? = null
 
     private lateinit var postAdapter: PostAdapter
+    private lateinit var postAdapterTest: PostAdapterTest
 
     private val requestImageReadPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -110,6 +106,8 @@ class HomeFragment : Fragment() {
         setHasOptionsMenu(true)
         setupAppBar()
         setupPosts()
+        setupPostsTestAdapter()
+
         // ======== VIEW MODEL OBSERVERS ======
         // GET REELS OBSERVER
         homeViewModel.getReelsResults.observe(viewLifecycleOwner) {
@@ -128,6 +126,14 @@ class HomeFragment : Fragment() {
                     postAdapter.updatePostItems(list?.map { item ->
                         PostItem.fromReelsResponseDtoToPostItem(item)
                     } ?: emptyList())
+
+                    // ====== POST ADAPTER TEST =====
+                    postAdapterTest.updatePostItems(
+                        list?.map { item ->
+                            PostItem.fromReelsResponseDtoToPostItem(item)
+                        } ?: emptyList()
+                    )
+                    // ====== POST ADAPTER TEST =====
 
                     if (list?.size!! > 0) {
                         binding.noPostsLayout.noPostsLayout.visibility = View.GONE
@@ -215,9 +221,29 @@ class HomeFragment : Fragment() {
         }
     }
 
+    override fun onStop() {
+        super.onStop()
+//        postAdapterTest?.let {
+//            val recyclerView = binding.postsRecyclerView
+//            for (i in 0 until recyclerView.childCount) {
+//                val holder =
+//                    recyclerView.findViewHolderForAdapterPosition(i) as? PostAdapterTest.PostViewHolder
+//                holder?.pausePlayback()
+//            }
+//        }
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
-        // CLEAR THE ADAPTER
+        // Release all ExoPlayer instances
+//        postAdapterTest?.let {
+//            val recyclerView = binding.postsRecyclerView
+//            for (i in 0 until recyclerView.childCount) {
+//                val holder =
+//                    recyclerView.findViewHolderForAdapterPosition(i) as? PostAdapterTest.PostViewHolder
+//                holder?.releasePlayer()
+//            }
+//        }
         binding.postsRecyclerView.adapter = null
         _binding = null
     }
@@ -239,7 +265,6 @@ class HomeFragment : Fragment() {
                 loggedInUserId = loggedInUserId,
                 items = emptyList(),
                 imageLoader = imageLoader,
-                exoPlayer = exoPlayer,
                 timeAgoFormatter = timeAgoFormatter,
                 onCommentClick = {
                     navigateToComments(it.id)
@@ -310,46 +335,160 @@ class HomeFragment : Fragment() {
                     // FullScreenImageDialogFragment.newInstance(imageUrl).show(childFragmentManager, "full_screen_image")
                 },
             )
+            /******************************
             // SETUP THE LAYOUT MANAGER
             val layoutManager = LinearLayoutManager(requireContext())
             binding.postsRecyclerView.layoutManager = layoutManager
             // SET THE ADAPTER
             binding.postsRecyclerView.adapter = postAdapter
-
+            // SET THE EXOPLAYER
+            postAdapter.setExoplayer(exoPlayer = exoPlayer)
             // ADD DIVIDER DECORATION ITEM
             val dividerItemDecoration = DividerItemDecoration(
-                binding.postsRecyclerView.context,
-                LinearLayoutManager.VERTICAL
+            binding.postsRecyclerView.context,
+            LinearLayoutManager.VERTICAL
             )
             ContextCompat.getDrawable(requireContext(), R.drawable.divider)
-                ?.let { dividerItemDecoration.setDrawable(it) }
+            ?.let { dividerItemDecoration.setDrawable(it) }
             // binding.postsRecyclerView.addItemDecoration(dividerItemDecoration)
 
             binding.postsRecyclerView.addOnScrollListener(object :
-                RecyclerView.OnScrollListener() {
-                override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                    super.onScrollStateChanged(recyclerView, newState)
-                    if (newState == RecyclerView.SCROLL_STATE_IDLE) {
-                        recyclerView.post {
-                            // val layoutManager = recyclerView.layoutManager as LinearLayoutManager
-                            val firstCompletelyVisible =
-                                layoutManager.findFirstCompletelyVisibleItemPosition()
-                            val lastCompletelyVisible =
-                                layoutManager.findLastCompletelyVisibleItemPosition()
-                            val firstVisible = layoutManager.findFirstVisibleItemPosition()
-                            val lastVisible = layoutManager.findLastVisibleItemPosition()
-                            val recyclerHeight = recyclerView.height
-                            Log.d(
-                                TAG,
-                                "RecyclerView Height: $recyclerHeight, FirstComplete: $firstCompletelyVisible, LastComplete: $lastCompletelyVisible, FirstVisible: $firstVisible, LastVisible: $lastVisible == "
-                            )
-                        }
-                    }
-                }
+            RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+            super.onScrollStateChanged(recyclerView, newState)
+            if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+            val firstCompletelyVisible =
+            layoutManager.findFirstCompletelyVisibleItemPosition()
+            // Log.d(TAG, "COMPLETELY VISIBLE ITEM $firstCompletelyVisible")
+            }
+            }
             })
-
+             ***********************************************************/
             // FETCH THE POSTS
             homeViewModel.getReels()
+        }
+    }
+
+    private fun setupPostsTestAdapter() {
+        postAdapterTest = PostAdapterTest(
+            createZoomyBuilder = { Zoomy.Builder(requireActivity()) },
+            loggedInUserId = loggedInUserId,
+            items = emptyList(),
+            imageLoader = imageLoader,
+            timeAgoFormatter = timeAgoFormatter,
+            onCommentClick = {
+                navigateToComments(it.id)
+            },
+            onViewAllCommentsClick = {
+                navigateToComments(it.id)
+            },
+            onAuthorNameClick = {
+                navigateToUserProfile(it.username, it.userId)
+            },
+            onAuthorImageClick = {
+                // navigateToUserProfile(it.username, it.userId)
+                ProfileImagePopupDialogFragment.newInstance(
+                    username = it.username,
+                    imageUrl = it.userPhoto
+                ).show(childFragmentManager, "profile_image_popup")
+            },
+            onLikeClick = { postItem ->
+                Log.d(TAG, "$postItem")
+                // IF POST IS LIKED BASED ON OPTIMISTIC UPDATE
+                // MAKE POST LIKE API CALL
+                if (postItem.isLiked) {
+                    homeViewModel.postLike(reelId = postItem.reelId)
+                } else {
+                    homeViewModel.unlikePost(postId = postItem.reelId)
+                }
+            },
+            onFollowClick = { postItem ->
+                homeViewModel.follow(followUserId = postItem.userId.toInt())
+            },
+            onUnFollowClick = { postItem ->
+                homeViewModel.unfollow(followUserId = postItem.userId.toInt())
+            },
+            onShareClick = { postItem ->
+                Log.d(TAG, "setupPosts: $postItem")
+                // SHARE IMAGE AS WELL AS THE PLAYSTORE LINK
+                val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${postItem.image}"
+                Log.d(TAG, "Image URL: $imageUrl")
+                CoroutineScope(Dispatchers.IO).launch {
+                    try {
+                        val imageUri =
+                            imageLoader.getImageUriForSharing(requireContext(), imageUrl)
+                        Log.d(TAG, "Image URI: $imageUri")
+                        withContext(Dispatchers.Main) {
+                            val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "image/*"
+                                putExtra(Intent.EXTRA_SUBJECT, "Invite to My App")
+                                /*
+                                * I’m [UserName], here for more images and videos. It’s the best app to stay connected with friends and meet new people!
+                                * */
+                                putExtra(
+                                    Intent.EXTRA_TEXT,
+                                    "I’m ${loggedInUserName}, here for more images and videos. It’s the best app to stay connected with friends and meet new people!: https://play.google.com/store/apps/details?id=${requireContext().packageName}"
+                                )
+                                putExtra(Intent.EXTRA_STREAM, imageUri)
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                            startActivity(Intent.createChooser(shareIntent, "Share link using"))
+                        }
+                    } catch (e: Exception) {
+                        Log.d(TAG, "setupPosts: ${e.message}")
+                    }
+                }
+            },
+            onImageClick = {
+                Log.d(TAG, "Image Clicked ${it.imageUrl}")
+                val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${it.imageUrl}"
+                // FullScreenImageDialogFragment.newInstance(imageUrl).show(childFragmentManager, "full_screen_image")
+            }
+        )
+        binding.postsRecyclerView.adapter = postAdapterTest
+        val postAdapterLayoutManager = LinearLayoutManager(requireContext())
+        binding.postsRecyclerView.apply {
+            adapter = postAdapterTest
+            layoutManager = postAdapterLayoutManager
+            addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                // RecyclerView.SCROLL_STATE_IDLE - RECYCLER VIEW NOT SCROLLING
+                // RecyclerView.SCROLL_STATE_DRAGGING - RECYCLER VIEW IS SCROLLING
+                // RecyclerView.SCROLL_STATE_SETTLING - RECYCLER VIEW IS SETTLING AFTER SCROLLING
+                override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                    super.onScrollStateChanged(recyclerView, newState)
+
+                    if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+
+                        // Original onScrolled logic for 50% visibility
+                        val firstVisiblePosition =
+                            postAdapterLayoutManager.findFirstVisibleItemPosition()
+                        val lastVisiblePosition =
+                            postAdapterLayoutManager.findLastVisibleItemPosition()
+
+                        // Check each visible item
+                        for (pos in firstVisiblePosition..lastVisiblePosition) {
+                            val viewHolder = recyclerView.findViewHolderForAdapterPosition(pos)
+                            if (viewHolder is PostAdapterTest.PostViewHolder) {
+                                val view = viewHolder.itemView
+                                // GET VIEW VISIBLE HEIGHT
+                                val rect = Rect()
+                                val isVisible = view.getLocalVisibleRect(rect)
+
+                                // VISIBLE HEIGHT = rect.height
+                                // TOTAL HEIGHT = view.height
+                                // CALCULATE VISIBILITY PERCENTAGE = (VISIBLE HEIGHT / TOTAL HEIGHT) * 100
+                                // IF VISIBILITY PERCENTAGE >= 50% THEN SET ACTIVE ITEM
+                                if (isVisible && rect.height()
+                                        .toFloat() / view.height.toFloat() * 100 >= 50
+                                ) {
+                                    viewHolder.setActiveItem(position = pos)
+                                    break // Only set the first 50%+ visible item as active
+                                }
+                            }
+                        }
+                    }// END IF
+                }
+            })
         }
     }
 

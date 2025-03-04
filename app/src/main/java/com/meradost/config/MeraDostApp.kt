@@ -9,6 +9,7 @@ import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
 import com.google.firebase.FirebaseApp
+import com.meradost.libs.exoPlayerManager.ExoPlayerManager
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 
@@ -25,6 +26,7 @@ class MeraDostApp : Application() {
         FirebaseApp.initializeApp(this)
         createNotificationChannel()
         setupWorkManager()
+        ExoPlayerManager.initialize(applicationContext)
     }
 
     private fun setupWorkManager() {

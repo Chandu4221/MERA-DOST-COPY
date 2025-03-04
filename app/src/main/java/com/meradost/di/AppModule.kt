@@ -40,16 +40,6 @@ object AppModule {
         return Glide.with(application)
     }
 
-    // PROVIDES EXO PLAYER MODULE
-    // THIS WILL BE USED TO PLAY VIDEOS
-    @Provides
-    @Singleton
-    fun providesExoPlayer(@ApplicationContext application: Context): ExoPlayer {
-        return ExoPlayer.Builder(application).build().apply {
-            repeatMode = Player.REPEAT_MODE_ONE
-        }
-    }
-
     // PROVIDES FIREBASE DATABASE
     // THIS WILL BE USED TO STORE DATA IN FIREBASE DATABASE
     @Provides

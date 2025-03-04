@@ -11,7 +11,6 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.media3.exoplayer.ExoPlayer
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.navigation.ui.AppBarConfiguration
@@ -28,6 +27,7 @@ import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentPostDetailBinding
 import com.meradost.di.qualifiers.TimeAgoFormatter
 import com.meradost.libs.dataStore.DataStoreManager
+import com.meradost.libs.exoPlayerManager.ExoPlayerManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.postAdapter.PostItem
 import com.meradost.ui.root.adapters.postContentAdapter.PostContentAdapter
@@ -56,9 +56,6 @@ class PostDetailFragment : Fragment() {
 
     @Inject
     lateinit var imageLoader: ImageLoader
-
-    @Inject
-    lateinit var exoPlayer: ExoPlayer
 
     @Inject
     @TimeAgoFormatter
@@ -189,20 +186,15 @@ class PostDetailFragment : Fragment() {
                 username = postItem.username
             ).show(childFragmentManager, "ProfileImagePopupDialogFragment")
         }
-
     }
 
     override fun onStop() {
         super.onStop()
-        // Pause the ExoPlayer when the fragment is no longer visible
-        exoPlayer.playWhenReady = false
+        ExoPlayerManager.stop()
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
-        // Stop and release the ExoPlayer when the view is destroyed
-        exoPlayer.stop()
-        exoPlayer.clearMediaItems() // Clear any loaded media
         _binding = null
     }
 
@@ -228,7 +220,6 @@ class PostDetailFragment : Fragment() {
         postContentAdapter = PostContentAdapter(
             createZoomyBuilder = { Zoomy.Builder(requireActivity()) },
             imageLoader = imageLoader,
-            exoPlayer = exoPlayer,
             items = emptyList(),
         )
         // SET THE LAYOUT MANAGER
