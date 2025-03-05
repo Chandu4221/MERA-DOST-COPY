@@ -1,75 +1,78 @@
 package com.meradost.libs.exoPlayerManager
 
 import android.content.Context
-import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 
-object ExoPlayerManager {
-    private lateinit var exoPlayer: ExoPlayer
-    private var isInitialized = false
+class ExoPlayerManager(private val context: Context, private val poolSize: Int) {
+    private val availablePlayers: ArrayDeque<ExoPlayer> = ArrayDeque(poolSize)
+    private val inUsePlayers: ArrayDeque<ExoPlayer> = ArrayDeque()
+    var activeRunningPlayer: ExoPlayer? = null
 
-    // Initialize the ExoPlayer with a Context (call this once, e.g., in Application or first use)
-    fun initialize(context: Context) {
-        if (!isInitialized) {
-            exoPlayer = ExoPlayer.Builder(context).build().apply {
-                repeatMode = Player.REPEAT_MODE_ONE
-            }
-            isInitialized = true
+    init {
+        require(poolSize > 0) { "Pool size must be greater than 0" }
+        repeat(poolSize) {
+            availablePlayers.add(createNewPlayer())
         }
     }
 
-    // Ensure the player is initialized before use
-    private fun ensureInitialized() {
-        if (!isInitialized) {
-            throw IllegalStateException("ExoPlayerManager must be initialized with a Context first!")
-        }
+    private fun createNewPlayer(): ExoPlayer {
+        return ExoPlayer.Builder(context)
+            .build()
+            .apply { repeatMode = Player.REPEAT_MODE_ONE }
     }
 
-    // Get the ExoPlayer instance
-    fun getPlayer(): ExoPlayer {
-        ensureInitialized()
-        return exoPlayer
-    }
-
-    fun setMediaItem(mediaItem: MediaItem) {
-        ensureInitialized()
-        with(exoPlayer) {
-            if (currentMediaItem != mediaItem) {
-                setMediaItem(mediaItem)
-                prepare()
+    fun acquirePlayer(): ExoPlayer {
+        val player = availablePlayers.removeFirstOrNull() ?: inUsePlayers.removeFirst().also { p ->
+            stopAndClear(p)
+            if (p == activeRunningPlayer) {
+                activeRunningPlayer = null
             }
         }
+        inUsePlayers.add(player)
+        return player
     }
 
-    fun clearMediaItems() {
-        ensureInitialized()
-        exoPlayer.clearMediaItems()
+    fun releasePlayer(player: ExoPlayer) {
+        stopAndClear(player)
+        if (player == activeRunningPlayer) {
+            activeRunningPlayer = null
+        }
+        if (inUsePlayers.remove(player)) {
+            availablePlayers.add(player)
+        }
     }
 
-    // Play a video at a given URL
-    fun play() {
-        ensureInitialized()
-        exoPlayer.playWhenReady = true
+    fun setActivePlayer(player: ExoPlayer?) {
+        if (player != activeRunningPlayer) {
+            activeRunningPlayer?.let { stopAndRelease(it) }
+            activeRunningPlayer = player
+        }
     }
 
-    // Pause the current video
-    fun pause() {
-        ensureInitialized()
-        exoPlayer.playWhenReady = false
+    fun releaseAllPlayers() {
+        inUsePlayers.forEach { stopAndClear(it) }
+        availablePlayers.addAll(inUsePlayers)
+        inUsePlayers.clear()
+        activeRunningPlayer = null
     }
 
-    // Stop and clear the current video
-    fun stop() {
-        ensureInitialized()
-        exoPlayer.stop()
-        exoPlayer.clearMediaItems()
+    fun shutdown() {
+        (availablePlayers + inUsePlayers).forEach { it.release() }
+        availablePlayers.clear()
+        inUsePlayers.clear()
+        activeRunningPlayer = null
     }
 
-    // Release the ExoPlayer
-    fun release() {
-        ensureInitialized()
-        exoPlayer.release()
-        isInitialized = false // Reset so it can be reinitialized if needed
+    private fun stopAndClear(player: ExoPlayer) {
+        player.stop()
+        player.clearMediaItems()
+    }
+
+    private fun stopAndRelease(player: ExoPlayer) {
+        stopAndClear(player)
+        if (inUsePlayers.remove(player)) {
+            availablePlayers.add(player)
+        }
     }
 }

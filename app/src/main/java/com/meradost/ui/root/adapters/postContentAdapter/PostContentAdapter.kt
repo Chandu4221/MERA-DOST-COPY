@@ -5,14 +5,12 @@ import android.os.Looper
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.media3.common.MediaItem
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.ablanco.zoomy.Zoomy
 import com.meradost.BuildConfig
 import com.meradost.databinding.PostContentImageLayoutBinding
 import com.meradost.databinding.PostContentVideoLayoutBinding
-import com.meradost.libs.exoPlayerManager.ExoPlayerManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 
@@ -50,23 +48,18 @@ class PostContentAdapter(
         }
 
         fun bind(videoUrl: String) {
-            binding.playerView.player = ExoPlayerManager.getPlayer()
-            val mediaItem = MediaItem.fromUri(videoUrl)
-            ExoPlayerManager.setMediaItem(mediaItem)
+
         }
 
         fun play() {
-            ExoPlayerManager.play()
             handler.post(updateTimeRunnable)
         }
 
         fun pause() {
-            ExoPlayerManager.pause()
             handler.removeCallbacks(updateTimeRunnable)
         }
 
         fun stop() {
-            ExoPlayerManager.stop()
             handler.removeCallbacks(updateTimeRunnable)
         }
 

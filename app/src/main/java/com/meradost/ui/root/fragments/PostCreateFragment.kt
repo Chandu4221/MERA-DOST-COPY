@@ -13,7 +13,6 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.media3.exoplayer.ExoPlayer
 import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
@@ -54,11 +53,11 @@ class PostCreateFragment : Fragment() {
     @Inject
     lateinit var imageLoader: ImageLoader
 
-    private val exoPlayer: ExoPlayer = ExoPlayerManager.getPlayer()
-
     @Inject
     lateinit var dataStoreManager: DataStoreManager
 
+    // EXOPLAYER MANAGER
+    private lateinit var exoPlayerManager: ExoPlayerManager
 
     // POST UPLOAD PREVIEW ADAPTER
     private lateinit var postUploadPreviewAdapter: PostUploadPreviewAdapter
@@ -79,9 +78,8 @@ class PostCreateFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        // STOP EXOPLAYER IN THIS FRAGMENT
-        // THIS FRAGMENT IS JUST FOR CREATING NEW POST NO NEED PLAYBACK
-        // PLAYBACK IS ALREADY THERE IN PREVIEW FRAGMENT
+        // INITIALIZE EXOPLAYER MANAGER
+        exoPlayerManager = ExoPlayerManager(context = requireContext(), poolSize = 2)
         setupAppBar()
         setHasOptionsMenu(true)
         setupPostUploadPreviewAdapter()
@@ -129,11 +127,8 @@ class PostCreateFragment : Fragment() {
 
         // OBSERVE POST VIEW MODEL PICKUP ITEMS
         postViewModel.pickedUpMediaItems.observe(viewLifecycleOwner) { items ->
-            Log.d(TAG, "onViewCreated: $items")
             postUploadPreviewAdapter.updateItems(items)
         }
-
-
     }
 
     override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
@@ -167,6 +162,8 @@ class PostCreateFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        exoPlayerManager.shutdown()
+        binding.postUploadPreviewRecyclerView.adapter = null
         _binding = null
     }
 
@@ -184,9 +181,8 @@ class PostCreateFragment : Fragment() {
         postUploadPreviewAdapter = PostUploadPreviewAdapter(
             items = emptyList(),
             imageLoader = imageLoader,
-            context = requireContext()
+            playerManager = exoPlayerManager
         )
-
         binding.postUploadPreviewRecyclerView.apply {
             adapter = postUploadPreviewAdapter
             val lm = object : LinearLayoutManager(context, HORIZONTAL, false) {

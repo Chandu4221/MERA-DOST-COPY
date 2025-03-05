@@ -27,7 +27,6 @@ import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentPostDetailBinding
 import com.meradost.di.qualifiers.TimeAgoFormatter
 import com.meradost.libs.dataStore.DataStoreManager
-import com.meradost.libs.exoPlayerManager.ExoPlayerManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.postAdapter.PostItem
 import com.meradost.ui.root.adapters.postContentAdapter.PostContentAdapter
@@ -190,7 +189,6 @@ class PostDetailFragment : Fragment() {
 
     override fun onStop() {
         super.onStop()
-        ExoPlayerManager.stop()
     }
 
     override fun onDestroyView() {

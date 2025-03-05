@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.meradost.databinding.FragmentPostUploadPreviewBinding
+import com.meradost.libs.exoPlayerManager.ExoPlayerManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.postUploadPreviewAdapter.PostUploadPreviewAdapter
 import com.meradost.ui.utils.percentOf
@@ -35,6 +36,9 @@ class PostUploadPreviewFragment : Fragment() {
     @Inject
     lateinit var imageLoader: ImageLoader
 
+    // EXOPLAYER MANAGER
+    private lateinit var exoPlayerManager: ExoPlayerManager
+
     // POST UPLOAD PREVIEW ADAPTER
     private lateinit var postUploadPreviewAdapter: PostUploadPreviewAdapter
 
@@ -53,6 +57,8 @@ class PostUploadPreviewFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        // INITIALIZE EXOPLAYER MANAGER
+        exoPlayerManager = ExoPlayerManager(context = requireContext(), poolSize = 2)
         setupAppBar()
         setupPostUploadPreviewAdapter()
 
@@ -68,15 +74,11 @@ class PostUploadPreviewFragment : Fragment() {
         }
     }
 
-    override fun onPause() {
-        super.onPause()
-        postUploadPreviewAdapter.pausePlayback()
-    }
-
     override fun onDestroyView() {
         super.onDestroyView()
+        // SHUTDOWN EXOPLAYER
+        exoPlayerManager.shutdown()
         binding.postUploadPreviewRecyclerView.adapter = null
-        postUploadPreviewAdapter.releasePlayer()
         _binding = null
     }
 
@@ -95,7 +97,7 @@ class PostUploadPreviewFragment : Fragment() {
         postUploadPreviewAdapter = PostUploadPreviewAdapter(
             items = emptyList(),
             imageLoader = imageLoader,
-            context = requireContext()
+            playerManager = exoPlayerManager
         )
         val previewLayoutManager = object : LinearLayoutManager(context, HORIZONTAL, false) {
             override fun checkLayoutParams(lp: RecyclerView.LayoutParams): Boolean {

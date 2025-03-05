@@ -14,7 +14,6 @@ import com.ablanco.zoomy.Zoomy
 import com.meradost.BuildConfig
 import com.meradost.R
 import com.meradost.databinding.PostLayoutBinding
-import com.meradost.libs.exoPlayerManager.ExoPlayerManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.postContentAdapter.PostContent
 import com.meradost.ui.root.adapters.postContentAdapter.PostContentAdapter
@@ -260,9 +259,7 @@ class PostAdapterTest(
     override fun onViewDetachedFromWindow(holder: PostViewHolder) {
         super.onViewDetachedFromWindow(holder)
         Log.d(TAG, "onViewDetachedFromWindow: ${holder.bindingAdapterPosition}")
-        ExoPlayerManager.pause()
-        ExoPlayerManager.stop()
-        ExoPlayerManager.clearMediaItems()
+
     }
 
     // UPDATE THE POST ITEMS ADAPTER
