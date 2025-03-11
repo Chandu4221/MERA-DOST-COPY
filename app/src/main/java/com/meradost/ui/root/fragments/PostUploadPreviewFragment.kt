@@ -37,7 +37,7 @@ class PostUploadPreviewFragment : Fragment() {
     lateinit var imageLoader: ImageLoader
 
     // EXOPLAYER MANAGER
-    private lateinit var exoPlayerManager: ExoPlayerManager
+    private lateinit var playerPool: ExoPlayerManager<Int>
 
     // POST UPLOAD PREVIEW ADAPTER
     private lateinit var postUploadPreviewAdapter: PostUploadPreviewAdapter
@@ -58,7 +58,7 @@ class PostUploadPreviewFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         // INITIALIZE EXOPLAYER MANAGER
-        exoPlayerManager = ExoPlayerManager(context = requireContext(), poolSize = 2)
+        playerPool = ExoPlayerManager(context = requireContext(), poolSize = 2)
         setupAppBar()
         setupPostUploadPreviewAdapter()
 
@@ -77,7 +77,7 @@ class PostUploadPreviewFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         // SHUTDOWN EXOPLAYER
-        exoPlayerManager.shutdown()
+        playerPool.releaseAllPlayers()
         binding.postUploadPreviewRecyclerView.adapter = null
         _binding = null
     }
@@ -97,7 +97,7 @@ class PostUploadPreviewFragment : Fragment() {
         postUploadPreviewAdapter = PostUploadPreviewAdapter(
             items = emptyList(),
             imageLoader = imageLoader,
-            playerManager = exoPlayerManager
+            playerPool = playerPool
         )
         val previewLayoutManager = object : LinearLayoutManager(context, HORIZONTAL, false) {
             override fun checkLayoutParams(lp: RecyclerView.LayoutParams): Boolean {

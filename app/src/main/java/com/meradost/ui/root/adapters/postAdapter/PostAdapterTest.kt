@@ -14,6 +14,7 @@ import com.ablanco.zoomy.Zoomy
 import com.meradost.BuildConfig
 import com.meradost.R
 import com.meradost.databinding.PostLayoutBinding
+import com.meradost.libs.exoPlayerManager.ExoPlayerManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.postContentAdapter.PostContent
 import com.meradost.ui.root.adapters.postContentAdapter.PostContentAdapter
@@ -27,6 +28,7 @@ class PostAdapterTest(
     private val createZoomyBuilder: () -> Zoomy.Builder,
     private var loggedInUserId: String?,
     private val imageLoader: ImageLoader,
+    private val playerPool: ExoPlayerManager<Int>,
     private val timeAgoFormatter: (Long) -> String,
     private var followerIdsList: List<Int> = emptyList(),
     private val onLikeClick: (PostItem) -> Unit = {},
@@ -45,6 +47,36 @@ class PostAdapterTest(
 
     private var activeItemPosition: Int = RecyclerView.NO_POSITION
 
+    // SCROLL LISTENER
+    private val postAdapterScrollListener = object : RecyclerView.OnScrollListener() {
+        override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+            super.onScrollStateChanged(recyclerView, newState)
+            // LAYOUT MANAGER
+            val layoutManager = recyclerView.layoutManager as? LinearLayoutManager
+            // FULLY VISIBLE ITEM
+            // FIRST COMPLETE VISIBLE ITEM
+            val firstVisibleItemPosition =
+                layoutManager?.findFirstCompletelyVisibleItemPosition()
+            val lastVisibleItemPosition =
+                layoutManager?.findLastCompletelyVisibleItemPosition()
+            val totalItemCount = recyclerView.layoutManager?.itemCount
+            if (firstVisibleItemPosition == lastVisibleItemPosition && firstVisibleItemPosition != RecyclerView.NO_POSITION) {
+                firstVisibleItemPosition?.let { firstVisibleItemPos ->
+                    // GET VIEW HOLDER AT THE VISIBLE ITEM POSITION
+                    // GET VIEW HOLDER AT THE VISIBLE ITEM POSITION
+                    val viewHolder =
+                        recyclerView.findViewHolderForAdapterPosition(firstVisibleItemPos)
+                    when (viewHolder) {
+                        is PostViewHolder -> {
+                            // CALLING VIEW HOLDER METHODS
+                            viewHolder.completeVisibleItem(position = firstVisibleItemPosition)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     companion object {
         // THIS IS USED FOR PARTIAL UPDATE OF THE POST ITEM IN THE RECYCLER VIEW
         private const val LIKE_UPDATE_PAYLOAD = "LIKE_UPDATE_PAYLOAD"
@@ -59,7 +91,8 @@ class PostAdapterTest(
             createZoomyBuilder = createZoomyBuilder,
             items = emptyList(),
             imageLoader = imageLoader,
-            onImageClick = onImageClick
+            onImageClick = onImageClick,
+            playerPool = playerPool
         )
 
         init {
@@ -108,20 +141,33 @@ class PostAdapterTest(
         // BIND THE POST CONTENT
         fun bindPostContentFromPostItem(postItem: PostItem) {
             contentAdapter.updateContent(postItem.content)
-        }
-
-        // SET ACTIVE ITEM POSITION
-        fun setActiveItem(position: Int) {
-            if (activeItemPosition != position) {
-                activeItemPosition = position
-                bindPostContentFromPostItem(items[position])
+            val layoutManager =
+                binding.postContentRecyclerView.layoutManager as? LinearLayoutManager
+            val visiblePos =
+                layoutManager?.findFirstCompletelyVisibleItemPosition() ?: RecyclerView.NO_POSITION
+            if (visiblePos != RecyclerView.NO_POSITION) {
+                contentAdapter.notifyItemChanged(visiblePos)
             }
-            Log.d(TAG, "ACTIVE ITEM: $activeItemPosition $position")
         }
 
-        // GET ACTIVE ITEM POSITION
-        fun getActiveItemPosition(): Int = activeItemPosition
+        // COMPLETE VISIBLE ITEM
+        fun completeVisibleItem(position: Int) {
+            Log.d(TAG, "COMPLETE_VISIBLE_POST_VIEW_HOLDER $position ")
+            Log.d(TAG, "BINDING_ADAPTER_POSITION $bindingAdapterPosition  ")
+            // RELEASE THE ACTIVE PLAYER WHEN IMAGE HOLDER IS ATTACHED
 
+            val layoutManager = binding.postContentRecyclerView.layoutManager as LinearLayoutManager
+            val visiblePos = layoutManager.findFirstCompletelyVisibleItemPosition()
+            Log.d(TAG, "Nested visible position: $visiblePos")
+            if (visiblePos != RecyclerView.NO_POSITION && items[position].content[visiblePos] is PostContent.Video) {
+                val viewHolder =
+                    binding.postContentRecyclerView.findViewHolderForAdapterPosition(visiblePos)
+                if (viewHolder is PostContentAdapter.PostContentVideoViewHolder) {
+                    Log.d(TAG, "Forcing video rebind at $visiblePos")
+                }
+            }
+
+        }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PostViewHolder {
@@ -159,7 +205,7 @@ class PostAdapterTest(
         updateLikeIcon(holder, item)
 
         // SETUP AUTHOR NAME
-        holder.binding.postAuthorName.text = item.username
+        holder.binding.postAuthorName.text = "${item.username} ${position}"
 
         // SETUP LIKE COUNT
         holder.binding.postLikeCount.text = "${item.likeCount} Likes"
@@ -251,9 +297,20 @@ class PostAdapterTest(
         return items.size
     }
 
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        super.onAttachedToRecyclerView(recyclerView)
+        recyclerView.addOnScrollListener(postAdapterScrollListener)
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        super.onDetachedFromRecyclerView(recyclerView)
+        recyclerView.removeOnScrollListener(postAdapterScrollListener)
+    }
+
     override fun onViewAttachedToWindow(holder: PostViewHolder) {
         super.onViewAttachedToWindow(holder)
         Log.d(TAG, "onViewAttachedToWindow: ${holder.bindingAdapterPosition}")
+        holder.completeVisibleItem(position = holder.bindingAdapterPosition)
     }
 
     override fun onViewDetachedFromWindow(holder: PostViewHolder) {

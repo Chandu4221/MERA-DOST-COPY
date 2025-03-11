@@ -1,5 +1,6 @@
 package com.meradost.ui.root.adapters.postUploadPreviewAdapter
 
+import android.graphics.Rect
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -17,14 +18,10 @@ import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 class PostUploadPreviewAdapter(
     private var items: List<PostUploadItem>,
     private val imageLoader: ImageLoader,
-    private val playerManager: ExoPlayerManager
+    private val playerPool: ExoPlayerManager<Int>
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val TAG = this::class.java.simpleName
-
-    // FLAG TO PLAY FIRST VIDEO WHEN ATTACHED
-    private var initialPosition = RecyclerView.NO_POSITION
-
 
     companion object {
         private const val VIEW_TYPE_IMAGE = 0
@@ -33,6 +30,47 @@ class PostUploadPreviewAdapter(
 
     // SCROLL LISTENER
     private val adapterScrollListener = object : RecyclerView.OnScrollListener() {
+        private val visibilityThreshold: Float = 0.70f // 70% visibility
+        private fun checkVisibleItems(recyclerView: RecyclerView) {
+            for (i in 0 until recyclerView.childCount) {
+                val child = recyclerView.getChildAt(i)
+                val position = recyclerView.getChildAdapterPosition(child)
+                if (position != RecyclerView.NO_POSITION) {
+                    val viewHolder = recyclerView.findViewHolderForAdapterPosition(position)
+                    when (viewHolder) {
+                        is ImageViewHolder -> {
+                            if (isViewAtLeastPercentVisible(child, visibilityThreshold)) {
+                                viewHolder.pausePlayback()
+                            }
+                        }
+
+                        is VideoViewHolder -> {
+                            if (isViewAtLeastPercentVisible(child, visibilityThreshold)) {
+                                viewHolder.startPlayback()
+                            } else {
+                                viewHolder.pausePlayback()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        private fun isViewAtLeastPercentVisible(view: View, percent: Float): Boolean {
+            val visibleRect = Rect()
+            view.getLocalVisibleRect(visibleRect)
+
+            val viewWidth = view.width
+            val visibleWidth = visibleRect.width().toFloat()
+
+            return visibleWidth / viewWidth >= percent
+        }
+
+        override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+            super.onScrolled(recyclerView, dx, dy)
+            checkVisibleItems(recyclerView)
+        }
+
         override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
             super.onScrollStateChanged(recyclerView, newState)
             // LAYOUT MANAGER
@@ -51,13 +89,11 @@ class PostUploadPreviewAdapter(
                         recyclerView.findViewHolderForAdapterPosition(firstVisibleItemPos)
                     when (viewHolder) {
                         is ImageViewHolder -> {
-                            // CALLING VIEW HOLDER METHODS
-                            viewHolder.completeVisibleItem(position = firstVisibleItemPosition)
+                            // viewHolder.pausePlayback()
                         }
 
                         is VideoViewHolder -> {
-                            // CALLING VIEW HOLDER METHODS
-                            viewHolder.completeVisibleItem(position = firstVisibleItemPosition)
+                            //  viewHolder.startPlayback()
                         }
                     }
                 }
@@ -75,19 +111,13 @@ class PostUploadPreviewAdapter(
             binding.postVideoPreview.visibility = View.GONE
         }
 
+        fun pausePlayback() {
+            playerPool.pauseAllPlayers()
+        }
+
         fun completeVisibleItem(position: Int) {
             Log.d(TAG, "COMPLETE_VISIBLE_ITEM IMAGE_VIEW_HOLDER $position ")
             Log.d(TAG, "BINDING_ADAPTER_POSITION $bindingAdapterPosition  ")
-            // RELEASE THE ACTIVE PLAYER WHEN IMAGE HOLDER IS ATTACHED
-            releasePlayer()
-        }
-
-        // CALLED WHEN VIEW HOLDER IS ATTACHED
-        private fun releasePlayer() {
-            playerManager.activeRunningPlayer?.let {
-                playerManager.releasePlayer(it)
-                playerManager.setActivePlayer(null)
-            }
         }
     }
 
@@ -99,10 +129,7 @@ class PostUploadPreviewAdapter(
 
         init {
             // INITIALIZE PLAYER VIEW WITH NO CONTROLS
-            binding.postVideoPreview.apply {
-                useController = false
-                player = null
-            }
+            binding.postVideoPreview.useController = false
         }
 
         fun bind(item: PostUploadItem) {
@@ -110,45 +137,34 @@ class PostUploadPreviewAdapter(
             binding.postVideoPreview.visibility = View.VISIBLE
         }
 
-        private fun preparePlayer(item: PostUploadItem) {
-            // RELEASE PLAYER IF ANY ATTACHED
-            releasePlayer()
-            // ACQUIRE PLAYER FROM THE POOL
-            exoPlayer = playerManager.acquirePlayer()
-            // ATTACH PLAYER TO THE VIEW
+        fun bindPlayer(position: Int) {
+            val item = items[position]
+            val videoUrl = item.uri.toString()
+            val mediaItem = MediaItem.fromUri(videoUrl)
+            exoPlayer = playerPool.pool(id = position, mediaItem = mediaItem)
             binding.postVideoPreview.player = exoPlayer
-            exoPlayer?.apply {
-                // SET THE MEDIA ITEM
-                setMediaItem(MediaItem.fromUri(item.uri))
-                // PREPARE THE PLAYER
-                prepare()
-                // PLAY WHEN READY
-                playWhenReady = true
-                // PLAY
-                play()
-                // SET ACTIVE PLAYER IN THE PLAYER MANAGER
-                playerManager.setActivePlayer(this)
-            }
+        }
+
+        fun unbindPlayer(position: Int) {
+            exoPlayer?.stop()
+            binding.postVideoPreview.player = null
+            playerPool.releaseResource(id = position)
+            exoPlayer = null
+        }
+
+        fun startPlayback() {
+            exoPlayer?.play()
+        }
+
+        fun pausePlayback() {
+            exoPlayer?.pause()
         }
 
         fun completeVisibleItem(position: Int) {
             Log.d(TAG, "COMPLETE_VISIBLE_ITEM VIDEO_VIEW_HOLDER $position ")
             Log.d(TAG, "BINDING_ADAPTER_POSITION $bindingAdapterPosition  ")
-            if (exoPlayer == null || !exoPlayer!!.isPlaying) {
-                preparePlayer(items[position])
-            }
         }
 
-        fun releasePlayer() {
-            exoPlayer?.let {
-                if (it == playerManager.activeRunningPlayer) {
-                    playerManager.setActivePlayer(null)
-                    playerManager.releasePlayer(it)
-                }
-                exoPlayer = null
-                binding.postVideoPreview.player = null
-            }
-        }
 
     }
 
@@ -159,7 +175,6 @@ class PostUploadPreviewAdapter(
         }
     }
 
-    //  2ND LIFE CYCLE METHOD
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val binding = PostUploadListItemBinding.inflate(
             LayoutInflater.from(parent.context),
@@ -173,7 +188,6 @@ class PostUploadPreviewAdapter(
         }
     }
 
-    // 3RD LIFE CYCLE METHOD
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         try {
             val item = items[position]
@@ -188,30 +202,25 @@ class PostUploadPreviewAdapter(
 
     override fun getItemCount(): Int = items.size
 
-    // 1ST LIFE CYCLE METHOD
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         super.onAttachedToRecyclerView(recyclerView)
         recyclerView.addOnScrollListener(adapterScrollListener)
     }
 
-    // LAST LIFE CYCLE METHOD
     override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
         super.onDetachedFromRecyclerView(recyclerView)
         recyclerView.removeOnScrollListener(adapterScrollListener)
     }
 
+    // === FREQUENTLY CALLED ===
     override fun onViewAttachedToWindow(holder: RecyclerView.ViewHolder) {
         super.onViewAttachedToWindow(holder)
         when (holder) {
-            is ImageViewHolder -> {
-                holder.completeVisibleItem(position = holder.bindingAdapterPosition)
-            }
+            is ImageViewHolder -> {}
 
             is VideoViewHolder -> {
-                if (initialPosition == RecyclerView.NO_POSITION) {
-                    holder.completeVisibleItem(position = holder.bindingAdapterPosition)
-                    initialPosition = holder.bindingAdapterPosition
-                }
+                val position = holder.bindingAdapterPosition
+                holder.bindPlayer(position)
             }
         }
     }
@@ -221,79 +230,12 @@ class PostUploadPreviewAdapter(
         when (holder) {
             is ImageViewHolder -> {}
             is VideoViewHolder -> {
-                holder.releasePlayer()
+                val position = holder.bindingAdapterPosition
+                holder.unbindPlayer(position)
             }
         }
     }
-
-    override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
-        super.onViewRecycled(holder)
-        when (holder) {
-            is ImageViewHolder -> {}
-            is VideoViewHolder -> {
-                holder.releasePlayer()
-            }
-        }
-    }
-
-    /******
-    private fun updatePlayingVideo() {
-    val recyclerView = recyclerView ?: return
-    val layoutManager = recyclerView.layoutManager as? LinearLayoutManager ?: return
-    val snapHelper = PagerSnapHelper()
-    val snapView = snapHelper.findSnapView(layoutManager) ?: return
-    val newPlayingPosition = recyclerView.getChildAdapterPosition(snapView)
-
-    Log.d(
-    TAG,
-    "Updating playing video: newPosition=$newPlayingPosition, currentPosition=$currentPlayingPosition"
-    )
-
-    if (newPlayingPosition == RecyclerView.NO_POSITION) {
-    if (currentPlayingPosition != -1) {
-    val currentHolder =
-    recyclerView.findViewHolderForAdapterPosition(currentPlayingPosition)
-    if (currentHolder is VideoViewHolder) {
-    currentHolder.pauseVideo()
-    }
-    currentPlayingPosition = -1
-    }
-    return
-    }
-
-    if (newPlayingPosition != currentPlayingPosition) {
-    val currentHolder =
-    recyclerView.findViewHolderForAdapterPosition(currentPlayingPosition)
-    if (currentHolder is VideoViewHolder) {
-    currentHolder.pauseVideo()
-    }
-
-    currentPlayingPosition = newPlayingPosition
-    val newHolder = recyclerView.findViewHolderForAdapterPosition(newPlayingPosition)
-    if (newHolder is VideoViewHolder && items[newPlayingPosition].mediaType == MediaType.VIDEO) {
-    newHolder.bind(items[newPlayingPosition])
-    newHolder.playVideo()
-    if (isInitialPlayback) {
-    recyclerView.postDelayed({
-    isInitialPlayback = false
-    Log.d(TAG, "Initial playback stabilized for position $newPlayingPosition")
-    }, 1000)
-    }
-    }
-    notifyItemChanged(currentPlayingPosition)
-    if (currentPlayingPosition != newPlayingPosition) {
-    notifyItemChanged(newPlayingPosition)
-    }
-    } else {
-    // Ensure playback continues if position hasn’t changed
-    val currentHolder =
-    recyclerView.findViewHolderForAdapterPosition(currentPlayingPosition)
-    if (currentHolder is VideoViewHolder && items[currentPlayingPosition].mediaType == MediaType.VIDEO && !currentHolder.exoPlayer.isPlaying) {
-    currentHolder.playVideo()
-    }
-    }
-    }
-     *******/
+    // === FREQUENTLY CALLED ===
 
     fun updateItems(newItems: List<PostUploadItem>) {
         val diffCallback = AdapterDiffUtilCallback(items, newItems)

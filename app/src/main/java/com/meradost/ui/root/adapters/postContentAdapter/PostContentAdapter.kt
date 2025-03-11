@@ -1,35 +1,106 @@
 package com.meradost.ui.root.adapters.postContentAdapter
 
+import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
+import androidx.media3.common.MediaItem
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.ablanco.zoomy.Zoomy
 import com.meradost.BuildConfig
 import com.meradost.databinding.PostContentImageLayoutBinding
 import com.meradost.databinding.PostContentVideoLayoutBinding
+import com.meradost.libs.exoPlayerManager.ExoPlayerManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 
 class PostContentAdapter(
     private val createZoomyBuilder: () -> Zoomy.Builder,
-    var items: List<PostContent>,
+    private var items: List<PostContent>,
     private val imageLoader: ImageLoader,
+    private val playerPool: ExoPlayerManager<Int>,
     private val onImageClick: (PostContent.Image) -> Unit = {},
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     // TAG
     private val TAG = this::class.java.simpleName
 
+    // SCROLL LISTENER
+    private val postContentScrollListener = object : RecyclerView.OnScrollListener() {
+        private val visibilityThreshold: Float = 0.70f // 70% visibility
+
+        private fun checkVisibleItems(recyclerView: RecyclerView) {
+            for (i in 0 until recyclerView.childCount) {
+                val child = recyclerView.getChildAt(i)
+                val position = recyclerView.getChildAdapterPosition(child)
+
+                if (position != RecyclerView.NO_POSITION) {
+                    val viewHolder = recyclerView.findViewHolderForAdapterPosition(position)
+                    when (viewHolder) {
+                        is PostContentImageViewHolder -> {}
+
+                        is PostContentVideoViewHolder -> {
+                            if (isViewAtLeastPercentVisible(child, visibilityThreshold)) {
+                                viewHolder.startPlayback()
+                            } else {
+                                viewHolder.pausePlayback()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        private fun isViewAtLeastPercentVisible(view: View, percent: Float): Boolean {
+            val visibleRect = Rect()
+            view.getLocalVisibleRect(visibleRect)
+
+            val viewHeight = view.height
+            val visibleHeight = visibleRect.height().toFloat()
+
+            return visibleHeight / viewHeight >= percent
+        }
+
+        override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+            super.onScrolled(recyclerView, dx, dy)
+            checkVisibleItems(recyclerView)
+        }
+
+    }
+
     // CREATE VIEW HOLDER FOR IMAGES
     inner class PostContentImageViewHolder(val binding: PostContentImageLayoutBinding) :
-        RecyclerView.ViewHolder(binding.root)
+        RecyclerView.ViewHolder(binding.root) {
+        fun bind(item: PostContent.Image) {
+            // CREATE IMAGE URL
+            val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${item.imageUrl}"
+            Log.d(TAG, "POST_CONTENT $item")
+            Log.d(TAG, "IMAGE_URL $imageUrl")
+            // LOAD THE IMAGE URL
+            imageLoader.loadImage(imageUrl, binding.postImage)
+            // REGISTER THE ZOOMY BUILDER
+            createZoomyBuilder().target(binding.postImage).register()
+            // SETUP CLICK LISTENER
+            binding.postImage.setOnClickListener {
+                onImageClick(item)
+            }
+        }
+    }
 
     // CREATE VIEW  HOLDER FOR VIDEOS
     inner class PostContentVideoViewHolder(val binding: PostContentVideoLayoutBinding) :
         RecyclerView.ViewHolder(binding.root) {
+
+        private var exoPlayer: ExoPlayer? = null
+
+        init {
+            // INITIALIZE PLAYER VIEW WITH NO CONTROLS
+            binding.playerView.useController = false
+        }
 
         private val handler = Handler(Looper.getMainLooper())
         private val updateTimeRunnable = object : Runnable {
@@ -39,28 +110,33 @@ class PostContentAdapter(
             }
         }
 
-        init {
-            // DISABLE CONTROLS
-            binding.playerView.apply {
-                useController = false
-                player = null
-            }
-        }
-
-        fun bind(videoUrl: String) {
+        fun bind(item: PostContent.Video) {
 
         }
 
-        fun play() {
+        fun bindPlayer(position: Int) {
+            val item = items[position] as PostContent.Video
+            val videoUrl = "${BuildConfig.IMAGE_BASE_URL}videos/${item.videoUrl}"
+            val mediaItem = MediaItem.fromUri(videoUrl)
+            exoPlayer = playerPool.pool(id = position, mediaItem = mediaItem)
+            binding.playerView.player = exoPlayer
+        }
+
+        fun startPlayback() {
+            exoPlayer?.play()
             handler.post(updateTimeRunnable)
         }
 
-        fun pause() {
+        fun pausePlayback() {
+            exoPlayer?.pause()
             handler.removeCallbacks(updateTimeRunnable)
         }
 
-        fun stop() {
-            handler.removeCallbacks(updateTimeRunnable)
+        fun unbindPlayer(position: Int) {
+            exoPlayer?.stop()
+            binding.playerView.player = null
+            playerPool.releaseResource(id = position)
+            exoPlayer = null
         }
 
         private fun updateRemainingTime() {
@@ -105,21 +181,12 @@ class PostContentAdapter(
         return when (val item = items[position]) {
             is PostContent.Image -> {
                 val viewHolder = holder as PostContentImageViewHolder
-                val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${item.imageUrl}"
-                Log.d(TAG, "IMAGE_URL $imageUrl")
-                imageLoader.loadImage(imageUrl, viewHolder.binding.postImage)
-                createZoomyBuilder().target(viewHolder.binding.postImage).register()
-                viewHolder.binding.postImage.setOnClickListener {
-                    onImageClick(item)
-                }
+                viewHolder.bind(item = item)
             }
 
             is PostContent.Video -> {
                 val viewHolder = holder as PostContentVideoViewHolder
-                val videoUrl = "${BuildConfig.IMAGE_BASE_URL}videos/${item.videoUrl}"
-                Log.d(TAG, "VIDEO_URL $videoUrl")
-                viewHolder.bind(videoUrl)
-                viewHolder.play()
+                viewHolder.bind(item = item)
             }
         }
     }
@@ -135,15 +202,17 @@ class PostContentAdapter(
         }
     }
 
+    // === FREQUENTLY CALLED ===
     override fun onViewAttachedToWindow(holder: RecyclerView.ViewHolder) {
         super.onViewAttachedToWindow(holder)
-        if (holder is PostContentVideoViewHolder) {
-            val position = holder.bindingAdapterPosition
-            if (position != RecyclerView.NO_POSITION && items[position] is PostContent.Video) {
-                val videoUrl =
-                    "${BuildConfig.IMAGE_BASE_URL}videos/${(items[position] as PostContent.Video).videoUrl}"
-                holder.bind(videoUrl)
-                holder.play()
+        when (holder) {
+            is PostContentImageViewHolder -> {
+
+            }
+
+            is PostContentVideoViewHolder -> {
+                val position = holder.bindingAdapterPosition
+                holder.bindPlayer(position)
             }
         }
     }
@@ -151,19 +220,26 @@ class PostContentAdapter(
     override fun onViewDetachedFromWindow(holder: RecyclerView.ViewHolder) {
         super.onViewDetachedFromWindow(holder)
         when (holder) {
-            is PostContentImageViewHolder -> holder.binding.postImage.setOnClickListener(null)
+            is PostContentImageViewHolder -> {
+                holder.binding.postImage.setOnClickListener(null)
+            }
+
             is PostContentVideoViewHolder -> {
-                holder.pause()
-                holder.binding.playerView.player = null
+                val position = holder.bindingAdapterPosition
+                holder.unbindPlayer(position)
             }
         }
     }
+    // === FREQUENTLY CALLED ===
 
-    override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
-        super.onViewRecycled(holder)
-        if (holder is PostContentVideoViewHolder) {
-            holder.pause()
-        }
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        super.onAttachedToRecyclerView(recyclerView)
+        recyclerView.addOnScrollListener(postContentScrollListener)
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        super.onDetachedFromRecyclerView(recyclerView)
+        recyclerView.removeOnScrollListener(postContentScrollListener)
     }
 
     fun updateContent(newItems: List<PostContent>) {

@@ -27,6 +27,7 @@ import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.databinding.FragmentPostDetailBinding
 import com.meradost.di.qualifiers.TimeAgoFormatter
 import com.meradost.libs.dataStore.DataStoreManager
+import com.meradost.libs.exoPlayerManager.ExoPlayerManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.postAdapter.PostItem
 import com.meradost.ui.root.adapters.postContentAdapter.PostContentAdapter
@@ -55,6 +56,8 @@ class PostDetailFragment : Fragment() {
 
     @Inject
     lateinit var imageLoader: ImageLoader
+
+    private lateinit var playerPool: ExoPlayerManager<Int>
 
     @Inject
     @TimeAgoFormatter
@@ -87,6 +90,9 @@ class PostDetailFragment : Fragment() {
         // UPDATE POST ITEM
         postItem = PostItem.fromReelsResponseDtoToPostItem(reelItem!!)
         loggedInUserName = dataStoreManager.getStringPreferenceKey(AppConstants.USERNAME_KEY)
+        // INITIALIZE EXOPLAYER MANAGER
+        playerPool = ExoPlayerManager(context = requireContext(), poolSize = 2)
+        // SETUP APP BAR
         setupAppBar()
         setupPostContentAdapter()
         setupDetails(postItem = postItem)
@@ -193,6 +199,7 @@ class PostDetailFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        playerPool.releaseAllPlayers()
         _binding = null
     }
 
@@ -218,6 +225,7 @@ class PostDetailFragment : Fragment() {
         postContentAdapter = PostContentAdapter(
             createZoomyBuilder = { Zoomy.Builder(requireActivity()) },
             imageLoader = imageLoader,
+            playerPool = playerPool,
             items = emptyList(),
         )
         // SET THE LAYOUT MANAGER

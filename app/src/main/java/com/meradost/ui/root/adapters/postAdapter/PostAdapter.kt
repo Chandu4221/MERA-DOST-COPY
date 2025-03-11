@@ -6,7 +6,6 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.media3.exoplayer.ExoPlayer
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
@@ -15,6 +14,7 @@ import com.ablanco.zoomy.Zoomy
 import com.meradost.BuildConfig
 import com.meradost.R
 import com.meradost.databinding.PostLayoutBinding
+import com.meradost.libs.exoPlayerManager.ExoPlayerManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.postContentAdapter.PostContent
 import com.meradost.ui.root.adapters.postContentAdapter.PostContentAdapter
@@ -28,6 +28,7 @@ class PostAdapter(
     private val createZoomyBuilder: () -> Zoomy.Builder,
     private var loggedInUserId: String?,
     private val imageLoader: ImageLoader,
+    private val playerPool: ExoPlayerManager<Int>,
     private val timeAgoFormatter: (Long) -> String,
     private var followerIdsList: List<Int> = emptyList(),
     private val onLikeClick: (PostItem) -> Unit = {},
@@ -43,8 +44,6 @@ class PostAdapter(
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     private val TAG = this::class.java.simpleName
 
-    private var exoPlayer: ExoPlayer? = null
-
     companion object {
         // THIS IS USED FOR PARTIAL UPDATE OF THE POST ITEM IN THE RECYCLER VIEW
         private const val LIKE_UPDATE_PAYLOAD = "LIKE_UPDATE_PAYLOAD"
@@ -58,6 +57,7 @@ class PostAdapter(
             items = emptyList(),
             imageLoader = imageLoader,
             onImageClick = onImageClick,
+            playerPool = playerPool
         )
 
         init {
@@ -238,29 +238,10 @@ class PostAdapter(
 
     override fun onViewAttachedToWindow(holder: PostViewHolder) {
         super.onViewAttachedToWindow(holder)
-        val position = holder.bindingAdapterPosition
-        if (position != RecyclerView.NO_POSITION) {
-            val item = items[position]
-            Log.d(TAG, "VIEW_ATTACHED_WINDOW position=$position, reelId=${item.reelId}")
-            // UPDATE CONTENT ADAPTER WITH CONTENT
-            holder.contentAdapter.updateContent(item.content)
-        }
     }
 
     override fun onViewDetachedFromWindow(holder: PostViewHolder) {
         super.onViewDetachedFromWindow(holder)
-        val position = holder.bindingAdapterPosition
-        if (position != RecyclerView.NO_POSITION) {
-            Log.d(TAG, "VIEW_DETACHED_WINDOW position=$position, reelId=${items[position].reelId}")
-            exoPlayer?.playWhenReady = false
-            // Optionally clear content when detached to free resources
-            holder.contentAdapter.updateContent(emptyList())
-        }
-    }
-
-    // SET EXOPLAYER
-    fun setExoplayer(exoPlayer: ExoPlayer) {
-        this@PostAdapter.exoPlayer = exoPlayer
     }
 
     // UPDATE THE POST ITEMS ADAPTER
