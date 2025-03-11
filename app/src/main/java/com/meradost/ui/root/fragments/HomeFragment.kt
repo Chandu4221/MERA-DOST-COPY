@@ -31,7 +31,6 @@ import com.meradost.libs.dataStore.DataStoreManager
 import com.meradost.libs.exoPlayerManager.ExoPlayerManager
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.root.adapters.postAdapter.PostAdapter
-import com.meradost.ui.root.adapters.postAdapter.PostAdapterTest
 import com.meradost.ui.root.adapters.postAdapter.PostItem
 import com.meradost.ui.utils.getMaterialColor
 import com.meradost.viewModels.auth.AuthViewModel
@@ -60,7 +59,7 @@ class HomeFragment : Fragment() {
     @Inject
     lateinit var imageLoader: ImageLoader
 
-    private lateinit var playerPool: ExoPlayerManager<Int>
+    private lateinit var playerPool: ExoPlayerManager<String>
 
     @Inject
     @TimeAgoFormatter
@@ -74,7 +73,7 @@ class HomeFragment : Fragment() {
     private var loggedInUserName: String? = null
 
     // private lateinit var postAdapter: PostAdapter
-    private lateinit var postAdapterTest: PostAdapterTest
+    private lateinit var postAdapter: PostAdapter
 
     private val requestImageReadPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -131,7 +130,7 @@ class HomeFragment : Fragment() {
 //                    } ?: emptyList())
 
                     // ====== POST ADAPTER TEST =====
-                    postAdapterTest.updatePostItems(
+                    postAdapter.updatePostItems(
                         list?.map { item ->
                             PostItem.fromReelsResponseDtoToPostItem(item)
                         } ?: emptyList()
@@ -194,7 +193,7 @@ class HomeFragment : Fragment() {
         // FOLLOWERS LIST OBSERVER
         authViewModel.followerIds.observe(viewLifecycleOwner) { followerIds ->
             followerIds?.let {
-                postAdapterTest.updateFollowerIds(it)
+                postAdapter.updateFollowerIds(it)
             }
         }
 
@@ -243,7 +242,7 @@ class HomeFragment : Fragment() {
 
     private fun setupPostsTestAdapter() {
         viewLifecycleOwner.lifecycleScope.launch {
-            postAdapterTest = PostAdapterTest(
+            postAdapter = PostAdapter(
                 createZoomyBuilder = { Zoomy.Builder(requireActivity()) },
                 loggedInUserId = loggedInUserId,
                 items = emptyList(),
@@ -319,10 +318,10 @@ class HomeFragment : Fragment() {
                     // FullScreenImageDialogFragment.newInstance(imageUrl).show(childFragmentManager, "full_screen_image")
                 }
             )
-            binding.postsRecyclerView.adapter = postAdapterTest
+            binding.postsRecyclerView.adapter = postAdapter
             val postAdapterLayoutManager = LinearLayoutManager(requireContext())
             binding.postsRecyclerView.apply {
-                adapter = postAdapterTest
+                adapter = postAdapter
                 layoutManager = postAdapterLayoutManager
             }
 

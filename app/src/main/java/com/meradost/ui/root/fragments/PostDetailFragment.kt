@@ -57,7 +57,7 @@ class PostDetailFragment : Fragment() {
     @Inject
     lateinit var imageLoader: ImageLoader
 
-    private lateinit var playerPool: ExoPlayerManager<Int>
+    private lateinit var playerPool: ExoPlayerManager<String>
 
     @Inject
     @TimeAgoFormatter

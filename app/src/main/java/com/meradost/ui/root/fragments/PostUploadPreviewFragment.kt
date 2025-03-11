@@ -37,7 +37,7 @@ class PostUploadPreviewFragment : Fragment() {
     lateinit var imageLoader: ImageLoader
 
     // EXOPLAYER MANAGER
-    private lateinit var playerPool: ExoPlayerManager<Int>
+    private lateinit var playerPool: ExoPlayerManager<String>
 
     // POST UPLOAD PREVIEW ADAPTER
     private lateinit var postUploadPreviewAdapter: PostUploadPreviewAdapter
