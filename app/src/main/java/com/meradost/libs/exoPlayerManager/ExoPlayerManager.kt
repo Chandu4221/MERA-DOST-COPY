@@ -173,6 +173,7 @@ class ExoPlayerManager<T>(
     private fun createNewPlayer(): ExoPlayer {
         return ExoPlayer.Builder(context).build().apply {
             repeatMode = Player.REPEAT_MODE_ONE
+            volume = if (isMuted) 0f else 1f
         }
     }
 

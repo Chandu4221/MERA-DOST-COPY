@@ -61,8 +61,8 @@ class PostAdapter(
                             // IF POST VIEW HOLDER IS VISIBLE 70%
                             val isVisible = isViewAtLeastPercentVisible(child, visibilityThreshold)
                             val childViewHolder = viewHolder.getChildViewHolder()
-                            Log.d(TAG, "IS VISIBLE $isVisible $position $childViewHolder ")
-                            Log.d(TAG, "POOL LOGS\n${playerPool.logStats()}")
+                            // Log.d(TAG, "IS VISIBLE $isVisible $position $childViewHolder ")
+                            // Log.d(TAG, "POOL LOGS\n${playerPool.logStats()}")
                             if (isVisible) {
                                 when (childViewHolder) {
                                     is PostContentAdapter.PostContentImageViewHolder -> {}
@@ -96,35 +96,8 @@ class PostAdapter(
             return visibleHeight / viewHeight >= percent
         }
 
-        override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-            super.onScrolled(recyclerView, dx, dy)
-            // checkVisibleItems(recyclerView)
-        }
-
         override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
             super.onScrollStateChanged(recyclerView, newState)
-            /**********
-            // LAYOUT MANAGER
-            val layoutManager = recyclerView.layoutManager as? LinearLayoutManager
-            // FULLY VISIBLE ITEM
-            // FIRST COMPLETE VISIBLE ITEM
-            val firstVisibleItemPosition =
-            layoutManager?.findFirstCompletelyVisibleItemPosition()
-            val lastVisibleItemPosition =
-            layoutManager?.findLastCompletelyVisibleItemPosition()
-            val totalItemCount = recyclerView.layoutManager?.itemCount
-            if (firstVisibleItemPosition == lastVisibleItemPosition && firstVisibleItemPosition != RecyclerView.NO_POSITION) {
-            firstVisibleItemPosition?.let { firstVisibleItemPos ->
-            // GET VIEW HOLDER AT THE VISIBLE ITEM POSITION
-            // GET VIEW HOLDER AT THE VISIBLE ITEM POSITION
-            val viewHolder =
-            recyclerView.findViewHolderForAdapterPosition(firstVisibleItemPos)
-            when (viewHolder) {
-            is PostViewHolder -> {}
-            }
-            }
-            }
-             ************/
             when (newState) {
                 RecyclerView.SCROLL_STATE_IDLE -> {
                     checkVisibleItems(recyclerView)
@@ -164,7 +137,6 @@ class PostAdapter(
                     LinearLayoutManager.HORIZONTAL,
                     false
                 )
-            updateActiveItem(0)
 
             // ADD SCROLL LISTENER
             binding.postContentRecyclerView.addOnScrollListener(object :
@@ -178,7 +150,7 @@ class PostAdapter(
                         val layoutManager = recyclerView.layoutManager as LinearLayoutManager
                         val visiblePosition = layoutManager.findFirstCompletelyVisibleItemPosition()
                         if (visiblePosition != RecyclerView.NO_POSITION) {
-                            updateActiveItem(visiblePosition)
+                            updateActiveItem(position = visiblePosition)
                         }
                     }
                 }
@@ -186,23 +158,29 @@ class PostAdapter(
         }
 
         // FUNCTION TO UPDATE THE ACTIVE ITEM
-        private fun updateActiveItem(position: Int) {
-            if (contentAdapter.itemCount > 1) {
+        fun updateActiveItem(position: Int) {
+            val item = items[bindingAdapterPosition]
+            val contentItemsSize = item.content.size
+            // contentAdapter.itemCount > 1
+            // contentAdapter.itemCount
+            if (contentItemsSize > 1) {
                 binding.postCounter.visibility = View.VISIBLE
-                binding.postCounter.text = "${position + 1}/${contentAdapter.itemCount}"
+                binding.postCounter.text = "${position + 1}/${contentItemsSize}"
             } else {
                 binding.postCounter.visibility = View.GONE
             }
         }
 
         fun bindContentAdapter(postItem: PostItem) {
+            Log.d(TAG, "POST ITEM ${postItem.content}")
             contentAdapter.updateContent(newItems = postItem.content)
+            updateActiveItem(position = 0)
         }
 
         // COMPLETE VISIBLE ITEM
         fun completeVisibleItem(position: Int) {
-            Log.d(TAG, "COMPLETE_VISIBLE_POST_VIEW_HOLDER $position ")
-            Log.d(TAG, "BINDING_ADAPTER_POSITION $bindingAdapterPosition  ")
+            // Log.d(TAG, "COMPLETE_VISIBLE_POST_VIEW_HOLDER $position ")
+            // Log.d(TAG, "BINDING_ADAPTER_POSITION $bindingAdapterPosition  ")
             // RELEASE THE ACTIVE PLAYER WHEN IMAGE HOLDER IS ATTACHED
         }
 
@@ -347,39 +325,6 @@ class PostAdapter(
         holder.binding.unfollowUserBtn.setOnClickListener {
             onUnFollowClick(items[position])
         }
-
-        /***********
-        // SHOW MUTE / UN MUTE ICON INITIALLY
-        if (isPlayerMuted) {
-            holder.binding.mutePlayerBtn.visibility = View.GONE
-            holder.binding.unMutePlayerBtn.visibility = View.VISIBLE
-        }
-        else{
-            holder.binding.mutePlayerBtn.visibility = View.VISIBLE
-            holder.binding.unMutePlayerBtn.visibility = View.GONE
-        }
-
-        // MUTE CLICK LISTENER
-        holder.binding.mutePlayerBtn.setOnClickListener {
-            isPlayerMuted = !isPlayerMuted
-            if (isPlayerMuted) {
-                holder.binding.mutePlayerBtn.visibility = View.GONE
-                holder.binding.unMutePlayerBtn.visibility = View.VISIBLE
-                playerPool.muteAllPlayers()
-            }
-        }
-
-        // UN MUTE CLICK LISTENER
-        holder.binding.unMutePlayerBtn.setOnClickListener {
-            isPlayerMuted = !isPlayerMuted
-            if (!isPlayerMuted) {
-                holder.binding.mutePlayerBtn.visibility = View.VISIBLE
-                holder.binding.unMutePlayerBtn.visibility = View.GONE
-                playerPool.unMuteAllPlayers()
-            }
-        }
-        ************/
-
     }
 
     override fun getItemCount(): Int {
@@ -401,7 +346,7 @@ class PostAdapter(
         val parentPosition = holder.bindingAdapterPosition
         val childViewHolder = holder.getChildViewHolder()
         val childPosition = childViewHolder?.bindingAdapterPosition
-        Log.d(TAG, "onViewAttachedToWindow: PARENT_POS $parentPosition CHILD_POS $childPosition")
+        //  Log.d(TAG, "onViewAttachedToWindow: PARENT_POS $parentPosition CHILD_POS $childPosition")
         when (childViewHolder) {
             is PostContentAdapter.PostContentImageViewHolder -> {}
             is PostContentAdapter.PostContentVideoViewHolder -> {
@@ -415,7 +360,7 @@ class PostAdapter(
         val parentPosition = holder.bindingAdapterPosition
         val childViewHolder = holder.getChildViewHolder()
         val childPosition = childViewHolder?.bindingAdapterPosition
-        Log.d(TAG, "onViewAttachedToWindow: PARENT_POS $parentPosition CHILD_POS $childPosition")
+        //  Log.d(TAG, "onViewAttachedToWindow: PARENT_POS $parentPosition CHILD_POS $childPosition")
         when (childViewHolder) {
             is PostContentAdapter.PostContentImageViewHolder -> {}
             is PostContentAdapter.PostContentVideoViewHolder -> {

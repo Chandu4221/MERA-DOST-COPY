@@ -113,6 +113,7 @@ class PostContentAdapter(
             playerPool.setMuteStateListener { isMuted ->
                 updateMuteButtonVisibility()
             }
+            updateMuteButtonVisibility()
         }
 
         private val handler = Handler(Looper.getMainLooper())
@@ -162,6 +163,7 @@ class PostContentAdapter(
 
         private fun updateMuteButtonVisibility() {
             val isMuted = playerPool.isMuted()
+            Log.d(TAG, "MUTED $isMuted")
             binding.mutePlayerBtn.visibility = if (isMuted) View.GONE else View.VISIBLE
             binding.unMutePlayerBtn.visibility = if (isMuted) View.VISIBLE else View.GONE
         }
