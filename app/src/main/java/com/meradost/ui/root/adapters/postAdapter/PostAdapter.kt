@@ -348,6 +348,37 @@ class PostAdapter(
             onUnFollowClick(items[position])
         }
 
+        /***********
+        // SHOW MUTE / UN MUTE ICON INITIALLY
+        if (isPlayerMuted) {
+            holder.binding.mutePlayerBtn.visibility = View.GONE
+            holder.binding.unMutePlayerBtn.visibility = View.VISIBLE
+        }
+        else{
+            holder.binding.mutePlayerBtn.visibility = View.VISIBLE
+            holder.binding.unMutePlayerBtn.visibility = View.GONE
+        }
+
+        // MUTE CLICK LISTENER
+        holder.binding.mutePlayerBtn.setOnClickListener {
+            isPlayerMuted = !isPlayerMuted
+            if (isPlayerMuted) {
+                holder.binding.mutePlayerBtn.visibility = View.GONE
+                holder.binding.unMutePlayerBtn.visibility = View.VISIBLE
+                playerPool.muteAllPlayers()
+            }
+        }
+
+        // UN MUTE CLICK LISTENER
+        holder.binding.unMutePlayerBtn.setOnClickListener {
+            isPlayerMuted = !isPlayerMuted
+            if (!isPlayerMuted) {
+                holder.binding.mutePlayerBtn.visibility = View.VISIBLE
+                holder.binding.unMutePlayerBtn.visibility = View.GONE
+                playerPool.unMuteAllPlayers()
+            }
+        }
+        ************/
 
     }
 

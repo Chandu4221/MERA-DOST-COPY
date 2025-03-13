@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="300dp">
@@ -17,7 +18,8 @@
         android:layout_height="wrap_content"
         android:layout_alignParentEnd="true"
         android:layout_alignParentBottom="true"
-        android:layout_margin="8dp"
+        android:layout_marginEnd="@dimen/_4dp"
+        android:layout_marginBottom="@dimen/_2dp"
         android:shadowColor="#FF000000"
         android:shadowDx="2"
         android:shadowDy="2"
@@ -25,4 +27,53 @@
         android:textColor="@android:color/white"
         android:textStyle="bold"
         tools:text="00:00" />
+
+    <!-- MUTE PLAYER BUTTON -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/mute_player_btn"
+        style="@style/Widget.Material3.Button.IconButton"
+        android:layout_width="@dimen/_24dp"
+        android:layout_height="@dimen/_24dp"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentBottom="true"
+        android:layout_marginEnd="@dimen/_4dp"
+        android:layout_marginBottom="@dimen/_24dp"
+        android:insetLeft="0dp"
+        android:insetTop="0dp"
+        android:insetRight="0dp"
+        android:insetBottom="0dp"
+        android:padding="1dp"
+        android:visibility="gone"
+        app:backgroundTint="?attr/colorOnSurface"
+        app:cornerRadius="@dimen/_32dp"
+        app:icon="@drawable/outline_volume_up_24"
+        app:iconGravity="textTop"
+        app:iconPadding="0dp"
+        app:iconSize="14dp"
+        app:iconTint="?attr/colorSurface"
+        tools:visibility="visible" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/un_mute_player_btn"
+        style="@style/Widget.Material3.Button.IconButton"
+        android:layout_width="@dimen/_24dp"
+        android:layout_height="@dimen/_24dp"
+        android:layout_alignParentEnd="true"
+        android:layout_alignParentBottom="true"
+        android:layout_marginEnd="@dimen/_4dp"
+        android:layout_marginBottom="@dimen/_24dp"
+        android:insetLeft="0dp"
+        android:insetTop="0dp"
+        android:insetRight="0dp"
+        android:insetBottom="0dp"
+        android:padding="1dp"
+        android:visibility="gone"
+        app:backgroundTint="?attr/colorOnSurface"
+        app:cornerRadius="@dimen/_32dp"
+        app:icon="@drawable/baseline_volume_off_24"
+        app:iconGravity="textTop"
+        app:iconPadding="0dp"
+        app:iconSize="14dp"
+        app:iconTint="?attr/colorSurface" />
+
 </RelativeLayout>

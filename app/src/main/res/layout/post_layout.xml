@@ -80,7 +80,7 @@
                 android:layout_alignParentTop="true"
                 android:layout_alignParentEnd="true"
                 android:layout_alignParentBottom="true"
-                tools:listitem="@layout/post_content_image_layout" />
+                tools:listitem="@layout/post_content_video_layout" />
 
             <!--  POST COUNTER -->
             <TextView
@@ -113,9 +113,9 @@
                 android:id="@+id/post_like"
                 style="?attr/materialIconButtonStyle"
                 android:layout_width="wrap_content"
-                android:minHeight="0dp"
-                android:minWidth="0dp"
                 android:layout_height="wrap_content"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
                 app:icon="@drawable/outline_favorite_border_24"
                 app:iconSize="@dimen/_24dp"
                 app:iconTint="?attr/colorOnSurface" />

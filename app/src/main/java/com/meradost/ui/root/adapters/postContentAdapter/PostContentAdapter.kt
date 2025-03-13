@@ -101,6 +101,18 @@ class PostContentAdapter(
         init {
             // INITIALIZE PLAYER VIEW WITH NO CONTROLS
             binding.playerView.useController = false
+            // MUTE CLICK LISTENER
+            binding.mutePlayerBtn.setOnClickListener {
+                playerPool.muteAllPlayers()
+            }
+            // UN MUTE CLICK LISTENER
+            binding.unMutePlayerBtn.setOnClickListener {
+                playerPool.unMuteAllPlayers()
+            }
+            // MUTE STATE LISTENER
+            playerPool.setMuteStateListener { isMuted ->
+                updateMuteButtonVisibility()
+            }
         }
 
         private val handler = Handler(Looper.getMainLooper())
@@ -148,6 +160,12 @@ class PostContentAdapter(
             exoPlayer = null
         }
 
+        private fun updateMuteButtonVisibility() {
+            val isMuted = playerPool.isMuted()
+            binding.mutePlayerBtn.visibility = if (isMuted) View.GONE else View.VISIBLE
+            binding.unMutePlayerBtn.visibility = if (isMuted) View.VISIBLE else View.GONE
+        }
+
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -189,7 +207,6 @@ class PostContentAdapter(
                 // IF IT IS VIDEO THEN PARENT RECYCLER VIEW TAKES CARE OF BINDING AND UNBINDING
                 // BASED ON VISIBILITY
                 val viewHolder = holder as PostContentVideoViewHolder
-                //  viewHolder.bindPlayer(position = position)
             }
         }
     }

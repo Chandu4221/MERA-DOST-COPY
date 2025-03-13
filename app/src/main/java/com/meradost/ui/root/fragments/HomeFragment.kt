@@ -223,6 +223,11 @@ class HomeFragment : Fragment() {
         }
     }
 
+    override fun onStop() {
+        super.onStop()
+        playerPool.pauseAllPlayers()
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         playerPool.releaseAllPlayers()
