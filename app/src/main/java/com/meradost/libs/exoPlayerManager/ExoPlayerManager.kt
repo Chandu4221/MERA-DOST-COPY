@@ -10,12 +10,11 @@ class ExoPlayerManager<T>(
     private val poolSize: Int = 3,
     private val maxPoolSize: Int = 5
 ) {
-    private val availablePlayers = ArrayDeque<ExoPlayer>(poolSize)
-    private val assignedPlayers = HashMap<T, ExoPlayer>()
+    private val availablePlayers = ArrayDeque<ExoPlayerWrapper>(poolSize)
+    val assignedPlayers = HashMap<T, ExoPlayerWrapper>()
     private var isReleased = false
 
-    private var isMuted = false
-    private var muteStateListener: ((Boolean) -> Unit)? = null
+    private var areAllPlayersMuted = false
 
     private val availablePlayerCount: Int
         get() = availablePlayers.size
@@ -34,49 +33,47 @@ class ExoPlayerManager<T>(
         }
     }
 
-    fun setMuteStateListener(listener: (Boolean) -> Unit) {
-        muteStateListener = listener
-        muteStateListener?.invoke(isMuted)
+    // Note: This is a global listener for the manager, not per-player
+    fun setPlayerMuteStateListener(id: T, listener: (Boolean) -> Unit) {
+        assignedPlayers[id]?.muteStateListener = listener
+        assignedPlayers[id]?.muteStateListener?.invoke(assignedPlayers[id]?.isMuted ?: false)
     }
 
-    fun isMuted(): Boolean = isMuted
+    fun isPlayerMuted(id: T): Boolean = assignedPlayers[id]?.isMuted ?: false
+
+    fun areAllPlayersMuted(): Boolean = areAllPlayersMuted
 
     @Synchronized
     fun pool(id: T, mediaItem: MediaItem): ExoPlayer {
-        if (isReleased) {
-            throw IllegalStateException("Pool is released")
-        }
-        // IF ALREADY ASSIGNED, RETURN THE PLAYER
-        assignedPlayers[id]?.let { return it }
+        if (isReleased) throw IllegalStateException("Pool is released")
+        assignedPlayers[id]?.let { return it.player }
 
-        // ACQUIRE PLAYER FROM THE POOL
-        val player = getReusablePlayer() ?: acquireNewPlayer()
-        assignedPlayers[id] = player
+        val playerWrapper = getReusablePlayer() ?: acquireNewPlayer()
+        assignedPlayers[id] = playerWrapper
 
-        player.apply {
+        playerWrapper.apply {
             setMediaItem(mediaItem)
             prepare()
         }
-
-        return player
+        return playerWrapper.player
     }
 
     @Synchronized
     fun releaseResource(id: T) {
         if (isReleased) return
-
-        assignedPlayers.remove(id)?.let { player ->
-            player.apply {
+        assignedPlayers.remove(id)?.let { playerWrapper ->
+            playerWrapper.apply {
                 stop()
                 clearMediaItems()
                 seekTo(0)
                 playWhenReady = false
             }
             if (availablePlayers.size < maxPoolSize) {
-                availablePlayers.add(player)
+                availablePlayers.add(playerWrapper)
             } else {
-                player.release()
+                playerWrapper.release()
             }
+            updateAreAllPlayersMuted() // Update global state after release
         }
     }
 
@@ -88,79 +85,57 @@ class ExoPlayerManager<T>(
         availablePlayers.forEach { it.release() }
         assignedPlayers.clear()
         availablePlayers.clear()
+        areAllPlayersMuted = false // Reset since no players remain
     }
 
-    // NEW FUNCTION TO PAUSE ALL ACTIVE PLAYERS
     @Synchronized
     fun pauseAllPlayers() {
         if (isReleased) return
-
-        // Pause all assigned players
-        assignedPlayers.values.forEach { player ->
-            if (player.isPlaying) {
-                player.pause()
+        assignedPlayers.values.forEach { playerWrapper ->
+            if (playerWrapper.isPlaying) {
+                playerWrapper.player.pause()
             }
         }
-
-        // Pause any available players that might be playing
-        availablePlayers.forEach { player ->
-            if (player.isPlaying) {
-                player.pause()
+        availablePlayers.forEach { playerWrapper ->
+            if (playerWrapper.isPlaying) {
+                playerWrapper.player.pause()
             }
         }
     }
 
-    // NEW FUNCTION TO MUTE ALL ACTIVE PLAYERS
     @Synchronized
     fun muteAllPlayers() {
         if (isReleased) return
-
-        // MUTE ALL ASSIGNED PLAYERS
-        assignedPlayers.values.forEach { player ->
-            player.volume = 0f  // 0f is muted, 1f is full volume
+        areAllPlayersMuted = true // Update global state
+        assignedPlayers.values.forEach { playerWrapper ->
+            playerWrapper.volume = 0f
+            playerWrapper.muteStateListener?.invoke(true)
         }
-
-        // MUTE ANY AVAILABLE PLAYERS
-        availablePlayers.forEach { player ->
-            player.volume = 0f
+        availablePlayers.forEach { playerWrapper ->
+            playerWrapper.volume = 0f
         }
-
-        // SET IS MUTED STATUS
-        isMuted = true
-
-        // INVOKE THE LISTENER
-        muteStateListener?.invoke(isMuted)
     }
 
-    // NEW FUNCTION TO UN MUTE ALL ACTIVE PLAYERS
     @Synchronized
     fun unMuteAllPlayers() {
         if (isReleased) return
-
-        // UN MUTE ALL ASSIGNED PLAYERS
-        assignedPlayers.values.forEach { player ->
-            player.volume = 1f  // Restore to full volume
+        areAllPlayersMuted = false // Update global state
+        assignedPlayers.values.forEach { playerWrapper ->
+            playerWrapper.volume = 1f
+            playerWrapper.muteStateListener?.invoke(false)
         }
-
-        // UN MUTED ANY AVAILABLE PLAYERS
-        availablePlayers.forEach { player ->
-            player.volume = 1f
+        availablePlayers.forEach { playerWrapper ->
+            playerWrapper.volume = 1f
         }
-
-        // UN SET IS MUTED STATE
-        isMuted = false
-
-        // INVOKE THE LISTENER
-        muteStateListener?.invoke(isMuted)
     }
 
-    private fun getReusablePlayer(): ExoPlayer? {
+    private fun getReusablePlayer(): ExoPlayerWrapper? {
         return availablePlayers.firstOrNull { !it.isPlaying }?.also {
             availablePlayers.remove(it)
         }
     }
 
-    private fun acquireNewPlayer(): ExoPlayer {
+    private fun acquireNewPlayer(): ExoPlayerWrapper {
         return availablePlayers.removeFirstOrNull() ?: run {
             if (assignedPlayers.size + availablePlayers.size < maxPoolSize) {
                 createNewPlayer()
@@ -170,11 +145,48 @@ class ExoPlayerManager<T>(
         }
     }
 
-    private fun createNewPlayer(): ExoPlayer {
-        return ExoPlayer.Builder(context).build().apply {
+    private fun createNewPlayer(muteStateListener: (Boolean) -> Unit = {}): ExoPlayerWrapper {
+        val exoPlayer = ExoPlayer.Builder(context).build().apply {
             repeatMode = Player.REPEAT_MODE_ONE
-            volume = if (isMuted) 0f else 1f
+            volume = if (areAllPlayersMuted) 0f else 1f // Use global state for new players
         }
+        return object : ExoPlayerWrapper {
+            override var player: ExoPlayer = exoPlayer
+            override var muteStateListener: ((Boolean) -> Unit)? = muteStateListener
+            override var volume: Float
+                get() = player.volume
+                set(value) {
+                    player.volume = value
+                    updateAreAllPlayersMuted() // Update global state when volume changes
+                }
+            override val isMuted: Boolean
+                get() = volume == 0f
+
+            override fun setMediaItem(mediaItem: MediaItem) = player.setMediaItem(mediaItem)
+            override fun prepare() = player.prepare()
+            override fun stop() = player.stop()
+            override fun clearMediaItems() = player.clearMediaItems()
+            override fun seekTo(positionMs: Long) = player.seekTo(positionMs)
+            override fun release() = player.release()
+            override val isPlaying: Boolean
+                get() = player.isPlaying
+            override var playWhenReady: Boolean
+                get() = player.playWhenReady
+                set(value) {
+                    player.playWhenReady = value
+                }
+            override var repeatMode: Int
+                get() = player.repeatMode
+                set(value) {
+                    player.repeatMode = value
+                }
+        }
+    }
+
+    // Helper to update areAllPlayersMuted based on current player states
+    private fun updateAreAllPlayersMuted() {
+        val allPlayers = assignedPlayers.values + availablePlayers
+        areAllPlayersMuted = allPlayers.isNotEmpty() && allPlayers.all { it.isMuted }
     }
 
     // LOG STATS
