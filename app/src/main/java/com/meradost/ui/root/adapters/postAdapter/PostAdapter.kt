@@ -41,10 +41,11 @@ class PostAdapter(
     private val onAuthorNameClick: (PostItem) -> Unit = {},
     private val onAuthorImageClick: (PostItem) -> Unit = {},
     private val onViewAllCommentsClick: (PostItem) -> Unit = {},
-    private val onImageClick: (PostContent.Image) -> Unit = {}
+    private val onImageClick: (PostContent.Image) -> Unit = {},
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     // TAG
     private val TAG = this::class.java.simpleName
+    private val DOUBLE_CLICK_TIME_DELTA = 300L // 300ms window for double click
 
     // SCROLL LISTENER
     private val postAdapterScrollListener = object : RecyclerView.OnScrollListener() {
@@ -121,8 +122,7 @@ class PostAdapter(
             createZoomyBuilder = createZoomyBuilder,
             items = emptyList(),
             imageLoader = imageLoader,
-            onImageClick = onImageClick,
-            playerPool = playerPool
+            playerPool = playerPool,
         )
 
         init {

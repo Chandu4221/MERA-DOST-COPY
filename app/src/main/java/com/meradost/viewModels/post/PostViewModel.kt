@@ -1,10 +1,12 @@
 package com.meradost.viewModels.post
 
+import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.meradost.data.models.login.LoginResDto
 import com.meradost.data.remote.dto.common.UserResDto
 import com.meradost.data.remote.dto.postReel.PostReelErrorResDto
 import com.meradost.data.remote.utils.NetworkResponse
@@ -34,6 +36,20 @@ class PostViewModel @Inject constructor(
 
     fun clearPickedMedia() {
         _pickedUpMediaItems.value = emptyList()
+    }
+
+    // New function to update a specific item after cropping
+    fun updateCroppedMediaItem(originalItemId: String, newUri: Uri) {
+        val currentItems = _pickedUpMediaItems.value.orEmpty()
+        val updatedItems = currentItems.map { item ->
+            if (item.id == originalItemId) {
+                item.copy(uri = newUri)
+            } else {
+                item
+            }
+        }
+        _pickedUpMediaItems.value = updatedItems
+        Log.d(TAG, "UPDATED ITEMS: $updatedItems")
     }
 
 

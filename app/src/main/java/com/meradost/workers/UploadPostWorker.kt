@@ -48,17 +48,8 @@ class UploadPostWorker @AssistedInject constructor(
         val peopleTagSelectedUserIds =
             inputData.getIntArray(AppConstants.PEOPLE_TAG_SELECTED_USER_IDS) ?: intArrayOf()
         val date = System.currentTimeMillis().toString()
-        // Add other inputs as needed
 
         try {
-//            val imageParts = files.map { file ->
-//                MultipartBody.Part.createFormData(
-//                    "image",
-//                    file.name,
-//                    file.asRequestBody("image/*".toMediaTypeOrNull())
-//                )
-//            }
-
             val mediaParts = mediaUris.mapNotNull { uri ->
                 val file = getFileFromUri(uri)
 

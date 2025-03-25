@@ -18,7 +18,8 @@ import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 class PostUploadPreviewAdapter(
     private var items: List<PostUploadItem>,
     private val imageLoader: ImageLoader,
-    private val playerPool: ExoPlayerManager<String>
+    private val playerPool: ExoPlayerManager<String>,
+    private val onImageClick: (item: PostUploadItem) -> Unit = {}
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val TAG = this::class.java.simpleName
@@ -109,6 +110,12 @@ class PostUploadPreviewAdapter(
             imageLoader.loadImage(item.uri.toString(), binding.postImagePreview)
             binding.postImagePreview.visibility = View.VISIBLE
             binding.postVideoPreview.visibility = View.GONE
+
+            // ON IMAGE CLICK
+            binding.postImagePreview.setOnClickListener {
+                onImageClick(item)
+            }
+
         }
 
         fun pausePlayback() {

@@ -4,7 +4,9 @@ import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import android.view.GestureDetector
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.media3.common.MediaItem
@@ -24,7 +26,6 @@ class PostContentAdapter(
     private var items: List<PostContent>,
     private val imageLoader: ImageLoader,
     private val playerPool: ExoPlayerManager<String>,
-    private val onImageClick: (PostContent.Image) -> Unit = {},
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     // TAG
     private val TAG = this::class.java.simpleName
@@ -76,6 +77,13 @@ class PostContentAdapter(
     inner class PostContentImageViewHolder(val binding: PostContentImageLayoutBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
+        private val gestureDetector = GestureDetector(binding.root.context,
+            object : GestureDetector.SimpleOnGestureListener() {
+                override fun onDoubleTap(e: MotionEvent): Boolean {
+                    return super.onDoubleTap(e)
+                }
+            })
+
         fun bind(position: Int) {
             val item = items[position] as PostContent.Image
             // CREATE IMAGE URL
@@ -85,9 +93,10 @@ class PostContentAdapter(
             imageLoader.loadImage(imageUrl, binding.postImage)
             // REGISTER THE ZOOMY BUILDER
             createZoomyBuilder().target(binding.postImage).register()
-            // SETUP CLICK LISTENER
-            binding.postImage.setOnClickListener {
-                onImageClick(item)
+            // SETUP DOUBLE CLICK LISTENER
+            binding.postImage.setOnTouchListener { _, event ->
+                gestureDetector.onTouchEvent(event)
+                true
             }
         }
     }
@@ -97,9 +106,12 @@ class PostContentAdapter(
         RecyclerView.ViewHolder(binding.root) {
 
         private var playerWrapper: ExoPlayerWrapper? = null
-        private val mutePlayerListener: (Boolean) -> Unit = {
-
-        }
+        private val gestureDetector = GestureDetector(binding.root.context,
+            object : GestureDetector.SimpleOnGestureListener() {
+                override fun onDoubleTap(e: MotionEvent): Boolean {
+                    return super.onDoubleTap(e)
+                }
+            })
 
         init {
             // INITIALIZE PLAYER VIEW WITH NO CONTROLS
@@ -115,6 +127,12 @@ class PostContentAdapter(
                 updateMuteButtonVisibility()
             }
             updateMuteButtonVisibility()
+
+            // SETUP DOUBLE TAP LISTENER
+            binding.playerView.setOnTouchListener { _, event ->
+                gestureDetector.onTouchEvent(event)
+                true
+            }
         }
 
         private val handler = Handler(Looper.getMainLooper())

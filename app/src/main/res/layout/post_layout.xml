@@ -68,6 +68,7 @@
         </LinearLayout>
         <!-- POST CONTENT -->
         <RelativeLayout
+            android:id="@+id/post_content_holder"
             android:layout_width="match_parent"
             android:layout_height="300dp">
             <!-- THIS IMAGE RECYCLER VIEW IS ADJUSTED BASED ON  IMAGE HEIGHT DISPLAYED , DO NOT MODIFY -->

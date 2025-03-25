@@ -1,11 +1,15 @@
 package com.meradost.ui.root.fragments
 
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.FileProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -17,10 +21,13 @@ import androidx.recyclerview.widget.RecyclerView
 import com.meradost.databinding.FragmentPostUploadPreviewBinding
 import com.meradost.libs.exoPlayerManager.ExoPlayerManager
 import com.meradost.libs.imageLoader.ImageLoader
+import com.meradost.ui.root.adapters.postUploadPreviewAdapter.PostUploadItem
 import com.meradost.ui.root.adapters.postUploadPreviewAdapter.PostUploadPreviewAdapter
 import com.meradost.ui.utils.percentOf
 import com.meradost.viewModels.post.PostViewModel
+import com.yalantis.ucrop.UCrop
 import dagger.hilt.android.AndroidEntryPoint
+import java.io.File
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -44,6 +51,46 @@ class PostUploadPreviewFragment : Fragment() {
 
     // POST VIEW MODEL
     private val postViewModel: PostViewModel by activityViewModels()
+
+    // Track the clicked item's ID
+    private var clickedItemId: String? = null
+
+    // CROP IMAGE LAUNCHER
+    private val cropImageLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            when (result.resultCode) {
+                AppCompatActivity.RESULT_OK -> {
+                    result.data?.let { data ->
+                        val resultUri = UCrop.getOutput(data)
+                        resultUri?.let { fileUri ->
+                            val file = File(fileUri.path!!)
+                            val contentUri = FileProvider.getUriForFile(
+                                requireContext(),
+                                "${requireContext().packageName}.provider",
+                                file
+                            )
+                            Log.d(TAG, "Converted to content URI: $contentUri")
+
+                            val clickedItem =
+                                postViewModel.pickedUpMediaItems.value?.find { it.id == clickedItemId }
+                            clickedItem?.let { item ->
+                                postViewModel.updateCroppedMediaItem(item.id, contentUri)
+                            }
+                        }
+
+                    }
+
+                }
+
+                UCrop.RESULT_ERROR -> {
+                    result.data?.let { data ->
+                        val cropError = UCrop.getError(data)
+                        Log.e(TAG, "Crop error: $cropError")
+                        Toast.makeText(context, "Error cropping image", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        }
 
 
     override fun onCreateView(
@@ -97,7 +144,10 @@ class PostUploadPreviewFragment : Fragment() {
         postUploadPreviewAdapter = PostUploadPreviewAdapter(
             items = emptyList(),
             imageLoader = imageLoader,
-            playerPool = playerPool
+            playerPool = playerPool,
+            onImageClick = {
+                startImageCrop(it)
+            }
         )
         val previewLayoutManager = object : LinearLayoutManager(context, HORIZONTAL, false) {
             override fun checkLayoutParams(lp: RecyclerView.LayoutParams): Boolean {
@@ -115,5 +165,24 @@ class PostUploadPreviewFragment : Fragment() {
         }
     }
 
+
+    // Function to start cropping
+    fun startImageCrop(item: PostUploadItem) {
+        Log.d(TAG, "startImageCrop ${item.id}")
+        clickedItemId = item.id
+        val sourceUri = item.uri
+        val imagesDir = File(requireContext().cacheDir, "images")
+        imagesDir.mkdirs()
+        val destinationFile = File(imagesDir, "cropped_${System.currentTimeMillis()}.jpg")
+        val destinationUri = Uri.fromFile(destinationFile)
+
+        val intent = UCrop.of(sourceUri, destinationUri)
+            .withAspectRatio(1f, 1f) // Optional: set desired aspect ratio
+            .withMaxResultSize(1080, 1080) // Optional: set max size
+            .getIntent(requireContext())
+
+        // Launch the cropping activity using the launcher
+        cropImageLauncher.launch(intent)
+    }
 
 }

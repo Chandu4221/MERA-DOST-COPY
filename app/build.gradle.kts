@@ -185,6 +185,9 @@ dependencies {
     implementation(libs.androidx.hilt.work)
     kapt(libs.androidx.hilt.compiler)
 
+    // === Y ===
+    implementation("com.github.yalantis:ucrop:2.2.9")
+
 
     // LEAK CANARY
     // debugImplementation(libs.leakcanary.android)
