@@ -19,11 +19,11 @@ sealed class PostContent(val postType: PostType) : Identifiable {
 
     data class Image(
         val imageUrl: String,
-        override val id: String = UUID.randomUUID().toString()
+        override val id: String = UUID.randomUUID().toString(),
     ) : PostContent(postType = PostType.IMAGE), Identifiable
 
     data class Video(
         val videoUrl: String,
-        override val id: String = UUID.randomUUID().toString()
+        override val id: String = UUID.randomUUID().toString(),
     ) : PostContent(postType = PostType.VIDEO), Identifiable
 }

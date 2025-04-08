@@ -3,8 +3,9 @@ package com.meradost.ui.root.adapters.postAdapter
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Rect
-import android.util.Log
+import android.view.GestureDetector
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -17,7 +18,6 @@ import com.meradost.R
 import com.meradost.databinding.PostLayoutBinding
 import com.meradost.libs.exoPlayerManager.ExoPlayerManager
 import com.meradost.libs.imageLoader.ImageLoader
-import com.meradost.ui.root.adapters.postContentAdapter.PostContent
 import com.meradost.ui.root.adapters.postContentAdapter.PostContentAdapter
 import com.meradost.ui.utils.createInitialsDrawable
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
@@ -41,11 +41,9 @@ class PostAdapter(
     private val onAuthorNameClick: (PostItem) -> Unit = {},
     private val onAuthorImageClick: (PostItem) -> Unit = {},
     private val onViewAllCommentsClick: (PostItem) -> Unit = {},
-    private val onImageClick: (PostContent.Image) -> Unit = {},
 ) : RecyclerView.Adapter<PostAdapter.PostViewHolder>() {
     // TAG
     private val TAG = this::class.java.simpleName
-    private val DOUBLE_CLICK_TIME_DELTA = 300L // 300ms window for double click
 
     // SCROLL LISTENER
     private val postAdapterScrollListener = object : RecyclerView.OnScrollListener() {
@@ -115,7 +113,6 @@ class PostAdapter(
 
     inner class PostViewHolder(val binding: PostLayoutBinding) :
         RecyclerView.ViewHolder(binding.root) {
-        // TRACK THE ACTIVE ITEM
 
         // INITIALIZE THE CONTENT ADAPTER
         private var contentAdapter: PostContentAdapter = PostContentAdapter(
@@ -123,6 +120,20 @@ class PostAdapter(
             items = emptyList(),
             imageLoader = imageLoader,
             playerPool = playerPool,
+            onDoubleTap = {
+                // This will be called when double tapped on content
+                val position = bindingAdapterPosition
+                if (position != RecyclerView.NO_POSITION) {
+                    val item = items[position]
+                    onLikeClick(item)
+                    // Optimistic UI update
+                    val updatedItem = item.copy(
+                        isLiked = !item.isLiked,
+                        likeCount = if (item.isLiked) item.likeCount - 1 else item.likeCount + 1
+                    )
+                    updatePostItem(updatedItem, LIKE_UPDATE_PAYLOAD)
+                }
+            }
         )
 
         init {
@@ -172,7 +183,7 @@ class PostAdapter(
         }
 
         fun bindContentAdapter(postItem: PostItem) {
-            Log.d(TAG, "POST ITEM ${postItem.content}")
+//            Log.d(TAG, "POST ITEM ${postItem.content}")
             contentAdapter.updateContent(newItems = postItem.content)
             updateActiveItem(position = 0)
         }

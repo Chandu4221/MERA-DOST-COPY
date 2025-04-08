@@ -271,7 +271,7 @@ class HomeFragment : Fragment() {
                     ).show(childFragmentManager, "profile_image_popup")
                 },
                 onLikeClick = { postItem ->
-                    Log.d(TAG, "$postItem")
+                    Log.d(TAG, "ON LIKE CLICK POST ITEM  ${postItem}")
                     // IF POST IS LIKED BASED ON OPTIMISTIC UPDATE
                     // MAKE POST LIKE API CALL
                     if (postItem.isLiked) {
@@ -287,7 +287,7 @@ class HomeFragment : Fragment() {
                     homeViewModel.unfollow(followUserId = postItem.userId.toInt())
                 },
                 onShareClick = { postItem ->
-                    Log.d(TAG, "setupPosts: $postItem")
+                    Log.d(TAG, "setupPosts: ${postItem.id}")
                     // SHARE IMAGE AS WELL AS THE PLAYSTORE LINK
                     val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${postItem.image}"
                     Log.d(TAG, "Image URL: $imageUrl")
@@ -316,11 +316,6 @@ class HomeFragment : Fragment() {
                             Log.d(TAG, "setupPosts: ${e.message}")
                         }
                     }
-                },
-                onImageClick = {
-                    Log.d(TAG, "Image Clicked ${it.imageUrl}")
-                    val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${it.imageUrl}"
-                    // FullScreenImageDialogFragment.newInstance(imageUrl).show(childFragmentManager, "full_screen_image")
                 }
             )
             binding.postsRecyclerView.adapter = postAdapter

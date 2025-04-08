@@ -35,21 +35,8 @@ data class PostItem(
             // CONVERT REEL_ITEM_RES TO POST_CONTENT
             val postContents = mutableListOf<PostContent>()
 
-            // TODO REMOVE THIS PART
-            if (!reelsResponseDtoItem.image.isNullOrEmpty()) {
-                val mediaUrls = reelsResponseDtoItem.image.split(",")
-                mediaUrls.forEach { mediaUrl ->
-                    if (imageExtensions.any { mediaUrl.trim().endsWith(it, ignoreCase = true) }) {
-                        postContents.add(PostContent.Image(imageUrl = mediaUrl.trim()))
-                    } else {
-                        postContents.add(PostContent.Video(videoUrl = mediaUrl.trim()))
-                    }
-                }
-            } else {
-                postContents.add(PostContent.Image(imageUrl = "https://picsum.photos/seed/picsum/600"))
-            }
-
-            return PostItem(
+            // POST ITEM
+            val postItem = PostItem(
                 username = reelsResponseDtoItem.username,
                 content = postContents,
                 description = reelsResponseDtoItem.description,
@@ -64,6 +51,35 @@ data class PostItem(
                 userPhoto = reelsResponseDtoItem.userPhoto,
                 isFollowing = reelsResponseDtoItem.isFollowing
             )
+
+
+            // TODO REMOVE THIS PART
+            if (!reelsResponseDtoItem.image.isNullOrEmpty()) {
+                val mediaUrls = reelsResponseDtoItem.image.split(",")
+                mediaUrls.forEach { mediaUrl ->
+                    if (imageExtensions.any { mediaUrl.trim().endsWith(it, ignoreCase = true) }) {
+                        postContents.add(
+                            PostContent.Image(
+                                imageUrl = mediaUrl.trim(),
+                            )
+                        )
+                    } else {
+                        postContents.add(
+                            PostContent.Video(
+                                videoUrl = mediaUrl.trim(),
+                            )
+                        )
+                    }
+                }
+            } else {
+                postContents.add(
+                    PostContent.Image(
+                        imageUrl = "https://picsum.photos/seed/picsum/600",
+                    )
+                )
+            }
+
+            return postItem.copy(content = postContents)
         }
     }
 }
