@@ -166,7 +166,7 @@ class UserRepositoryImpl @Inject constructor(
         sharedOnSocial: RequestBody,
         location: RequestBody,
         tagPeople: RequestBody,
-        userId: RequestBody
+        userId: RequestBody,
     ): Flow<NetworkResponse<ResponseBody, PostReelErrorResDto>> = flow {
         val methodName = ::postReel.name
         emit(NetworkResponse.Loading())

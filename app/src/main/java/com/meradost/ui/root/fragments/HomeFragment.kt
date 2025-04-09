@@ -11,15 +11,19 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupWithNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
 import com.ablanco.zoomy.Zoomy
 import com.meradost.BuildConfig
 import com.meradost.R
@@ -35,6 +39,7 @@ import com.meradost.ui.root.adapters.postAdapter.PostItem
 import com.meradost.ui.utils.getMaterialColor
 import com.meradost.viewModels.auth.AuthViewModel
 import com.meradost.viewModels.home.HomeViewModel
+import com.meradost.viewModels.post.SharedPostUploadViewModel
 import com.meradost.viewModels.user.UserViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
@@ -51,6 +56,7 @@ class HomeFragment : Fragment() {
     private val userViewModel: UserViewModel by viewModels()
     private val homeViewModel: HomeViewModel by viewModels()
     private val authViewModel: AuthViewModel by viewModels()
+    private val sharedPostUploadViewModel: SharedPostUploadViewModel by activityViewModels()
 
     // VIEW BINDING
     private var _binding: FragmentHomeBinding? = null
@@ -194,6 +200,61 @@ class HomeFragment : Fragment() {
         authViewModel.followerIds.observe(viewLifecycleOwner) { followerIds ->
             followerIds?.let {
                 postAdapter.updateFollowerIds(it)
+            }
+        }
+
+        // OBSERVE THE UPLOAD WORK REQUEST
+        sharedPostUploadViewModel.uploadWorkRequestId.observe(viewLifecycleOwner) { workRequestId ->
+            workRequestId?.let {
+                WorkManager.getInstance(requireContext())
+                    .getWorkInfoByIdLiveData(it)
+                    .observe(viewLifecycleOwner) { workInfo ->
+                        if (workInfo != null) {
+                            when (workInfo.state) {
+                                WorkInfo.State.SUCCEEDED -> {
+                                    Toast.makeText(
+                                        requireContext(),
+                                        "Post Uploaded",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    // CLEAR THE WORK REQUEST ID IN THE VIEW MODEL
+                                    sharedPostUploadViewModel.setUploadWorkRequestId(null)
+                                }
+
+                                WorkInfo.State.FAILED -> {
+                                    Toast.makeText(
+                                        requireContext(),
+                                        "Post Upload Failed",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    // CLEAR THE WORK REQUEST ID IN THE VIEW MODEL
+                                    sharedPostUploadViewModel.setUploadWorkRequestId(null)
+                                }
+
+                                WorkInfo.State.CANCELLED -> {
+                                    Toast.makeText(
+                                        requireContext(),
+                                        "Post Upload Cancelled",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                    // CLEAR THE WORK REQUEST ID IN THE VIEW MODEL
+                                    sharedPostUploadViewModel.setUploadWorkRequestId(null)
+                                }
+
+                                WorkInfo.State.RUNNING -> {
+                                    val progress = workInfo.progress.getInt("PROGRESS", 0)
+                                }
+
+                                WorkInfo.State.ENQUEUED -> {
+                                    Log.d("HomeFragment", "Upload Enqueued")
+                                }
+
+                                WorkInfo.State.BLOCKED -> {
+                                    Log.d("HomeFragment", "Upload Blocked")
+                                }
+                            }
+                        }
+                    }
             }
         }
 

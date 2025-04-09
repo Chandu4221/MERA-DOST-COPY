@@ -61,7 +61,7 @@ interface UserRepository {
         sharedOnSocial: RequestBody,
         location: RequestBody,
         tagPeople: RequestBody,
-        userId: RequestBody
+        userId: RequestBody,
     ): Flow<NetworkResponse<ResponseBody, PostReelErrorResDto>>
 
     // SEARCH USER

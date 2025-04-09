@@ -49,7 +49,8 @@ class PostFragment : Fragment() {
     private var _binding: FragmentPostBinding? = null
     private val binding get() = _binding!!
 
-    private val MAX_FILE_SIZE = 5 * 1024 * 1024 // 5MB
+    private val MAX_FILE_SIZE_IN_MB = 20
+    private val MAX_FILE_SIZE = MAX_FILE_SIZE_IN_MB * 1024 * 1024 // 5MB
 
     private val pickMedia =
         registerForActivityResult(GetImageVideoContent()) { fileUris ->
@@ -66,7 +67,7 @@ class PostFragment : Fragment() {
                         } else {
                             Toast.makeText(
                                 requireContext(),
-                                "Selected file exceeds the maximum allowed size of ${MAX_FILE_SIZE} MB",
+                                "Selected file exceeds the maximum allowed size of ${MAX_FILE_SIZE_IN_MB} MB",
                                 Toast.LENGTH_LONG
                             ).show()
                         }

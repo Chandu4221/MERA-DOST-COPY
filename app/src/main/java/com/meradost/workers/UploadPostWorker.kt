@@ -1,5 +1,7 @@
 package com.meradost.workers
 
+import android.annotation.SuppressLint
+import android.app.Notification
 import android.content.ContentResolver
 import android.content.Context
 import android.content.pm.ServiceInfo
@@ -9,19 +11,20 @@ import android.os.Build
 import android.provider.OpenableColumns
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.ForegroundInfo
 import androidx.work.WorkerParameters
 import com.meradost.R
 import com.meradost.config.AppConstants
+import com.meradost.data.remote.dto.common.asProgressRequestBody
 import com.meradost.data.remote.utils.NetworkResponse
 import com.meradost.data.repositories.user.UserRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
 import okhttp3.MultipartBody
-import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.File
 import java.io.FileOutputStream
@@ -35,9 +38,25 @@ class UploadPostWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, workerParams) {
     // TAG
     private val TAG = this::class.java.simpleName
+    private val notificationId = NOTIFICATION_ID
+    private val channelId = AppConstants.MERA_DOST_NOTIFICATION_CHANNEL_ID
+    private lateinit var notificationBuilder: NotificationCompat.Builder
+    private val areNotificationsEnabled = inputData.getBoolean("areNotificationsEnabled", false)
+
 
     override suspend fun doWork(): Result {
-        setForegroundAsync(createForegroundInfo())
+        // INITIALIZE NOTIFICATION BUILDER
+        notificationBuilder = NotificationCompat.Builder(applicationContext, channelId)
+            .setContentTitle("Reel Upload")
+            .setContentText("Preparing to Upload...")
+            .setSmallIcon(R.drawable.outline_file_upload_24)
+            .setOngoing(true)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setOnlyAlertOnce(true)
+
+        if (areNotificationsEnabled) {
+            setForegroundAsync(createForegroundInfo(notification = notificationBuilder.build()))
+        }
 
         // ACCESS INPUT DATA SENT TO THE WORKER
         val mediaUris =
@@ -56,11 +75,16 @@ class UploadPostWorker @AssistedInject constructor(
                 file?.let {
                     Log.d(TAG, "doWork: $file")
                     val mimeType = applicationContext.contentResolver.getType(uri)
-                    MultipartBody.Part.createFormData(
-                        "image",
-                        it.name,
-                        it.asRequestBody(mimeType?.toMediaTypeOrNull())
-                    )
+                    file.asProgressRequestBody(mimeType ?: "video/*") { progress ->
+                        updateNotificationProgress(
+                            "Uploading...",
+                            progress,
+                            100
+                        ) // Call progress update
+                    }.let { progressReqBody ->
+                        MultipartBody.Part.createFormData("image", file.name, progressReqBody)
+
+                    }
                 }
             }
             Log.d(TAG, "MEDIA_PARTS, DATE: $mediaParts, $date")
@@ -84,7 +108,7 @@ class UploadPostWorker @AssistedInject constructor(
                 sharedOnSocial = sharedOnSocialPart,
                 location = locationPart,
                 tagPeople = tagPeoplePart,
-                userId = userIdPart
+                userId = userIdPart,
             ).collect {
                 when (it) {
                     is NetworkResponse.Error -> {
@@ -112,15 +136,7 @@ class UploadPostWorker @AssistedInject constructor(
     }
 
 
-    private fun createForegroundInfo(): ForegroundInfo {
-        val channelId = AppConstants.MERA_DOST_NOTIFICATION_CHANNEL_ID
-        val notification = NotificationCompat.Builder(applicationContext, channelId)
-            .setContentTitle("Reel Upload")
-            .setContentText("Uploading")
-            .setSmallIcon(R.drawable.outline_file_upload_24)
-            .setOngoing(true)
-            .build()
-
+    private fun createForegroundInfo(notification: Notification): ForegroundInfo {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ForegroundInfo(
                 NOTIFICATION_ID,
@@ -183,4 +199,22 @@ class UploadPostWorker @AssistedInject constructor(
     companion object {
         private const val NOTIFICATION_ID = 1
     }
+
+    @SuppressLint("MissingPermission")
+    private fun updateNotificationProgress(contentText: String, progress: Int, maxProgress: Int) {
+        notificationBuilder.setContentText(contentText)
+            .setProgress(maxProgress, progress, false)
+        NotificationManagerCompat.from(applicationContext)
+            .notify(notificationId, notificationBuilder.build())
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun updateNotification(contentText: String) {
+        notificationBuilder.setContentText(contentText)
+            .setProgress(0, 0, false) // Remove progress bar
+            .setOngoing(false) // Allow dismissal when done
+        NotificationManagerCompat.from(applicationContext)
+            .notify(notificationId, notificationBuilder.build())
+    }
+
 }

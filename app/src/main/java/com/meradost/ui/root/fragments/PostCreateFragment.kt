@@ -1,5 +1,8 @@
 package com.meradost.ui.root.fragments
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -10,7 +13,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.NavOptions
@@ -36,6 +41,7 @@ import com.meradost.ui.root.adapters.postUploadPreviewAdapter.PostUploadItem
 import com.meradost.ui.root.adapters.postUploadPreviewAdapter.PostUploadPreviewAdapter
 import com.meradost.ui.utils.percentOf
 import com.meradost.viewModels.post.PostViewModel
+import com.meradost.viewModels.post.SharedPostUploadViewModel
 import com.meradost.workers.UploadPostWorker
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -64,9 +70,20 @@ class PostCreateFragment : Fragment() {
 
     // POST VIEW MODEL
     private val postViewModel: PostViewModel by activityViewModels()
+    private val sharedPostUploadViewModel: SharedPostUploadViewModel by activityViewModels()
 
     private lateinit var tagsAdapter: ArrayAdapter<String>
     private val peopleTagSelectedUserIds = mutableListOf<Int>()
+
+    // ActivityResultLauncher for requesting notification permission
+    private val requestNotificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
+            startUploadWork(
+                filesToUpload = postViewModel.pickedUpMediaItems.value!!,
+                areNotificationsEnabled = isGranted
+            )
+        }
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -144,7 +161,7 @@ class PostCreateFragment : Fragment() {
                 if (!postViewModel.pickedUpMediaItems.value.isNullOrEmpty()
                     && postViewModel.pickedUpMediaItems.value?.size!! > 0
                 ) {
-                    startUploadWork(filesToUpload = postViewModel.pickedUpMediaItems.value!!)
+                    checkNotificationPermissionAndStartUpload()
                     true
                 } else {
                     Toast.makeText(
@@ -251,8 +268,36 @@ class PostCreateFragment : Fragment() {
         peopleTagSelectedUserIds.clear()
     }
 
+    private fun checkNotificationPermissionAndStartUpload() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(
+                    requireContext(),
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
+            ) {
+                // Permission already granted, start upload with notifications enabled
+                startUploadWork(
+                    postViewModel.pickedUpMediaItems.value!!,
+                    areNotificationsEnabled = true
+                )
+            } else {
+                // Request permission
+                requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        } else {
+            // On older versions, notifications are enabled by default
+            startUploadWork(
+                postViewModel.pickedUpMediaItems.value!!,
+                areNotificationsEnabled = true
+            )
+        }
+    }
+
     // Function to start the upload work
-    private fun startUploadWork(filesToUpload: List<PostUploadItem>) {
+    private fun startUploadWork(
+        filesToUpload: List<PostUploadItem>,
+        areNotificationsEnabled: Boolean
+    ) {
         val filePaths = filesToUpload.map { it.uri.toString() }.toTypedArray()
         val reelName = binding.postCaption.editText?.text?.trim().toString()
         val description = binding.postDescription.editText?.text?.trim().toString()
@@ -264,7 +309,8 @@ class PostCreateFragment : Fragment() {
             AppConstants.REEL_NAME to reelName,
             AppConstants.DESCRIPTION to description,
             AppConstants.USERID to userId,
-            AppConstants.PEOPLE_TAG_SELECTED_USER_IDS to peopleTagSelectedUserIds.toIntArray()
+            AppConstants.PEOPLE_TAG_SELECTED_USER_IDS to peopleTagSelectedUserIds.toIntArray(),
+            "areNotificationsEnabled" to areNotificationsEnabled
         )
 
         // Create a OneTimeWorkRequest with the input data
@@ -272,30 +318,35 @@ class PostCreateFragment : Fragment() {
             .setInputData(inputData)
             .build()
 
+        val workRequestId = uploadWorkRequest.id
+
         // Enqueue the work request
         val uploadPostWorker = WorkManager.getInstance(requireContext())
         uploadPostWorker.enqueue(uploadWorkRequest)
+
+        // SET THE WORK REQUEST ID IN SHARED VIEW MODEL
+        sharedPostUploadViewModel.setUploadWorkRequestId(workRequestId)
+
+        // NAVIGATE TO HOME SCREEN CLEARING BACKSTACK
+        navigateToHomeAndClearBackstack()
+
         uploadPostWorker.getWorkInfoByIdLiveData(uploadWorkRequest.id)
             .observe(viewLifecycleOwner) { workInfo ->
                 if (workInfo != null) {
                     when (workInfo.state) {
                         WorkInfo.State.SUCCEEDED -> {
-                            // NAVIGATE TO HOME SCREEN CLEARING BACKSTACK
-                            navigateToHomeAndClearBackstack()
+                            Log.d(TAG, "UPLOAD WORK SUCCEEDED")
                         }
 
                         WorkInfo.State.FAILED -> {
-                            // Work failed
-                            Log.d("UploadPostWorker", "Work failed")
+                            Log.d(TAG, "UPLOAD WORK FAILED")
                         }
 
                         WorkInfo.State.RUNNING -> {
-                            // Work is running
-                            Log.d("UploadPostWorker", "Work is running")
+                            Log.d(TAG, "UPLOAD WORK RUNNING")
                         }
 
                         else -> {
-                            // Handle other states if needed
                         }
                     }
                 }
