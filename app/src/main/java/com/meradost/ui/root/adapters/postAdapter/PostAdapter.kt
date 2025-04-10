@@ -3,9 +3,8 @@ package com.meradost.ui.root.adapters.postAdapter
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Rect
-import android.view.GestureDetector
+import android.util.Log
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -183,7 +182,7 @@ class PostAdapter(
         }
 
         fun bindContentAdapter(postItem: PostItem) {
-//            Log.d(TAG, "POST ITEM ${postItem.content}")
+            //  Log.d(TAG, "POST ITEM ${postItem.content}")
             contentAdapter.updateContent(newItems = postItem.content)
             updateActiveItem(position = 0)
         }
@@ -196,7 +195,6 @@ class PostAdapter(
         }
 
         // GET CHILD VIEW HOLDER
-        // In PostAdapterTest.PostViewHolder
         fun getChildViewHolder(): RecyclerView.ViewHolder? {
             val layoutManager =
                 binding.postContentRecyclerView.layoutManager as? LinearLayoutManager
@@ -205,13 +203,8 @@ class PostAdapter(
             return if (visiblePosition != RecyclerView.NO_POSITION) {
                 val childViewHolder =
                     binding.postContentRecyclerView.findViewHolderForAdapterPosition(visiblePosition)
-//                Log.d(
-//                    TAG,
-//                    "getChildViewHolder: visiblePosition=$visiblePosition, nestedItemCount=${contentAdapter.itemCount}, result=$childViewHolder"
-//                )
                 childViewHolder
             } else {
-                // Log.d(TAG, "getChildViewHolder: No visible position")
                 null
             }
         }
@@ -247,6 +240,7 @@ class PostAdapter(
 
         // SETUP NESTED CONTENT RECYCLER VIEW
         holder.bindContentAdapter(item)
+        Log.d(TAG, "${holder.bindingAdapterPosition}")
 
         // SETUP POST LIKE ICON
         updateLikeIcon(holder, item)
@@ -355,6 +349,7 @@ class PostAdapter(
     override fun onViewAttachedToWindow(holder: PostViewHolder) {
         super.onViewAttachedToWindow(holder)
         val parentPosition = holder.bindingAdapterPosition
+        val postItem = items.getOrNull(parentPosition) ?: return
         val childViewHolder = holder.getChildViewHolder()
         val childPosition = childViewHolder?.bindingAdapterPosition
         //  Log.d(TAG, "onViewAttachedToWindow: PARENT_POS $parentPosition CHILD_POS $childPosition")
@@ -369,6 +364,7 @@ class PostAdapter(
     override fun onViewDetachedFromWindow(holder: PostViewHolder) {
         super.onViewDetachedFromWindow(holder)
         val parentPosition = holder.bindingAdapterPosition
+        val postItem = items.getOrNull(parentPosition) ?: return
         val childViewHolder = holder.getChildViewHolder()
         val childPosition = childViewHolder?.bindingAdapterPosition
         //  Log.d(TAG, "onViewAttachedToWindow: PARENT_POS $parentPosition CHILD_POS $childPosition")

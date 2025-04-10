@@ -109,7 +109,7 @@ class HomeFragment : Fragment() {
         loggedInUserId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
         loggedInUserName = dataStoreManager.getStringPreferenceKey(AppConstants.USERNAME_KEY)
         // INITIALIZE EXOPLAYER MANAGER
-        playerPool = ExoPlayerManager(context = requireContext(), poolSize = 2)
+        playerPool = ExoPlayerManager(context = requireContext(), poolSize = 5)
         // SETUP ACTION MENU
         setHasOptionsMenu(true)
         setupAppBar()

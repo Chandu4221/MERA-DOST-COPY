@@ -96,7 +96,7 @@ class PostCreateFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         // INITIALIZE EXOPLAYER MANAGER
-        playerPool = ExoPlayerManager(context = requireContext(), poolSize = 2)
+        playerPool = ExoPlayerManager(context = requireContext(), poolSize = 5)
         playerPool.pauseAllPlayers()
         setupAppBar()
         setHasOptionsMenu(true)

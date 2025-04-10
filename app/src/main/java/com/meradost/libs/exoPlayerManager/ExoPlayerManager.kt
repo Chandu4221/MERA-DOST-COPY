@@ -54,6 +54,7 @@ class ExoPlayerManager<T>(
         playerWrapper.apply {
             setMediaItem(mediaItem)
             prepare()
+            playWhenReady = false
         }
         return playerWrapper.player
     }

@@ -91,7 +91,7 @@ class PostDetailFragment : Fragment() {
         postItem = PostItem.fromReelsResponseDtoToPostItem(reelItem!!)
         loggedInUserName = dataStoreManager.getStringPreferenceKey(AppConstants.USERNAME_KEY)
         // INITIALIZE EXOPLAYER MANAGER
-        playerPool = ExoPlayerManager(context = requireContext(), poolSize = 2)
+        playerPool = ExoPlayerManager(context = requireContext(), poolSize = 5)
         // SETUP APP BAR
         setupAppBar()
         setupPostContentAdapter()
