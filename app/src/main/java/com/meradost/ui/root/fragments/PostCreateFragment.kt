@@ -205,7 +205,8 @@ class PostCreateFragment : Fragment() {
         postUploadPreviewAdapter = PostUploadPreviewAdapter(
             items = emptyList(),
             imageLoader = imageLoader,
-            exoPlayerManager = exoPlayerManager
+            exoPlayerManager = exoPlayerManager,
+            allowDefaultPlayback = false
         )
         binding.postUploadPreviewRecyclerView.apply {
             adapter = postUploadPreviewAdapter

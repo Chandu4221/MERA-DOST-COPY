@@ -28,6 +28,40 @@ class ExoPlayerManager<T>(
     // FLAG TO PREVENT OPERATIONS AFTER THE POOL IS DESTROYED
     private var isPoolReleased = AtomicBoolean(false)
 
+    // FLAG TO TRACK GLOBAL MUTE STATE OF ALL THE PLAYERS
+    private var globalMuteState = AtomicBoolean(false)
+
+    // Use a thread-safe Set for listeners
+    private val muteStateListeners = ConcurrentHashMap.newKeySet<(Boolean) -> Unit>()
+
+    // ADD MUTE STATE LISTENER
+    @Synchronized
+    fun addMuteStateListener(listener: (Boolean) -> Unit) {
+        if (isPoolReleased.get()) return
+        muteStateListeners.add(listener)
+        val currentState = globalMuteState.get()
+        listener.invoke(currentState)
+    }
+
+    // REMOVE MUTE STATE LISTENER
+    @Synchronized
+    fun removeMuteStateListener(listener: (Boolean) -> Unit) {
+        val removed = muteStateListeners.remove(listener)
+    }
+
+    // THIS METHOD WILL BE CALLED INTERNALLY WHEN MUTE STATE CHANGES
+    private fun notifyMuteStateChanged() {
+        val currentState = globalMuteState.get()
+        val listenersToNotify = muteStateListeners.toList()
+        listenersToNotify.forEach { listener ->
+            try {
+                listener.invoke(currentState)
+            } catch (e: Exception) {
+                // Optional: remove problematic listener?
+            }
+        }
+    }
+
     // INITIALIZE THE PLAYERS
     init {
         repeat(initialPoolSize) {
@@ -37,7 +71,10 @@ class ExoPlayerManager<T>(
 
     // CREATE NEW PLAYER INSTANCE
     private fun createNewPlayer(): ExoPlayerWrapper {
-        return ExoPlayerWrapper(context.applicationContext)
+        return ExoPlayerWrapper(
+            context.applicationContext,
+            initialMuteState = globalMuteState.get()
+        )
     }
 
     // ACQUIRE PLAYER
@@ -47,14 +84,15 @@ class ExoPlayerManager<T>(
         if (isPoolReleased.get()) return null
 
         // IF PLAYER IS PRESENT IN USE PLAYERS RETURN THAT PLAYER
-        if (inUsePlayers.containsKey(playerId)) {
-            return inUsePlayers[playerId]
+        if (inUsePlayers.containsKey(key = playerId)) {
+            return inUsePlayers[playerId]?.apply {
+                setIsMuted(globalMuteState.get())
+                setMediaItem(mediaItem = mediaItem)
+            }
         }
 
-        var acquiredPlayer: ExoPlayerWrapper?
-
         // GET PLAYER FROM AVAILABLE PLAYERS AND RETURN
-        acquiredPlayer = availablePlayers.poll()
+        var acquiredPlayer: ExoPlayerWrapper? = availablePlayers.poll()
 
         // IF THERE ARE NO AVAILABLE PLAYERS AND POOL IS NOT FULL
         if (acquiredPlayer == null) {
@@ -66,8 +104,11 @@ class ExoPlayerManager<T>(
 
         // IF THERE IS A PLAYER AVAILABLE
         if (acquiredPlayer != null) {
-            acquiredPlayer.setMediaItem(mediaItem)
-            acquiredPlayer.prepare()
+            acquiredPlayer.apply {
+                setIsMuted(globalMuteState.get())
+                setMediaItem(mediaItem = mediaItem)
+                prepare()
+            }
             inUsePlayers[playerId] = acquiredPlayer
             return acquiredPlayer
         }
@@ -128,8 +169,12 @@ class ExoPlayerManager<T>(
     fun muteAllPlayers() {
         // IF POOL IS RELEASED
         if (isPoolReleased.get()) return
-        // MUTE ALL AVAILABLE PLAYERS
-        (availablePlayers + inUsePlayers.values).forEach { wrapper -> wrapper.setIsMuted(muted = true) }
+        // CHECK IF GLOBAL MUTE STATE IS ALREADY TRUE
+        if (globalMuteState.compareAndSet(false, true)) {
+            // MUTE ALL AVAILABLE PLAYERS
+            (availablePlayers + inUsePlayers.values).forEach { wrapper -> wrapper.setIsMuted(muted = true) }
+            notifyMuteStateChanged()
+        }
     }
 
     // UN MUTE ALL PLAYERS
@@ -137,19 +182,21 @@ class ExoPlayerManager<T>(
     fun unMuteAllPlayers() {
         // IF POOL IS RELEASED
         if (isPoolReleased.get()) return
-        // UN MUTE ALL AVAILABLE PLAYERS
-        (availablePlayers + inUsePlayers.values).forEach { wrapper -> wrapper.setIsMuted(muted = false) }
+        if (globalMuteState.compareAndSet(true, false)) {
+            // UN MUTE ALL AVAILABLE PLAYERS
+            (availablePlayers + inUsePlayers.values).forEach { wrapper -> wrapper.setIsMuted(muted = false) }
+            notifyMuteStateChanged()
+        }
     }
 
     // ARE ALL PLAYERS MUTED
     fun areAllPlayersMuted(): Boolean {
+        return globalMuteState.get()
         // IF POOL IS RELEASED
-        if (isPoolReleased.get()) return false
-        val allPlayers = availablePlayers + inUsePlayers.values
-
-        if (allPlayers.isEmpty()) return true
-
-        return allPlayers.all { it.isMuted }
+//        if (isPoolReleased.get()) return false
+//        val allPlayers = availablePlayers + inUsePlayers.values
+//        if (allPlayers.isEmpty()) return true
+//        return allPlayers.all { it.isMuted }
     }
 
     // LOG STATS

@@ -19,7 +19,8 @@ class PostUploadPreviewAdapter(
     private var items: List<PostUploadItem>,
     private val imageLoader: ImageLoader,
     private val exoPlayerManager: ExoPlayerManager<String>,
-    private val onImageClick: (item: PostUploadItem) -> Unit = {}
+    private val onImageClick: (item: PostUploadItem) -> Unit = {},
+    private val allowDefaultPlayback: Boolean = true
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private val TAG = this::class.java.simpleName
@@ -47,7 +48,9 @@ class PostUploadPreviewAdapter(
 
                         is VideoViewHolder -> {
                             if (isViewAtLeastPercentVisible(child, visibilityThreshold)) {
-                                viewHolder.startPlayback()
+                                if (allowDefaultPlayback) {
+                                    viewHolder.startPlayback()
+                                }
                             } else {
                                 viewHolder.pausePlayback()
                             }
@@ -251,6 +254,10 @@ class PostUploadPreviewAdapter(
         val diffResult = DiffUtil.calculateDiff(diffCallback)
         items = newItems
         diffResult.dispatchUpdatesTo(this)
+    }
+
+    fun pausePlayback() {
+        exoPlayerManager.pauseAllPlayers()
     }
 
 }

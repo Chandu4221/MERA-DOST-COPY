@@ -24,8 +24,7 @@ class PostContentAdapter(
     private var items: List<PostContent>,
     private val imageLoader: ImageLoader,
     private val exoPlayerManager: ExoPlayerManager<String>,
-    private val onDoubleTap: () -> Unit = {}
-//    private val onContentTouched: (View, MotionEvent) -> Boolean = { _, _ -> false }
+    private val onDoubleTap: () -> Unit = {},
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
     // TAG
     private val TAG = this::class.java.simpleName
@@ -121,6 +120,9 @@ class PostContentAdapter(
                 handler.postDelayed(this, 1000)
             }
         }
+        private val muteStateListener = { isMuted: Boolean ->
+            updateMuteButtonVisibility()
+        }
 
         private fun updateRemainingTime() {
             val player = binding.playerView.player ?: return
@@ -140,6 +142,7 @@ class PostContentAdapter(
             exoPlayer =
                 exoPlayerManager.acquirePlayer(playerId = item.id, mediaItem = mediaItem)?.player
             binding.playerView.player = exoPlayer
+            exoPlayerManager.addMuteStateListener(listener = muteStateListener)
         }
 
         fun startPlayback() {
@@ -155,6 +158,7 @@ class PostContentAdapter(
         fun unbindPlayer(position: Int) {
             val item = items[position] as PostContent.Video
             exoPlayer?.stop()
+            exoPlayerManager.removeMuteStateListener(listener = muteStateListener)
             binding.playerView.player = null
             exoPlayerManager.releasePlayer(playerId = item.id)
             exoPlayer = null
@@ -207,7 +211,6 @@ class PostContentAdapter(
             is PostContent.Video -> {
                 // IF IT IS VIDEO THEN PARENT RECYCLER VIEW TAKES CARE OF BINDING AND UNBINDING
                 // BASED ON VISIBILITY
-                val viewHolder = holder as PostContentVideoViewHolder
             }
         }
     }

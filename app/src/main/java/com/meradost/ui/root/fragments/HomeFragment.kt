@@ -132,22 +132,30 @@ class HomeFragment : Fragment() {
 
                 is NetworkResponse.Success -> {
                     binding.swipeRefreshLayout.isRefreshing = false
-                    val list = it.data
-//                    postAdapter.updatePostItems(list?.map { item ->
-//                        PostItem.fromReelsResponseDtoToPostItem(item)
-//                    } ?: emptyList())
+                    val list = it.data?.map { reelItemResDto ->
+                        PostItem.fromReelsResponseDtoToPostItem(reelsResponseDtoItem = reelItemResDto)
+                    } ?: emptyList()
+                    // ====== POST ADAPTER TEST =====
+                    postAdapter.updatePostItems(list)
 
                     // ====== POST ADAPTER TEST =====
-                    postAdapter.updatePostItems(
-                        list?.map { item ->
-                            PostItem.fromReelsResponseDtoToPostItem(item)
-                        } ?: emptyList()
-                    )
-                    // ====== POST ADAPTER TEST =====
-
-                    if (list?.size!! > 0) {
+                    if (list.isNotEmpty()) {
                         binding.noPostsLayout.noPostsLayout.visibility = View.GONE
                         binding.postsRecyclerView.visibility = View.VISIBLE
+                        binding.postsRecyclerView.post {
+                            if (_binding != null && isAdded) {
+                                Log.d(
+                                    TAG,
+                                    "Posted runnable executing: Triggering visibility check."
+                                )
+                                postAdapter.triggerVisibilityCheck(binding.postsRecyclerView)
+                            } else {
+                                Log.w(
+                                    TAG,
+                                    "Posted runnable executed, but fragment/binding was not valid."
+                                )
+                            }
+                        }
                     } else {
                         binding.noPostsLayout.noPostsLayout.visibility = View.VISIBLE
                         binding.postsRecyclerView.visibility = View.GONE

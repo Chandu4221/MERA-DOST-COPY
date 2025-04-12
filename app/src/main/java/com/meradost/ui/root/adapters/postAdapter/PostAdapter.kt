@@ -49,54 +49,6 @@ class PostAdapter(
 
     // SCROLL LISTENER
     private val postAdapterScrollListener = object : RecyclerView.OnScrollListener() {
-        private val visibilityThreshold: Float = 0.70f // 70% visibility
-//        private fun checkVisibleItems(recyclerView: RecyclerView) {
-//            for (i in 0 until recyclerView.childCount) {
-//                val child = recyclerView.getChildAt(i)
-//                val position = recyclerView.getChildAdapterPosition(child)
-//                if (position != RecyclerView.NO_POSITION) {
-//                    val viewHolder =
-//                        recyclerView.findViewHolderForAdapterPosition(position)
-//                    when (viewHolder) {
-//                        is PostViewHolder -> {
-//                            // IF POST VIEW HOLDER IS VISIBLE 70%
-//                            val isVisible = isViewAtLeastPercentVisible(child, visibilityThreshold)
-//                            val childViewHolder = viewHolder.getChildViewHolder()
-//                            // Log.d(TAG, "IS VISIBLE $isVisible $position $childViewHolder ")
-//                            // Log.d(TAG, "POOL LOGS\n${playerPool.logStats()}")
-//                            if (isVisible) {
-//                                when (childViewHolder) {
-//                                    is PostContentAdapter.PostContentImageViewHolder -> {}
-//
-//                                    is PostContentAdapter.PostContentVideoViewHolder -> {
-//                                        childViewHolder.startPlayback()
-//                                    }
-//                                }
-//                            } else {
-//                                when (childViewHolder) {
-//                                    is PostContentAdapter.PostContentImageViewHolder -> {}
-//                                    is PostContentAdapter.PostContentVideoViewHolder -> {
-//                                        childViewHolder.pausePlayback()
-//                                    }
-//                                }
-//                            }
-//
-//                        }
-//                    }
-//                }
-//            }
-//        }
-//
-//        private fun isViewAtLeastPercentVisible(view: View, percent: Float): Boolean {
-//            val visibleRect = Rect()
-//            view.getLocalVisibleRect(visibleRect)
-//
-//            val viewHeight = view.height
-//            val visibleHeight = visibleRect.height().toFloat()
-//
-//            return visibleHeight / viewHeight >= percent
-//        }
-
         override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
             super.onScrollStateChanged(recyclerView, newState)
             when (newState) {
@@ -487,6 +439,11 @@ class PostAdapter(
         val diffResult = DiffUtil.calculateDiff(diffCallback)
         items = updatedItems
         diffResult.dispatchUpdatesTo(this)
+    }
+
+    // TRIGGER VISIBILITY CHECK
+    fun triggerVisibilityCheck(recyclerView: RecyclerView){
+        checkVisibleItems(recyclerView = recyclerView)
     }
 
 }
