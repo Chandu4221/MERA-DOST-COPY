@@ -57,7 +57,9 @@ class PostDetailFragment : Fragment() {
     @Inject
     lateinit var imageLoader: ImageLoader
 
-    private lateinit var playerPool: ExoPlayerManager<String>
+    // EXOPLAYER MANAGER
+    private lateinit var exoPlayerManager: ExoPlayerManager<String>
+
 
     @Inject
     @TimeAgoFormatter
@@ -90,8 +92,10 @@ class PostDetailFragment : Fragment() {
         // UPDATE POST ITEM
         postItem = PostItem.fromReelsResponseDtoToPostItem(reelItem!!)
         loggedInUserName = dataStoreManager.getStringPreferenceKey(AppConstants.USERNAME_KEY)
-        // INITIALIZE EXOPLAYER MANAGER
-        playerPool = ExoPlayerManager(context = requireContext(), poolSize = 5)
+        // CREATE PLAYER POOL
+        exoPlayerManager =
+            ExoPlayerManager(context = requireContext(), initialPoolSize = 3, maxPoolSize = 5)
+
         // SETUP APP BAR
         setupAppBar()
         setupPostContentAdapter()
@@ -199,7 +203,7 @@ class PostDetailFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        playerPool.releaseAllPlayers()
+        exoPlayerManager.releaseAllPlayers()
         _binding = null
     }
 
@@ -225,7 +229,7 @@ class PostDetailFragment : Fragment() {
         postContentAdapter = PostContentAdapter(
             createZoomyBuilder = { Zoomy.Builder(requireActivity()) },
             imageLoader = imageLoader,
-            playerPool = playerPool,
+            exoPlayerManager = exoPlayerManager,
             items = emptyList(),
         )
         // SET THE LAYOUT MANAGER

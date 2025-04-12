@@ -65,7 +65,7 @@ class HomeFragment : Fragment() {
     @Inject
     lateinit var imageLoader: ImageLoader
 
-    private lateinit var playerPool: ExoPlayerManager<String>
+    private lateinit var exoPlayerManager: ExoPlayerManager<String>
 
     @Inject
     @TimeAgoFormatter
@@ -108,8 +108,10 @@ class HomeFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         loggedInUserId = dataStoreManager.getStringPreferenceKey(AppConstants.USER_ID_KEY)
         loggedInUserName = dataStoreManager.getStringPreferenceKey(AppConstants.USERNAME_KEY)
-        // INITIALIZE EXOPLAYER MANAGER
-        playerPool = ExoPlayerManager(context = requireContext(), poolSize = 5)
+        // CREATE PLAYER POOL
+        exoPlayerManager =
+            ExoPlayerManager(context = requireContext(), initialPoolSize = 3, maxPoolSize = 5)
+
         // SETUP ACTION MENU
         setHasOptionsMenu(true)
         setupAppBar()
@@ -286,12 +288,12 @@ class HomeFragment : Fragment() {
 
     override fun onStop() {
         super.onStop()
-        playerPool.pauseAllPlayers()
+        exoPlayerManager.pauseAllPlayers()
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
-        playerPool.releaseAllPlayers()
+        exoPlayerManager.releaseAllPlayers()
         binding.postsRecyclerView.adapter = null
         _binding = null
     }
@@ -313,7 +315,7 @@ class HomeFragment : Fragment() {
                 loggedInUserId = loggedInUserId,
                 items = emptyList(),
                 imageLoader = imageLoader,
-                playerPool = playerPool,
+                exoPlayerManager = exoPlayerManager,
                 timeAgoFormatter = timeAgoFormatter,
                 onCommentClick = {
                     navigateToComments(it.id)

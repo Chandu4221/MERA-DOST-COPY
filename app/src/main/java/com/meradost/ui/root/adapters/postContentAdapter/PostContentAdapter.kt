@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.media3.common.MediaItem
+import androidx.media3.exoplayer.ExoPlayer
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.ablanco.zoomy.Zoomy
@@ -15,7 +16,6 @@ import com.meradost.BuildConfig
 import com.meradost.databinding.PostContentImageLayoutBinding
 import com.meradost.databinding.PostContentVideoLayoutBinding
 import com.meradost.libs.exoPlayerManager.ExoPlayerManager
-import com.meradost.libs.exoPlayerManager.ExoPlayerWrapper
 import com.meradost.libs.imageLoader.ImageLoader
 import com.meradost.ui.utils.diffUtil.AdapterDiffUtilCallback
 
@@ -23,7 +23,7 @@ class PostContentAdapter(
     private val createZoomyBuilder: () -> Zoomy.Builder,
     private var items: List<PostContent>,
     private val imageLoader: ImageLoader,
-    private val playerPool: ExoPlayerManager<String>,
+    private val exoPlayerManager: ExoPlayerManager<String>,
     private val onDoubleTap: () -> Unit = {}
 //    private val onContentTouched: (View, MotionEvent) -> Boolean = { _, _ -> false }
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
@@ -96,20 +96,19 @@ class PostContentAdapter(
     // CREATE VIEW  HOLDER FOR VIDEOS
     inner class PostContentVideoViewHolder(val binding: PostContentVideoLayoutBinding) :
         RecyclerView.ViewHolder(binding.root) {
-
-        private var playerWrapper: ExoPlayerWrapper? = null
+        private var exoPlayer: ExoPlayer? = null
 
         init {
             // INITIALIZE PLAYER VIEW WITH NO CONTROLS
             binding.playerView.useController = false
             // MUTE CLICK LISTENER
             binding.mutePlayerBtn.setOnClickListener {
-                playerPool.muteAllPlayers()
+                exoPlayerManager.muteAllPlayers()
                 updateMuteButtonVisibility()
             }
             // UN MUTE CLICK LISTENER
             binding.unMutePlayerBtn.setOnClickListener {
-                playerPool.unMuteAllPlayers()
+                exoPlayerManager.unMuteAllPlayers()
                 updateMuteButtonVisibility()
             }
             updateMuteButtonVisibility()
@@ -138,37 +137,31 @@ class PostContentAdapter(
             val videoUrl = "${BuildConfig.IMAGE_BASE_URL}videos/${item.videoUrl}"
             Log.d(TAG, "VIDEO_URL $videoUrl")
             val mediaItem = MediaItem.fromUri(videoUrl)
-            val exoPlayer = playerPool.pool(id = item.id, mediaItem = mediaItem)
-            playerWrapper = playerPool.assignedPlayers[item.id]
+            exoPlayer =
+                exoPlayerManager.acquirePlayer(playerId = item.id, mediaItem = mediaItem)?.player
             binding.playerView.player = exoPlayer
-            // Set the mute state listener directly
-            playerWrapper?.muteStateListener = { isMuted ->
-                updateMuteButtonVisibility()
-            }
-            // Initial mute state update
-            playerWrapper?.muteStateListener?.invoke(playerPool.areAllPlayersMuted())
         }
 
         fun startPlayback() {
-            playerWrapper?.player?.play()
+            exoPlayer?.play()
             handler.post(updateTimeRunnable)
         }
 
         fun pausePlayback() {
-            playerWrapper?.player?.pause()
+            exoPlayer?.pause()
             handler.removeCallbacks(updateTimeRunnable)
         }
 
         fun unbindPlayer(position: Int) {
             val item = items[position] as PostContent.Video
-            playerWrapper?.stop()
+            exoPlayer?.stop()
             binding.playerView.player = null
-            playerPool.releaseResource(id = item.id)
-            playerWrapper = null
+            exoPlayerManager.releasePlayer(playerId = item.id)
+            exoPlayer = null
         }
 
         private fun updateMuteButtonVisibility() {
-            val isMuted = playerPool.areAllPlayersMuted()
+            val isMuted = exoPlayerManager.areAllPlayersMuted()
             Log.d(TAG, "MUTED $isMuted")
             binding.mutePlayerBtn.visibility = if (isMuted) View.GONE else View.VISIBLE
             binding.unMutePlayerBtn.visibility = if (isMuted) View.VISIBLE else View.GONE

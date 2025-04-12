@@ -63,7 +63,7 @@ class PostCreateFragment : Fragment() {
     lateinit var dataStoreManager: DataStoreManager
 
     // EXOPLAYER MANAGER
-    private lateinit var playerPool: ExoPlayerManager<String>
+    private lateinit var exoPlayerManager: ExoPlayerManager<String>
 
     // POST UPLOAD PREVIEW ADAPTER
     private lateinit var postUploadPreviewAdapter: PostUploadPreviewAdapter
@@ -95,9 +95,10 @@ class PostCreateFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        // INITIALIZE EXOPLAYER MANAGER
-        playerPool = ExoPlayerManager(context = requireContext(), poolSize = 5)
-        playerPool.pauseAllPlayers()
+        // CREATE PLAYER POOL
+        exoPlayerManager =
+            ExoPlayerManager(context = requireContext(), initialPoolSize = 3, maxPoolSize = 5)
+
         setupAppBar()
         setHasOptionsMenu(true)
         setupPostUploadPreviewAdapter()
@@ -180,12 +181,12 @@ class PostCreateFragment : Fragment() {
 
     override fun onStop() {
         super.onStop()
-        playerPool.pauseAllPlayers()
+        exoPlayerManager.pauseAllPlayers()
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
-        playerPool.releaseAllPlayers()
+        exoPlayerManager.releaseAllPlayers()
         binding.postUploadPreviewRecyclerView.adapter = null
         _binding = null
     }
@@ -204,7 +205,7 @@ class PostCreateFragment : Fragment() {
         postUploadPreviewAdapter = PostUploadPreviewAdapter(
             items = emptyList(),
             imageLoader = imageLoader,
-            playerPool = playerPool
+            exoPlayerManager = exoPlayerManager
         )
         binding.postUploadPreviewRecyclerView.apply {
             adapter = postUploadPreviewAdapter
