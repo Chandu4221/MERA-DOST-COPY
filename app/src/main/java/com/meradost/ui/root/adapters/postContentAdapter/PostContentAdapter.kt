@@ -86,7 +86,7 @@ class PostContentAdapter(
             val item = items[position] as PostContent.Image
             // CREATE IMAGE URL
             val imageUrl = "${BuildConfig.IMAGE_BASE_URL}images/${item.imageUrl}"
-            Log.d(TAG, "IMAGE_URL $imageUrl")
+            // Log.d(TAG, "IMAGE_URL $imageUrl")
             // LOAD THE IMAGE URL
             imageLoader.loadImage(imageUrl, binding.postImage)
         }
@@ -137,7 +137,7 @@ class PostContentAdapter(
         fun bindPlayer(position: Int) {
             val item = items[position] as PostContent.Video
             val videoUrl = "${BuildConfig.IMAGE_BASE_URL}videos/${item.videoUrl}"
-            Log.d(TAG, "VIDEO_URL $videoUrl")
+           // Log.d(TAG, "VIDEO_URL $videoUrl")
             val mediaItem = MediaItem.fromUri(videoUrl)
             exoPlayer =
                 exoPlayerManager.acquirePlayer(playerId = item.id, mediaItem = mediaItem)?.player

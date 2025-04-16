@@ -16,7 +16,7 @@ import androidx.media3.exoplayer.ExoPlayer
  */
 class ExoPlayerWrapper(
     private val context: Context,
-    initialMuteState: Boolean = false
+    initialMuteState: Boolean = false,
 ) {
     // INITIALIZE THE PLAYER
     val player: ExoPlayer = ExoPlayer.Builder(context).build().apply {

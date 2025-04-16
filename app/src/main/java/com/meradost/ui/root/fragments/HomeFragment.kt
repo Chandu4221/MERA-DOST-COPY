@@ -144,16 +144,8 @@ class HomeFragment : Fragment() {
                         binding.postsRecyclerView.visibility = View.VISIBLE
                         binding.postsRecyclerView.post {
                             if (_binding != null && isAdded) {
-                                Log.d(
-                                    TAG,
-                                    "Posted runnable executing: Triggering visibility check."
-                                )
+                                Log.d(TAG, "TRIGGER VISIBILITY CHECK IN OBSERVER")
                                 postAdapter.triggerVisibilityCheck(binding.postsRecyclerView)
-                            } else {
-                                Log.w(
-                                    TAG,
-                                    "Posted runnable executed, but fragment/binding was not valid."
-                                )
                             }
                         }
                     } else {
@@ -291,6 +283,24 @@ class HomeFragment : Fragment() {
             }
 
             else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (_binding != null && this::postAdapter.isInitialized) {
+            binding.postsRecyclerView.post {
+                if (_binding != null && isAdded && this::postAdapter.isInitialized) {
+                    postAdapter.triggerVisibilityCheck(binding.postsRecyclerView)
+                } else {
+                    Log.w(TAG, "onResume post-runnable: Fragment/binding/adapter no longer valid.")
+                }
+            }
+        } else {
+            Log.w(
+                TAG,
+                "onResume: View not ready or adapter not initialized, skipping visibility check."
+            )
         }
     }
 

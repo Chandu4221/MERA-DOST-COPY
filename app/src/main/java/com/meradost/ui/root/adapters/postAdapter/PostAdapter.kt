@@ -195,7 +195,6 @@ class PostAdapter(
 
         // SETUP NESTED CONTENT RECYCLER VIEW
         holder.bindContentAdapter(item)
-        Log.d(TAG, "${holder.bindingAdapterPosition}")
 
         // SETUP POST LIKE ICON
         updateLikeIcon(holder, item)
