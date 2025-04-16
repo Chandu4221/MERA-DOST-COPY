@@ -17,8 +17,8 @@ android {
         applicationId = "com.meradost"
         minSdk = 24
         targetSdk = 34
-        versionCode = 10 // VERSION UPDATED ON 08-APR-25 , PREV_RELEASE_VERSION = 9
-        versionName = "1.0.5" // VERSION UPDATED ON 08-APR-25, PREV_VERSION_NAME = 1.0.4
+        versionCode = 11 // VERSION UPDATED ON 16-APR-25 , PREV_RELEASE_VERSION = 10
+        versionName = "1.0.6" // VERSION UPDATED ON 16-APR-25, PREV_VERSION_NAME = 1.0.5
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
